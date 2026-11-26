@@ -1,0 +1,18 @@
+# Private, local-only material: the build brief and the reference ECU images.
+# Never commit, bundle or upload anything under .local/.
+.local/
+
+# ECU images and update packages never belong in this repository.
+*.bin
+*.BIN
+*.cuw
+*.CUW
+*.zv
+*.ZV
+
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+.DS_Store
