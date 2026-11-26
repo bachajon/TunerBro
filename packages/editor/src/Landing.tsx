@@ -100,6 +100,13 @@ export function Landing({ onOpen, onDemo }: { onOpen: () => void; onDemo: () => 
             <button class="primary" onClick={onOpen}>
               Open BIN file
             </button>
+            <a
+              href="https://github.com/bachajon/tunerbro"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub <span aria-hidden="true">↗</span>
+            </a>
           </div>
           <div class="drop-hint">or drop a BIN anywhere here</div>
           <p class="scope-note">
@@ -131,7 +138,12 @@ export function Landing({ onOpen, onDemo }: { onOpen: () => void; onDemo: () => 
         <h2 id="editor-features">Features</h2>
         <ul class="feature-list">
           <li>
-            <strong>Explore maps</strong> Search by name, plot curves and rotate 3D surfaces.
+            <strong>Explore maps</strong> Search by name, plot curves and rotate 3D surfaces in
+            fullscreen.
+          </li>
+          <li>
+            <strong>Edit constants</strong> Find scalar parameters by name and edit them in their
+            defined units.
           </li>
           <li>
             <strong>Edit tables</strong> Paste cells from a spreadsheet, smooth a selection or

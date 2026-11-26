@@ -25,6 +25,7 @@ import { ComputedValues } from './ComputedValues'
 import { SaveSummary } from './SaveSummary'
 import type { ChangeReport } from './changes-engine'
 import { Changes } from './Changes'
+import { Constants } from './Constants'
 import { Plot } from './Plot'
 import { Grid } from './Grid'
 import { TextRecord } from './TextRecord'
@@ -40,7 +41,8 @@ import {
 } from './storage'
 import { demo } from '../../../fixtures/demo'
 
-type Section = 'maps' | 'hex' | 'changes'
+const sections = { maps: 'Maps', constants: 'Constants', hex: 'Hex', changes: 'Diffs' } as const
+type Section = keyof typeof sections
 type Pop =
   | 'library'
   | 'files'
@@ -150,10 +152,10 @@ export function App({ c }: { c: Controller }) {
         /* A different layout can be loaded for comparison. */
       }
   }, [item, comparison])
-  function select(m: MapItem, r = 0, k = 0) {
+  function select(m: MapItem, r = 0, k = 0, targetPlane = 0) {
     selectId(m.id)
     setCursor((q) => ({ r, c: k, serial: q.serial + 1 }))
-    setPlane(0)
+    setPlane(targetPlane)
     setDrawer(false)
   }
   const handle = (fn: () => void | Promise<unknown>) => {
@@ -602,10 +604,15 @@ export function App({ c }: { c: Controller }) {
           </div>
           <div class="tabs">
             <div role="tablist" aria-label="Editor views">
-              {(['maps', 'hex', 'changes'] as Section[]).map((t, i) => (
-                <button role="tab" aria-selected={section === t} onClick={() => setSection(t)}>
-                  {['Maps', 'Hex', 'Changes'][i]}
-                  {t === 'changes' && s.dirty ? ' · ' + s.changed.size : ''}
+              {(Object.keys(sections) as Section[]).map((t) => (
+                <button
+                  key={t}
+                  role="tab"
+                  aria-selected={section === t}
+                  onClick={() => setSection(t)}
+                >
+                  {sections[t]}
+                  {t === 'changes' && s.dirty ? ' · ' + s.changed.size + ' B' : ''}
                 </button>
               ))}
             </div>
@@ -621,7 +628,7 @@ export function App({ c }: { c: Controller }) {
           </div>
           {section === 'maps' && (
             <div
-              class="layout"
+              class={item && item.kind !== 'ascii' ? 'layout with-grid' : 'layout'}
               style={{ '--list-width': panes[0] + 'px', '--plot-width': panes[1] + '%' }}
             >
               <button class="mobile-list" onClick={() => setDrawer(!drawer)}>
@@ -659,94 +666,96 @@ export function App({ c }: { c: Controller }) {
               <div class="map-work">
                 {item ? (
                   <>
-                    <div class="map-heading">
-                      <div>
-                        <div class="map-tags">
-                          <span>{item.origin === 'scan' ? 'Found' : item.origin}</span>
-                          <code>{hex(item.data.offset + c.delta)}</code>
+                    <div class="map-context">
+                      <div class="map-heading">
+                        <div>
+                          <div class="map-tags">
+                            <span>{item.origin === 'scan' ? 'Found' : item.origin}</span>
+                            <code>{hex(item.data.offset + c.delta)}</code>
+                          </div>
+                          <h2>{family?.name ?? item.name}</h2>
                         </div>
-                        <h2>{family?.name ?? item.name}</h2>
+                        <button
+                          title="Edit map definition"
+                          onClick={() => {
+                            setDefEdit({
+                              item,
+                              offset: item.data.offset + c.delta,
+                              length: item.data.bits / 8,
+                            })
+                            setPop('form')
+                          }}
+                        >
+                          Edit definition
+                        </button>
                       </div>
-                      <button
-                        title="Edit map definition"
-                        onClick={() => {
-                          setDefEdit({
-                            item,
-                            offset: item.data.offset + c.delta,
-                            length: item.data.bits / 8,
-                          })
-                          setPop('form')
-                        }}
-                      >
-                        Edit definition
-                      </button>
-                    </div>
-                    {family && member && (
-                      <div class="family-controls">
-                        {family.dims.map((name, i) => (
-                          <label>
-                            {name}
+                      {family && member && (
+                        <div class="family-controls">
+                          {family.dims.map((name, i) => (
+                            <label>
+                              {name}
+                              <select
+                                aria-label={name}
+                                value={member.coords[i]}
+                                onChange={(e) => {
+                                  const val = e.currentTarget.value
+                                  const target = family.members
+                                    .filter((t) => t.coords[i] === val)
+                                    .sort(
+                                      (a, b) =>
+                                        b.coords.filter((v, j) => v === member.coords[j]).length -
+                                        a.coords.filter((v, j) => v === member.coords[j]).length,
+                                    )[0]
+                                  if (target) select(target.item)
+                                }}
+                              >
+                                {family.options[i].map((v) => (
+                                  <option>{v}</option>
+                                ))}
+                              </select>
+                            </label>
+                          ))}
+                          <button onClick={openCopy}>Copy across family</button>
+                        </div>
+                      )}
+                      {item.z && (
+                        <label>
+                          Plane{' '}
+                          {item.z.count > 128 ? (
+                            <input
+                              type="number"
+                              min={1}
+                              max={item.z.count}
+                              value={plane + 1}
+                              onChange={(e) =>
+                                setPlane(
+                                  Math.min(
+                                    item.z!.count - 1,
+                                    Math.max(0, Math.trunc(Number(e.currentTarget.value) || 1) - 1),
+                                  ),
+                                )
+                              }
+                            />
+                          ) : (
                             <select
-                              aria-label={name}
-                              value={member.coords[i]}
-                              onChange={(e) => {
-                                const val = e.currentTarget.value
-                                const target = family.members
-                                  .filter((t) => t.coords[i] === val)
-                                  .sort(
-                                    (a, b) =>
-                                      b.coords.filter((v, j) => v === member.coords[j]).length -
-                                      a.coords.filter((v, j) => v === member.coords[j]).length,
-                                  )[0]
-                                if (target) select(target.item)
-                              }}
+                              value={plane}
+                              onChange={(e) => setPlane(Number(e.currentTarget.value))}
                             >
-                              {family.options[i].map((v) => (
-                                <option>{v}</option>
+                              {Array.from({ length: item.z.count }, (_, i) => (
+                                <option value={i}>{axisValue(s.view, item.z!, i, c.delta)}</option>
                               ))}
                             </select>
-                          </label>
-                        ))}
-                        <button onClick={openCopy}>Copy across family</button>
-                      </div>
-                    )}
-                    {item.z && (
-                      <label>
-                        Plane{' '}
-                        {item.z.count > 128 ? (
-                          <input
-                            type="number"
-                            min={1}
-                            max={item.z.count}
-                            value={plane + 1}
-                            onChange={(e) =>
-                              setPlane(
-                                Math.min(
-                                  item.z!.count - 1,
-                                  Math.max(0, Math.trunc(Number(e.currentTarget.value) || 1) - 1),
-                                ),
-                              )
-                            }
-                          />
-                        ) : (
-                          <select
-                            value={plane}
-                            onChange={(e) => setPlane(Number(e.currentTarget.value))}
-                          >
-                            {Array.from({ length: item.z.count }, (_, i) => (
-                              <option value={i}>{axisValue(s.view, item.z!, i, c.delta)}</option>
-                            ))}
-                          </select>
-                        )}
-                      </label>
-                    )}
-                    {comparison && (
-                      <p class="notice">
-                        {compareItem
-                          ? 'Showing differences against ' + comparison.name
-                          : 'No matching item in ' + comparison.name}
-                      </p>
-                    )}
+                          )}
+                        </label>
+                      )}
+                      {comparison && (
+                        <p class="notice">
+                          {compareItem
+                            ? 'Showing differences against ' + comparison.name
+                            : 'No matching item in ' + comparison.name}
+                        </p>
+                      )}
+                    </div>
                     {item.kind === 'ascii' ? (
                       <TextRecord c={c} item={item} />
                     ) : (
@@ -769,7 +778,9 @@ export function App({ c }: { c: Controller }) {
                           family={family}
                           plane={plane}
                           palette={palette}
-                          onPick={select}
+                          onPick={(m, r, k) =>
+                            select(m, r, k, Math.min(plane, (m.z?.count ?? 1) - 1))
+                          }
                         />
                       </div>
                     )}
@@ -784,6 +795,7 @@ export function App({ c }: { c: Controller }) {
               </div>
             </div>
           )}
+          {section === 'constants' && <Constants c={c} />}
           {section === 'hex' && (
             <HexInspector
               c={c}
@@ -803,8 +815,7 @@ export function App({ c }: { c: Controller }) {
               c={c}
               comparison={comparison}
               onSelect={(m, r, k, p) => {
-                select(m, r, k)
-                setPlane(p)
+                select(m, r, k, p)
                 setSection('maps')
               }}
             />

@@ -53,7 +53,9 @@ A version 1 pack contains a name and a list of items with unique IDs. Each item 
 
 ## Compare two images
 
-Choose **Compare**, load the second BIN, and optionally load its own definition. A separate definition allows the two images to differ in file size, table address, storage width, byte order or scale. The **Changes** view matches item names exactly and compares values in display units. It identifies duplicate names, missing items, incompatible units and nonmatching dimensions. For matching names with different dimensions it compares the shared cells.
+Under **Constants**, select a scalar’s value to edit it. Enter applies and Escape cancels. **Diffs** lists edits across maps and constants against the opened BIN. Filter by map or parameter name and select a location to return to its cell.
+
+Choose **Compare**, load the second BIN, and optionally load its own definition. A separate definition allows the two images to differ in file size, table address, storage width, byte order or scale. The **Diffs** view matches item names exactly and compares values in display units. It identifies duplicate names, missing items, incompatible units and nonmatching dimensions. For matching names with different dimensions it compares the shared cells.
 
 The **Opened image** view shows edits against the bytes originally opened. Byte ranges include unmapped bytes. Map entries distinguish values from axis breakpoints. Select a location to jump to its row, column and plane. A worker builds the comparison index and the list pages through differences, including large runs.
 

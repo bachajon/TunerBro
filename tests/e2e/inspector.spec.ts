@@ -83,7 +83,7 @@ test('compares XDF and A2L maps by name and jumps to the changed cell in physica
     .setInputFiles({ name: 'other.a2l', mimeType: 'text/plain', buffer: Buffer.from(exportA2l(other).text) })
   await expect(page.getByText('Comparing maps by name', { exact: true })).toBeAttached()
   await page.getByRole('button', { name: 'Close dialog' }).click()
-  await page.getByRole('tab', { name: 'Changes', exact: true }).click()
+  await page.getByRole('tab', { name: 'Diffs', exact: true }).click()
   const changed = page.getByRole('button', { name: 'Row 2, column 2' })
   await expect(changed).toBeVisible()
   await expect(changed.locator('xpath=ancestor::tr')).toContainText('13')

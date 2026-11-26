@@ -9,6 +9,7 @@ import {
   changeSlots,
   coordinate,
   pointText,
+  type MapChanges,
   type ChangeReport,
   type ChangeRequest,
   type ComparisonImage,
@@ -59,17 +60,45 @@ export function Paging({
   )
 }
 
-const mapsPerPage = 14
+function pageOfCells(maps: MapChanges[], page: number) {
+  const rows: { entry: MapChanges; slot: number }[] = []
+  let skip = page * changePageSize
+  for (const entry of maps) {
+    const index = entry.differences
+    if (skip >= index.count) {
+      skip -= index.count
+      continue
+    }
+    let innerPage = Math.floor(skip / changePageSize)
+    let offset = skip % changePageSize
+    while (innerPage < index.pages.length && rows.length < changePageSize) {
+      for (const slot of changeSlots(index, innerPage).slice(
+        offset,
+        offset + changePageSize - rows.length,
+      ))
+        rows.push({ entry, slot })
+      offset = 0
+      innerPage++
+    }
+    skip = 0
+    if (rows.length === changePageSize) break
+  }
+  return rows
+}
 const hex = (n: number) => '0x' + n.toString(16).toUpperCase()
 const number = new Intl.NumberFormat()
+function signedDifference(amount: number, digits = 0) {
+  const rounded = Number(amount.toFixed(Math.max(0, Math.min(15, digits))))
+  const visible = rounded || Number(amount.toPrecision(3))
+  return (amount > 0 ? '+' : '') + visible
+}
 
 export function Changes({ c, comparison, onSelect }: ChangesProps) {
   const [source, setSource] = useState<'edits' | 'comparison'>('comparison')
   const [results, setResults] = useState<Results>()
   const [error, setError] = useState('')
-  const [selected, setSelected] = useState(0)
+  const [filter, setFilter] = useState('')
   const [page, setPage] = useState(0)
-  const [mapPage, setMapPage] = useState(0)
   const [bytePage, setBytePage] = useState(0)
   const [issuePage, setIssuePage] = useState(0)
   const peer = source === 'comparison' ? comparison : undefined
@@ -78,8 +107,6 @@ export function Changes({ c, comparison, onSelect }: ChangesProps) {
     setResults(undefined)
     setError('')
     setPage(0)
-    setSelected(0)
-    setMapPage(0)
     setBytePage(0)
     setIssuePage(0)
     if (!session) return
@@ -124,17 +151,23 @@ export function Changes({ c, comparison, onSelect }: ChangesProps) {
         : undefined,
     [request],
   )
-  const entry = report?.maps[selected]
-  const item = entry && request?.items[entry.itemIndex]
-  const other = entry && (request?.referenceItems?.[entry.peerIndex] ?? item)
-  const slots = entry ? changeSlots(entry.differences, page) : []
+  const matchingMaps = useMemo(() => {
+    const query = filter.trim().toLowerCase()
+    if (!report || !request) return []
+    if (!query) return report.maps
+    return report.maps.filter(({ itemIndex }) => {
+      const m = request.items[itemIndex]
+      return [m.name, m.note, m.category].some((field) => field?.toLowerCase().includes(query))
+    })
+  }, [report, request, filter])
+  const matchingCount = useMemo(
+    () => matchingMaps.reduce((n, m) => n + m.differences.count, 0),
+    [matchingMaps],
+  )
+  const rows = useMemo(() => pageOfCells(matchingMaps, page), [matchingMaps, page])
   const byteIndex = report?.bytes
   const ranges = byteIndex ? byteRanges(byteIndex, bytePage) : []
   const issueCount = report?.issues.length ?? 0
-  const selectMap = (index: number) => {
-    setSelected(index)
-    setPage(0)
-  }
   const mapCount = report?.maps.length ?? 0
   const summary = report
     ? [
@@ -148,7 +181,20 @@ export function Changes({ c, comparison, onSelect }: ChangesProps) {
   return (
     <section class="tb-changes pane" aria-label="Image changes">
       <header class="pane-title">
-        <h2>Image changes</h2>
+        <h2>Diffs</h2>
+        {!!mapCount && (
+          <input
+            type="search"
+            class="tb-diff-filter"
+            aria-label="Filter diffs by map"
+            placeholder="Filter by map"
+            value={filter}
+            onInput={(e) => {
+              setFilter(e.currentTarget.value)
+              setPage(0)
+            }}
+          />
+        )}
       </header>
       {comparison && (
         <div class="tb-change-source" role="group" aria-label="Compare with">
@@ -169,108 +215,100 @@ export function Changes({ c, comparison, onSelect }: ChangesProps) {
           <p class="tb-change-summary" role="status">
             {summary}
           </p>
-          {!!mapCount && request && (
-            <div class="tb-change-layout">
-              <div>
-                <h3>Changed maps</h3>
-                <div class="tb-change-maplist">
-                  {report.maps
-                    .slice(mapPage * mapsPerPage, (mapPage + 1) * mapsPerPage)
-                    .map((row, i) => {
-                      const index = mapPage * mapsPerPage + i
-                      const m = request.items[row.itemIndex]
-                      return (
-                        <button
-                          key={m.id}
-                          aria-pressed={index === selected}
-                          onClick={() => selectMap(index)}
-                        >
-                          <span>{m.name}</span>
-                          <small>{number.format(row.differences.count)}</small>
-                        </button>
-                      )
-                    })}
-                </div>
-                <Paging
-                  scope="maps"
-                  page={mapPage}
-                  count={Math.ceil(mapCount / mapsPerPage)}
-                  setPage={(n) => {
-                    setMapPage(n)
-                    selectMap(n * mapsPerPage)
-                  }}
-                />
-              </div>
-              {entry && item && other && views && (
-                <div>
-                  <h3>{item.name}</h3>
-                  <div class="tb-cell-changes">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Location</th>
-                          <th>{peer ? 'Comparison' : 'Opened'}</th>
-                          <th>Current</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {slots.map((slot) => {
-                          const point = coordinate(entry.dimensions, slot)
-                          const from = pointText(
-                            other,
-                            views.reference,
-                            entry.dimensions,
-                            slot,
-                            request.referenceDelta,
-                          )
-                          const to = pointText(
-                            item,
-                            views.current,
-                            entry.dimensions,
-                            slot,
-                            request.delta,
-                          )
-                          const fromText =
-                            from.text === to.text && from.value !== to.value
-                              ? String(from.value)
-                              : from.text
-                          const toText =
-                            from.text === to.text && from.value !== to.value
-                              ? String(to.value)
-                              : to.text
-                          let label = point.axis
-                            ? point.axis.toUpperCase() + ' breakpoint ' + (point.index + 1)
-                            : item.kind === 'table'
-                              ? 'Row ' + (point.row + 1) + ', column ' + (point.col + 1)
-                              : 'Value'
-                          if (!point.axis && entry.dimensions.planes > 1)
-                            label = 'Plane ' + (point.plane + 1) + ', ' + label
-                          return (
-                            <tr key={slot}>
-                              <td>
-                                <button
-                                  onClick={() => onSelect(item, point.row, point.col, point.plane)}
-                                >
-                                  {label}
-                                </button>
-                              </td>
-                              <td>{fromText}</td>
-                              <td>{toText}</td>
-                            </tr>
-                          )
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                  <Paging
-                    scope="changes"
-                    page={page}
-                    count={entry.differences.pages.length}
-                    setPage={setPage}
-                  />
+          {!mapCount && !byteIndex?.regions && !issueCount && (
+            <p>
+              {peer
+                ? 'No differences found.'
+                : 'Edits to maps, constants and breakpoints will appear here.'}
+            </p>
+          )}
+          {!!mapCount && request && views && (
+            <>
+              <h3>Changed values</h3>
+              {filter.trim() && (
+                <p class="tb-change-summary">{number.format(matchingCount)} matching changes</p>
+              )}
+              {rows.length > 0 && (
+                <div class="tb-cell-changes">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Map or constant</th>
+                        <th>Location</th>
+                        <th>{peer ? 'Comparison' : 'Opened'}</th>
+                        <th>Current</th>
+                        <th>Difference</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map(({ entry, slot }) => {
+                        const item = request.items[entry.itemIndex]
+                        const other = request.referenceItems?.[entry.peerIndex] ?? item
+                        const point = coordinate(entry.dimensions, slot)
+                        const from = pointText(
+                          other,
+                          views.reference,
+                          entry.dimensions,
+                          slot,
+                          request.referenceDelta,
+                        )
+                        const to = pointText(
+                          item,
+                          views.current,
+                          entry.dimensions,
+                          slot,
+                          request.delta,
+                        )
+                        const format = point.axis ? item[point.axis]! : item.data
+                        const revealPrecision = from.text === to.text && from.value !== to.value
+                        const amount = to.value - from.value
+                        const numeric =
+                          item.kind !== 'flag' &&
+                          format.conversion?.kind !== 'verbal' &&
+                          !(point.axis && item[point.axis]?.labelText) &&
+                          !format.statusRanges?.length &&
+                          Number.isFinite(amount)
+                        const unit = format.unsupportedEquation ? 'raw' : format.unit
+                        let label = point.axis
+                          ? point.axis.toUpperCase() + ' breakpoint ' + (point.index + 1)
+                          : item.kind === 'table'
+                            ? 'Row ' + (point.row + 1) + ', column ' + (point.col + 1)
+                            : 'Value'
+                        if (!point.axis && entry.dimensions.planes > 1)
+                          label = 'Plane ' + (point.plane + 1) + ', ' + label
+                        return (
+                          <tr key={entry.itemIndex + '/' + slot}>
+                            <td>{item.name}</td>
+                            <td>
+                              <button
+                                onClick={() => onSelect(item, point.row, point.col, point.plane)}
+                              >
+                                {label}
+                              </button>
+                            </td>
+                            <td>{revealPrecision ? String(from.value) : from.text}</td>
+                            <td>{revealPrecision ? String(to.value) : to.text}</td>
+                            <td title={numeric ? String(amount) : undefined}>
+                              {numeric
+                                ? [signedDifference(amount, format.digits), unit]
+                                    .filter(Boolean)
+                                    .join(' ')
+                                : '—'}
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
                 </div>
               )}
-            </div>
+              <Paging
+                scope="changes"
+                page={page}
+                count={Math.ceil(matchingCount / changePageSize)}
+                setPage={setPage}
+              />
+            </>
           )}
           {byteIndex && byteIndex.regions > 0 && (
             <details>

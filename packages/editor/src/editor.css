@@ -118,6 +118,7 @@ input[type="checkbox"] {
   accent-color: var(--accent);
 }
 button:focus-visible,
+a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 [tabindex]:focus-visible {
@@ -157,6 +158,20 @@ dd,
 .study-footer small,
 .scale,
 .landing-foot,
+.hero-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: var(--panel);
+  font-weight: 550;
+  text-decoration: none;
+}
+.hero-actions a:hover {
+  border-color: var(--accent);
+  background: var(--tint);
+}
 .drop-hint {
   font-family: "TB Mono", ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
@@ -270,10 +285,25 @@ dd,
   gap: 12px;
   margin-top: 30px;
 }
-.hero-actions button {
+.hero-actions button,
+.hero-actions a {
   font-size: 16px;
   padding: 13px 22px;
   border-radius: 7px;
+}
+.hero-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: var(--panel);
+  font-weight: 550;
+  text-decoration: none;
+}
+.hero-actions a:hover {
+  border-color: var(--accent);
+  background: var(--tint);
 }
 .drop-hint {
   font-size: 12px;
@@ -728,7 +758,7 @@ dd,
 }
 .tools {
   flex-wrap: wrap;
-  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   padding: 10px;
   gap: 5px;
 }
@@ -1192,4 +1222,158 @@ dd,
 }
 .computed-values input {
   width: 5em;
+}
+
+.plot-controls,
+.constant-value {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.plot-controls button {
+  display: grid;
+  place-items: center;
+  padding: 5px 7px;
+  min-height: 28px;
+}
+.plot .pane-title {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.plot-expanded,
+dialog.plot-expanded[open] {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--text);
+  background: var(--panel);
+}
+.plot-expanded canvas {
+  height: 100%;
+  min-height: 0;
+}
+.constant-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.constant-row {
+  padding: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.constant-row:last-child {
+  border-bottom: 0;
+}
+.constant-info {
+  overflow-wrap: anywhere;
+}
+.constant-info .chip {
+  margin-left: 0.5rem;
+}
+.constant-info p,
+.constant-empty {
+  color: var(--muted);
+  margin: 0.3rem 0 0;
+  font-size: 0.875rem;
+}
+.constant-empty,
+.constants-pane > .tb-change-paging {
+  padding: 1rem;
+}
+.constant-value {
+  flex-wrap: wrap;
+  margin-left: auto;
+  font-family: "TB Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.constant-value span {
+  color: var(--muted);
+}
+.constant-value input {
+  width: 8rem;
+}
+.constant-value .constant-number {
+  color: var(--accent);
+  font: inherit;
+  font-weight: 650;
+}
+.constant-value small {
+  flex-basis: 100%;
+}
+.constants-pane .pane-title input,
+.tb-diff-filter {
+  width: min(45%, 16rem);
+}
+
+/* The browser and table share the same last grid line. On tablets the plot
+   occupies its own row below both panes. Phones keep the collapsible browser. */
+@media (min-width: 761px) {
+  .layout.with-grid {
+    grid-template-columns: var(--list-width) 10px minmax(0, 1fr) 10px minmax(
+        190px,
+        var(--plot-width)
+      );
+    grid-template-rows: auto 1fr;
+  }
+  .with-grid .map-work,
+  .with-grid .data-layout {
+    display: contents;
+  }
+  .with-grid .map-context {
+    grid-area: 1 / 3 / 2 / -1;
+  }
+  .with-grid .browser {
+    grid-area: 1 / 1 / 3 / 2;
+    contain: size;
+    max-height: none;
+    min-height: max(510px, 76vh);
+  }
+  .with-grid > .resize {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .with-grid .grid-pane {
+    grid-area: 2 / 3 / 3 / 4;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .with-grid .grid-pane > :not(.grid-scroll) {
+    flex: none;
+  }
+  .with-grid .grid-scroll {
+    flex: 1 1 auto;
+    contain: size;
+    min-height: 7rem;
+    max-height: none;
+  }
+  .with-grid .data-layout > .resize {
+    grid-area: 2 / 4 / 3 / 5;
+  }
+  .with-grid .plot {
+    grid-area: 2 / 5 / 3 / 6;
+    align-self: start;
+  }
+}
+@media (min-width: 761px) and (max-width: 1150px) {
+  .layout.with-grid {
+    grid-template-columns: minmax(160px, var(--list-width)) 9px minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+  }
+  .with-grid .plot {
+    grid-area: 3 / 3 / 4 / 4;
+  }
 }

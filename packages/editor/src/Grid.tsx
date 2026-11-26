@@ -305,6 +305,91 @@ export function Grid({
           {cols} × {rows}
         </span>
       </header>
+      <div class="tools" role="group" aria-label="Modify selected cells">
+        <input
+          ref={input}
+          aria-label="Cell value"
+          placeholder="Value"
+          value={entry}
+          onInput={(e) => setEntry(e.currentTarget.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              manual(entry)
+              table.current?.focus()
+            }
+          }}
+        />
+        <button disabled={!!reason} onClick={() => manual(entry)}>
+          Set
+        </button>
+        {m.kind === 'flag' && (
+          <button disabled={!!reason} onClick={() => apply('Toggle flag', (v) => +!v)}>
+            Toggle
+          </button>
+        )}
+        <label class="step-field">
+          Step{' '}
+          <input
+            aria-label="Step size"
+            value={stepInput}
+            placeholder={String(automaticStep)}
+            onInput={(e) => setStepInput(e.currentTarget.value)}
+          />
+        </label>
+        <button disabled={!!reason} onClick={() => apply('Step down', (v) => v - step)}>
+          −
+        </button>
+        <button disabled={!!reason} onClick={() => apply('Step up', (v) => v + step)}>
+          +
+        </button>
+        <label class="step-field">
+          %{' '}
+          <input
+            aria-label="Percentage"
+            value={percent}
+            onInput={(e) => setPercent(e.currentTarget.value)}
+          />
+        </label>
+        <button
+          title="Decrease by percentage"
+          disabled={!!reason}
+          onClick={() => apply('Decrease ' + percent + '%', (v) => v * (1 - percentage()))}
+        >
+          −%
+        </button>
+        <button
+          title="Increase by percentage"
+          disabled={!!reason}
+          onClick={() => apply('Increase ' + percent + '%', (v) => v * (1 + percentage()))}
+        >
+          +%
+        </button>
+        <button
+          disabled={!!reason}
+          onClick={() => {
+            try {
+              if (s.smooth(m, positions(), plane, c.delta)) c.changed('Smooth')
+            } catch (e) {
+              c.fail(e)
+            }
+          }}
+        >
+          Smooth
+        </button>
+        <button disabled={!!reason} onClick={() => apply('Revert cells', (_, o) => o)}>
+          Revert
+        </button>
+        <button onClick={copy}>Copy</button>
+        <button disabled={!!reason} onClick={() => void paste()}>
+          Paste
+        </button>
+      </div>
+      {reason && <div class="notice">{reason}</div>}
+      {axisNotes.map((note) => (
+        <p key={note} class="notice">
+          {note}
+        </p>
+      ))}
       <div
         class="grid-scroll"
         ref={scroll}
@@ -491,11 +576,6 @@ export function Grid({
           </tbody>
         </table>
       </div>
-      {axisNotes.map((note) => (
-        <p key={note} class="notice">
-          {note}
-        </p>
-      ))}
       <div class="cell-bar">
         <span>{sel.size} selected</span>
         <span class="heat-key">
@@ -511,86 +591,6 @@ export function Grid({
           High
         </span>
       </div>
-      <div class="tools">
-        <input
-          ref={input}
-          aria-label="Cell value"
-          placeholder="Value"
-          value={entry}
-          onInput={(e) => setEntry(e.currentTarget.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              manual(entry)
-              table.current?.focus()
-            }
-          }}
-        />
-        <button disabled={!!reason} onClick={() => manual(entry)}>
-          Set
-        </button>
-        {m.kind === 'flag' && (
-          <button disabled={!!reason} onClick={() => apply('Toggle flag', (v) => +!v)}>
-            Toggle
-          </button>
-        )}
-        <label class="step-field">
-          Step{' '}
-          <input
-            aria-label="Step size"
-            value={stepInput}
-            placeholder={String(automaticStep)}
-            onInput={(e) => setStepInput(e.currentTarget.value)}
-          />
-        </label>
-        <button disabled={!!reason} onClick={() => apply('Step down', (v) => v - step)}>
-          −
-        </button>
-        <button disabled={!!reason} onClick={() => apply('Step up', (v) => v + step)}>
-          +
-        </button>
-        <label class="step-field">
-          %{' '}
-          <input
-            aria-label="Percentage"
-            value={percent}
-            onInput={(e) => setPercent(e.currentTarget.value)}
-          />
-        </label>
-        <button
-          title="Decrease by percentage"
-          disabled={!!reason}
-          onClick={() => apply('Decrease ' + percent + '%', (v) => v * (1 - percentage()))}
-        >
-          −%
-        </button>
-        <button
-          title="Increase by percentage"
-          disabled={!!reason}
-          onClick={() => apply('Increase ' + percent + '%', (v) => v * (1 + percentage()))}
-        >
-          +%
-        </button>
-        <button
-          disabled={!!reason}
-          onClick={() => {
-            try {
-              if (s.smooth(m, positions(), plane, c.delta)) c.changed('Smooth')
-            } catch (e) {
-              c.fail(e)
-            }
-          }}
-        >
-          Smooth
-        </button>
-        <button disabled={!!reason} onClick={() => apply('Revert cells', (_, o) => o)}>
-          Revert
-        </button>
-        <button onClick={copy}>Copy</button>
-        <button disabled={!!reason} onClick={() => void paste()}>
-          Paste
-        </button>
-      </div>
-      {reason && <div class="notice">{reason}</div>}
     </section>
   )
 }

@@ -19,7 +19,7 @@ XDF, A2L and native JSON share an item model. A cell's file offset combines the 
 
 The versioned native schema validates imported JSON in the parsing worker. Its precompiled validator runs without runtime code generation. After import, the editor checks unique IDs and address bounds against the open image. The format retains source-specific metadata, categories, conversions and import diagnostics. Regenerate the validator after changing the schema with `node scripts/compile-schema.mjs`. [Native JSON schema](../packages/core/schema/definition-v1.schema.json) · [Definition formats](definitions.md)
 
-An opening worker identifies the platform, reads the selected definition pack and scans supported Denso headers. The file parser accepts selected local sidecars for A2L includes. Expensive parsing, definition export and the Changes index run in workers. Large parsed item lists cross the worker boundary in chunks. Cancelling an import terminates the worker. The editor replaces its session or definition only after the new result validates. Ordinary table and hex reads access the working byte array directly.
+An opening worker identifies the platform, reads the selected definition pack and scans supported Denso headers. The file parser accepts selected local sidecars for A2L includes. Expensive parsing, definition export and the Diffs index run in workers. Large parsed item lists cross the worker boundary in chunks. Cancelling an import terminates the worker. The editor replaces its session or definition only after the new result validates. Ordinary table and hex reads access the working byte array directly.
 
 ## UI and dependencies
 

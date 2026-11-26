@@ -69,6 +69,46 @@ export function demo() {
       for (let c = 0; c < x.count; c++)
         v.setUint16(offset + (r * x.count + c) * 2, 100 + index * 150 + 4 * r + c * 6, true)
   }
+  const scalar = axis([0], '', '')
+  const constants = [
+    {
+      id: 'idle-speed',
+      name: 'Idle speed',
+      note: 'Target speed with the throttle closed.',
+      unit: 'rpm',
+      value: 1250,
+    },
+    {
+      id: 'fan-temperature',
+      name: 'Fan start temperature',
+      note: 'Coolant temperature at which the fan starts.',
+      unit: '°C',
+      value: 96,
+    },
+    {
+      id: 'fan-hysteresis',
+      name: 'Fan hysteresis',
+      note: 'Temperature drop before the fan stops.',
+      unit: '°C',
+      value: 4,
+    },
+  ]
+  for (const [index, entry] of constants.entries()) {
+    const offset = 0x18000 + index * 2
+    v.setUint16(offset, entry.value, true)
+    items.push({
+      id: entry.id,
+      name: entry.name,
+      note: entry.note,
+      kind: 'value',
+      origin: 'builtin',
+      category: 'Constants',
+      address: offset,
+      x: scalar,
+      y: scalar,
+      data: { offset, bits: 16, colStride: 2, rowStride: 2, unit: entry.unit },
+    })
+  }
   const pack: DefinitionPack = { version: 1, name: 'Studio demo', regionSize: bytes.length, items }
   return { bytes, pack, name: DEMO_NAME }
 }

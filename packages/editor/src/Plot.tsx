@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Family, MapItem } from '../../core/src'
 import { axisValue, cellOffset, readCell, formatValue } from '../../core/src'
 import type { Controller } from './controller'
@@ -72,6 +72,44 @@ export function Plot({ c, item, plane, family, palette, onPick }: PlotProps) {
     contacts = useRef(new Map<number, [number, number]>()),
     pinch = useRef<{ distance: number; zoom: number }>()
   const [hover, setHover] = useState<Hit | null>(null)
+  const [display, setDisplay] = useState<'inline' | 'native' | 'dialog'>('inline')
+  const panel = useRef<HTMLElement>(null)
+  const modal = useRef<HTMLDialogElement>(null)
+  const toggle = useRef<HTMLButtonElement>(null)
+  const expanded = display !== 'inline'
+  useEffect(() => {
+    function fullscreenChanged() {
+      if (panel.current?.matches(':fullscreen')) setDisplay('native')
+      else setDisplay((mode) => (mode === 'native' ? 'inline' : mode))
+    }
+    document.addEventListener('fullscreenchange', fullscreenChanged)
+    return () => document.removeEventListener('fullscreenchange', fullscreenChanged)
+  }, [])
+  const toggled = useRef(false)
+  useLayoutEffect(() => {
+    if (display === 'dialog') modal.current?.showModal()
+    if (toggled.current) toggle.current?.focus({ preventScroll: true })
+  }, [display])
+  async function toggleFullscreen() {
+    toggled.current = true
+    if (display === 'dialog') {
+      modal.current?.close()
+      setDisplay('inline')
+    } else if (display === 'native') {
+      if (panel.current?.matches(':fullscreen')) await document.exitFullscreen()
+    } else {
+      const target = panel.current
+      if (target && document.fullscreenEnabled && !document.fullscreenElement) {
+        try {
+          await target.requestFullscreen()
+          return
+        } catch {
+          /* Embedded editors can still expand within their viewport. */
+        }
+      }
+      setDisplay('dialog')
+    }
+  }
   const s = c.session!
   useEffect(() => {
     const canvas = ref.current!
@@ -240,7 +278,7 @@ export function Plot({ c, item, plane, family, palette, onPick }: PlotProps) {
     ro.observe(canvas)
     draw()
     return () => ro.disconnect()
-  }, [item, c.delta, c.revision, plane, mode, angle, zoom, palette, c.theme, family, s])
+  }, [item, c.delta, c.revision, plane, mode, angle, zoom, palette, c.theme, family, s, display])
   const closest = (e: PointerEvent) => {
     const rect = ref.current!.getBoundingClientRect(),
       x = e.clientX - rect.left,
@@ -291,19 +329,44 @@ export function Plot({ c, item, plane, family, palette, onPick }: PlotProps) {
     drag.current = undefined
     pinch.current = undefined
   }
-  return (
-    <section class="plot pane">
+  const content = (
+    <>
       <header class="pane-title">
-        <h2>Map plot</h2>
-        <select
-          aria-label="Plot type"
-          value={mode}
-          onChange={(e) => setMode(e.currentTarget.value as typeof mode)}
-        >
-          <option value="surface">Surface</option>
-          <option value="curves">Curves</option>
-          {family?.overlay && <option value="overlay">Overlay</option>}
-        </select>
+        <h2>{expanded ? item.name : 'Map plot'}</h2>
+        <div class="plot-controls">
+          <select
+            aria-label="Plot type"
+            value={mode}
+            onChange={(e) => setMode(e.currentTarget.value as typeof mode)}
+          >
+            <option value="surface">Surface</option>
+            <option value="curves">Curves</option>
+            {family?.overlay && <option value="overlay">Overlay</option>}
+          </select>
+          <button
+            ref={toggle}
+            type="button"
+            aria-label={expanded ? 'Exit fullscreen' : 'Fullscreen plot'}
+            title={expanded ? 'Exit fullscreen' : 'Fullscreen plot'}
+            onClick={toggleFullscreen}
+          >
+            {expanded ? (
+              'Exit fullscreen'
+            ) : (
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              >
+                <path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4" />
+              </svg>
+            )}
+          </button>
+        </div>
       </header>
       <canvas
         ref={ref}
@@ -330,6 +393,36 @@ export function Plot({ c, item, plane, family, palette, onPick }: PlotProps) {
             ? 'Drag to rotate · Pinch to zoom'
             : 'Click a point to select its cell'}
       </div>
+    </>
+  )
+  return display === 'dialog' ? (
+    <dialog
+      ref={modal}
+      class="plot pane plot-expanded"
+      aria-label={'Map plot · ' + item.name}
+      onCancel={(e) => {
+        e.preventDefault()
+        void toggleFullscreen()
+      }}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      {content}
+    </dialog>
+  ) : (
+    <section
+      ref={panel}
+      class={'plot pane' + (expanded ? ' plot-expanded' : '')}
+      onKeyDown={(e) => {
+        if (expanded) {
+          e.stopPropagation()
+          if (e.key === 'Escape') {
+            e.preventDefault()
+            void toggleFullscreen()
+          }
+        }
+      }}
+    >
+      {content}
     </section>
   )
 }
