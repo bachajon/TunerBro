@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { createHash } from 'node:crypto'
+import { existsSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -229,7 +230,7 @@ describe.skipIf(!local)('local reference applicability', () => {
 // Only digests of the displayed numbers leave the browser. Private inputs stay in
 // memory on loopback and failure output contains item names, never image bytes.
 for (const kind of ['toyota', 'yamaha'] as const) {
-  it.skipIf(!local || !hostCheckout(kind))(
+  it.skipIf(!local || !hostCheckout(kind) || !existsSync(join(hostCheckout(kind)!, 'webui/static/tune.js')))(
     `matches every displayed axis and cell on the original ${kind} Tune page`,
     async () => {
       const { bytes, pack } = await referencePair(

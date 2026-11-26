@@ -3,7 +3,7 @@ import { h, render } from 'preact'
 import { App } from './App'
 import { Controller, type TuneOptions, type EventName } from './controller'
 export { PRODUCT_NAME } from './controller'
-export type { TuneOptions, Theme, EventName } from './controller'
+export type { TuneOptions, Theme, EventName, HostPatch, HostImage } from './controller'
 declare const TUNERBRO_ASSET_BASE: string
 const bundledBase =
   typeof TUNERBRO_ASSET_BASE === 'string'
@@ -56,7 +56,10 @@ export function mountTuneEditor(el: HTMLElement, options: TuneOptions = {}) {
     }
   }
   return {
-    open: (name: string, bytes: Uint8Array | ArrayBuffer) => report(c.open(name, bytes)),
+    async open(name: string, bytes: Uint8Array | ArrayBuffer) {
+      if (!(await report(c.open(name, bytes))))
+        throw new DOMException('Open cancelled', 'AbortError')
+    },
     loadDefinition: (file: File, includes?: Record<string, string>, offset?: number) =>
       report(c.loadDefinition(file, includes, offset)),
     getImage: () => report(c.getImage()),

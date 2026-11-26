@@ -38,7 +38,7 @@ TunerBro opens, edits and saves local calibration images. The owner narrowed the
 
 ## Validation
 
-The public suite passed 111 tests using synthetic inputs. With local host checkouts and reference files supplied, all 169 tests passed. All 81 browser cases passed across Chromium, Firefox and WebKit, including importing a local XDF for a recognized BIN and retiring the previous offline cache.
+The public suite passed 111 tests using synthetic inputs. With local host checkouts and reference files supplied, all 169 tests passed. All 87 browser cases passed across Chromium, Firefox and WebKit, including importing a local XDF for a recognized BIN and retiring the previous offline cache.
 
 The public tests use synthetic inputs. Gated tests also compare with the original Go hosts over loopback. The two local reference images cover all stored cells and breakpoints in their paired local definitions, including XDF → A2L → model round trips. Tests check the Go scanner and Tune page displays, local definition import, family membership and exact image bytes after edits. The original test inventory records where a Go test targets the host or a feature outside this build. [Test-parity report](test-parity.md)
 
@@ -51,5 +51,5 @@ Conversions of 15 local reference XDFs previously passed a2ltool 3.4.2 strict pa
 - The demo BIN uses a perturbed, generated 30 × 30 response surface with a neutral name. Its stock reference was used only in local validation. The public demo is intended for practice.
 - Default colors follow YamaFlash and YotaFlash. Preferences retain Viridis and blue alternatives. The editor uses Preact, shadow-root CSS and a 2D canvas renderer. A WebGL renderer is a later feature.
 - The source checkout supplied no repository-local Git identity. The new repository uses the source checkout’s effective author identity, written only to the new repository’s local configuration.
-- The site and packages currently use GPL-3.0-or-later. An embedded release in the MIT hosts needs the owner's licensing decision. The product name and domain are still working choices.
-- P2 includes BinToolz patches, Intel HEX/S19, browser CUW decoding and datalog overlays. Neither host has been integrated or published as part of this work. The host integration guide identifies its update paths and writer responsibilities. [Integration guide](integration.md)
+- The site and packages currently use GPL-3.0-or-later. The embed includes its license and dependency notices. The product name and domain are still working choices.
+- P2 includes BinToolz patches, Intel HEX/S19, browser CUW decoding and datalog overlays. Host integrations vendor the pinned runtime and keep checksums and writer responsibilities in each host. [Integration guide](integration.md)

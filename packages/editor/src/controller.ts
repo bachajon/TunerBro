@@ -1,18 +1,44 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { EditSession, checkItem, matchesA2lEpk, detectPlatform } from '../../core/src'
 import type { DefinitionIncludes } from './a2l-file'
-import type { DefinitionPack, Detection, MapItem, Platform } from '../../core/src'
+import type { DefinitionPack, Detection, MapItem, Platform, Span } from '../../core/src'
 export const PRODUCT_NAME = 'tunerbro'
 export type Theme = 'system' | 'light' | 'dark'
+export interface HostImage {
+  name: string
+  bytes: Uint8Array
+  original: Uint8Array
+}
+export interface HostPatch {
+  id: string
+  name: string
+  state: string
+  note?: string
+  reason?: string
+  tables?: { name: string; state: string }[]
+  apply?: () => Promise<Span[]>
+  revert?: () => Promise<Span[]>
+}
 export interface TuneOptions {
   assetsUrl?: string
   theme?: Theme
+  hostName?: string
+  accent?: 'toyota' | 'yamaha'
+  resolveDefinition?: (image: {
+    bytes: Uint8Array
+    detection: Detection
+    signal: AbortSignal
+  }) => Promise<{ file: File; extraItems?: MapItem[] } | undefined>
+  listPatches?: (image: HostImage, signal: AbortSignal) => Promise<HostPatch[]>
   platforms?: Platform[]
   definitionPacks?: DefinitionPack[]
   actions?: {
     id: string
     label: string
-    run: (image: { name: string; bytes: Uint8Array }) => void | Promise<void>
+    available?: (detection: Detection | undefined, demo: boolean) => boolean
+    confirmLabel?: string
+    marksSaved?: boolean
+    run: (image: HostImage) => void | Promise<void>
   }[]
   persistence?: 'none' | 'indexeddb'
 }
@@ -21,6 +47,7 @@ type Listener = (detail: unknown) => void
 export class Controller {
   session?: EditSession
   name = ''
+  hostDefinition?: { file: File; pack: DefinitionPack; delta: number }
   isDemo = false
   clipboard?: number[][]
   pack: DefinitionPack = { version: 1, name: 'No definition', items: [] }
@@ -39,6 +66,7 @@ export class Controller {
   readonly onDraw = new Set<() => void>()
   private listeners = new Map<EventName, Set<Listener>>()
   private workers = new Map<Worker, () => void>()
+  private definitionRequest?: AbortController
   private epoch = 0
   private disposed = false
   constructor(
@@ -104,6 +132,8 @@ export class Controller {
   }
   cancel() {
     this.epoch++
+    this.definitionRequest?.abort()
+    this.definitionRequest = undefined
     for (const cancel of [...this.workers.values()]) cancel()
     this.busy = ''
     this.draw()
@@ -121,7 +151,7 @@ export class Controller {
         kind: 'open',
         bytes,
       })
-      if (token !== this.epoch) return
+      if (token !== this.epoch) return false
       const custom = this.options.platforms ? detectPlatform(bytes, this.options.platforms) : null
       const d = this.options.platforms ? custom?.detection : result.d
       let delta = d?.definitionOffset ?? 0
@@ -149,10 +179,53 @@ export class Controller {
             break
           }
         }
+      let hostDefinition: Controller['hostDefinition']
+      if (!initialPack && !selected.items.length && d && this.options.resolveDefinition) {
+        const request = new AbortController()
+        this.definitionRequest = request
+        try {
+          const result = await this.options.resolveDefinition({
+            bytes: bytes.slice(),
+            detection: { ...d },
+            signal: request.signal,
+          })
+          if (request.signal.aborted) return false
+          if (result) {
+            const pack = await this.work<DefinitionPack>({
+              kind: 'parse',
+              file: result.file,
+              bytes,
+              detection: d,
+              delta,
+              autoMap: true,
+              streamResult: true,
+            })
+            const mapped = pack.recommendedFileOffset ?? delta
+            const candidate = {
+              ...pack,
+              name: result.file.name,
+              items: [...pack.items, ...(result.extraItems ?? [])],
+            }
+            this.validate(candidate, bytes.length, mapped)
+            hostDefinition = { file: result.file, pack: structuredClone(candidate), delta: mapped }
+            selected = candidate
+            delta = mapped
+          }
+        } catch (error) {
+          if (request.signal.aborted) return false
+          selected.diagnostics = [
+            'Host definition: ' + (error instanceof Error ? error.message : String(error)),
+          ]
+        } finally {
+          if (this.definitionRequest === request) this.definitionRequest = undefined
+        }
+        if (token !== this.epoch) return false
+      }
       this.validate(selected, bytes.length, delta)
       this.definitionDirty = false
       this.comparedRevision = -1
       this.session = new EditSession(bytes)
+      this.hostDefinition = hostDefinition
       this.isDemo = !!initialPack
       this.savedBytes = undefined
       this.revision = 0
@@ -165,6 +238,7 @@ export class Controller {
       this.log([...(this.pack.diagnostics ?? []), 'Opened ' + name].join(' · '))
       this.emit('change', { type: 'open', name })
       this.emit('dirty', false)
+      return true
     } finally {
       if (token === this.epoch) {
         this.busy = ''
@@ -254,6 +328,16 @@ export class Controller {
       }
     }
   }
+  restoreHostDefinition() {
+    const source = this.hostDefinition
+    if (!source || !this.session || !this.confirmDefinitionReplacement()) return
+    this.cancel()
+    this.delta = source.delta
+    this.pack = this.merge(structuredClone(source.pack))
+    this.definitionExported()
+    this.emit('change', { type: 'definition' })
+    this.log('Restored ' + source.file.name)
+  }
   async scanBase() {
     const session = this.session
     if (!session) throw Error('Open an image first')
@@ -309,6 +393,14 @@ export class Controller {
     this.emit('change', { type: 'edit', label, bytes: s.changed.size })
     this.emit('dirty', this.unsaved)
     this.log(label)
+  }
+  hostImage(): HostImage {
+    if (!this.session) throw Error('Open an image first')
+    return {
+      name: this.name,
+      bytes: this.session.bytes.slice(),
+      original: this.session.original.slice(),
+    }
   }
   async getImage() {
     if (!this.session) throw Error('Open an image first')

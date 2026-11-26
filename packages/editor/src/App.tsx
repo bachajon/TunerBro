@@ -24,6 +24,7 @@ import { ComputedValues } from './ComputedValues'
 import { SaveSummary } from './SaveSummary'
 import type { ChangeReport } from './changes-engine'
 import { Changes } from './Changes'
+import { HostPatches } from './HostPatches'
 import { Constants } from './Constants'
 import { Plot, type PlotCorner } from './Plot'
 import { Grid } from './Grid'
@@ -60,10 +61,13 @@ interface FileHandle {
 }
 const hex = (n: number) =>
   (n < 0 ? '−0x' : '0x') + Math.abs(n).toString(16).toUpperCase().padStart(6, '0')
-function download(data: Uint8Array | string, name: string) {
-  const blob = new Blob([typeof data === 'string' ? data : new Uint8Array(data)], {
-    type: typeof data === 'string' ? 'text/plain' : 'application/octet-stream',
-  })
+function download(data: Blob | Uint8Array | string, name: string) {
+  const blob =
+    data instanceof Blob
+      ? data
+      : new Blob([typeof data === 'string' ? data : new Uint8Array(data)], {
+          type: typeof data === 'string' ? 'text/plain' : 'application/octet-stream',
+        })
   const url = URL.createObjectURL(blob),
     a = document.createElement('a')
   a.href = url
@@ -92,7 +96,7 @@ export function App({ c }: { c: Controller }) {
     [every, setEvery] = useState(false),
     [drawer, setDrawer] = useState(false)
   const [palette, setPalette] = useState(2),
-    [accent, setAccent] = useState('automatic'),
+    [accent, setAccent] = useState<string>(c.options.accent ?? 'automatic'),
     [cursor, setCursor] = useState({ r: 0, c: 0, serial: 0 })
   const [definitionEdit, setDefEdit] = useState<{ item?: MapItem; offset: number; length: number }>(
     { offset: 0, length: 1 },
@@ -221,8 +225,7 @@ export function App({ c }: { c: Controller }) {
     const epoch = ++fileEpoch.current
     const bytes = new Uint8Array(await f.arrayBuffer())
     if (epoch !== fileEpoch.current) return
-    await c.open(f.name, bytes)
-    if (epoch !== fileEpoch.current) return
+    if (!(await c.open(f.name, bytes)) || epoch !== fileEpoch.current) return
     picker.current = h
     if (optIn) {
       await remember(f.name, bytes)
@@ -367,13 +370,18 @@ export function App({ c }: { c: Controller }) {
       throw Error('The image changed. Review a new save summary.')
     const data = await c.getImage(),
       action = c.options.actions?.find((a) => a.id === save.action)
-    if (action) await action.run({ name: c.name, bytes: data })
+    if (action) await action.run({ name: c.name, bytes: data, original: s.original.slice() })
     else if (inPlace && picker.current) {
       const stream = await picker.current.createWritable()
       await stream.write(data)
       await stream.close()
     } else download(data, c.name.replace(/(\.[^.]+)?$/, '-edited.bin'))
-    if (!action && c.session === save.session && save.revision === c.revision) c.markSaved()
+    if (
+      (!action || action.marksSaved) &&
+      c.session === save.session &&
+      save.revision === c.revision
+    )
+      c.markSaved()
     close()
     c.log(action ? 'Sent edited BIN' : 'Saved ' + data.length.toLocaleString() + ' bytes')
   }
@@ -547,8 +555,23 @@ export function App({ c }: { c: Controller }) {
             <i />
             <i />
           </i>
-          {PRODUCT_NAME}
-          <span class="brand-dot">.</span>
+          {c.options.hostName ? (
+            <div class="host-brand">
+              {c.options.hostName} Tune
+              <a
+                href="https://github.com/bachajon/tunerbro"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                powered by tunerbro
+              </a>
+            </div>
+          ) : (
+            <>
+              {PRODUCT_NAME}
+              <span class="brand-dot">.</span>
+            </>
+          )}
         </div>
         {s && (
           <div class="file-tag" title={c.name}>
@@ -565,6 +588,7 @@ export function App({ c }: { c: Controller }) {
       </header>
       {!s ? (
         <Landing
+          embedded={!!c.options.hostName}
           onOpen={() => handle(pick)}
           onDemo={() =>
             handle(async () => {
@@ -852,6 +876,7 @@ export function App({ c }: { c: Controller }) {
                   if (!proceed()) return
                   c.cancel()
                   c.session = undefined
+                  c.hostDefinition = undefined
                   c.d = undefined
                   c.message = ''
                   c.draw()
@@ -985,6 +1010,19 @@ export function App({ c }: { c: Controller }) {
               >
                 Load XDF, A2L or JSON
               </button>
+              {c.hostDefinition && (
+                <div class="buttons">
+                  <button onClick={() => c.restoreHostDefinition()}>Restore host definition</button>
+                  <button
+                    onClick={() => {
+                      const source = c.hostDefinition!.file
+                      download(source, source.name)
+                    }}
+                  >
+                    Download original definition
+                  </button>
+                </div>
+              )}
               <p>For A2L includes, select the main file and its include files together.</p>
               <div class="buttons">
                 {(['xdf', 'a2l', 'json'] as const).map((format) => (
@@ -1122,15 +1160,20 @@ export function App({ c }: { c: Controller }) {
                   <SaveSummary report={save.report} items={items} edited={s.changed.size} />
                   <p>Your flashing tool handles checksum correction and ECU writing.</p>
                   <button class="primary" onClick={() => handle(() => output(false))}>
-                    {save.action ? 'Send edited BIN' : 'Download BIN'}
+                    {save.action
+                      ? (c.options.actions?.find((a) => a.id === save.action)?.confirmLabel ??
+                        'Send edited BIN')
+                      : 'Download BIN'}
                   </button>
                   {picker.current && !save.action && (
                     <button onClick={() => handle(() => output(true))}>Save in place</button>
                   )}
                   {!save.action &&
-                    c.options.actions?.map((a) => (
-                      <button onClick={() => handle(() => prepareSave(a.id))}>{a.label}</button>
-                    ))}
+                    c.options.actions
+                      ?.filter((a) => !a.available || a.available(c.d, c.isDemo))
+                      .map((a) => (
+                        <button onClick={() => handle(() => prepareSave(a.id))}>{a.label}</button>
+                      ))}
                 </>
               ) : (
                 <p role="status">Reviewing edited bytes…</p>
@@ -1169,7 +1212,19 @@ export function App({ c }: { c: Controller }) {
           )}
           {pop === 'patches' &&
             s &&
-            (c.d?.calibrationId === 'BRL-8591A-10' ? (
+            (c.options.listPatches && !c.isDemo ? (
+              <HostPatches
+                c={c}
+                list={c.options.listPatches}
+                onTable={(name) => {
+                  const target = items.find((m) => m.name === name)
+                  if (target) {
+                    select(target, 0, 0, 0)
+                    close()
+                  }
+                }}
+              />
+            ) : c.d?.calibrationId === 'BRL-8591A-10' ? (
               yamahaPatches.map((p) => (
                 <section>
                   <h3>{p.name}</h3>

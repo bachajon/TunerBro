@@ -82,7 +82,15 @@ export function SurfaceStudy() {
     />
   )
 }
-export function Landing({ onOpen, onDemo }: { onOpen: () => void; onDemo: () => void }) {
+export function Landing({
+  embedded,
+  onOpen,
+  onDemo,
+}: {
+  embedded?: boolean
+  onOpen: () => void
+  onDemo: () => void
+}) {
   return (
     <main class="landing">
       <div class="intro">
@@ -91,11 +99,22 @@ export function Landing({ onOpen, onDemo }: { onOpen: () => void; onDemo: () => 
             <i /> Calibration editor
           </div>
           <h1>
-            Your calibration
-            <br />
-            workbench<span>.</span>
+            {embedded ? (
+              'Open a calibration'
+            ) : (
+              <>
+                Your calibration
+                <br />
+                workbench
+              </>
+            )}
+            <span>.</span>
           </h1>
-          <p>Open your BIN and its definition, edit the maps and save your changes on this device.</p>
+          <p>
+            {embedded
+              ? 'Open a BIN to edit its maps. Matching definitions load automatically, or you can import your own.'
+              : 'Open your BIN and its definition, edit the maps and save your changes on this device.'}
+          </p>
           <div class="hero-actions">
             <button class="primary" onClick={onOpen}>
               <svg
@@ -114,23 +133,25 @@ export function Landing({ onOpen, onDemo }: { onOpen: () => void; onDemo: () => 
               </svg>
               Open BIN file
             </button>
-            <a
-              href="https://github.com/bachajon/tunerbro"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <svg
-                aria-hidden="true"
-                focusable="false"
-                width="18"
-                height="18"
-                viewBox="0 0 16 16"
-                fill="currentColor"
+            {!embedded && (
+              <a
+                href="https://github.com/bachajon/tunerbro"
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" />
-              </svg>
-              GitHub
-            </a>
+                <svg
+                  aria-hidden="true"
+                  focusable="false"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 16 16"
+                  fill="currentColor"
+                >
+                  <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" />
+                </svg>
+                GitHub
+              </a>
+            )}
           </div>
           <div class="drop-hint">or drop a BIN anywhere here</div>
           <p class="scope-note">
@@ -158,57 +179,63 @@ export function Landing({ onOpen, onDemo }: { onOpen: () => void; onDemo: () => 
           </span>
         </button>
       </div>
-      <section class="landing-section" aria-labelledby="editor-features">
-        <h2 id="editor-features">Features</h2>
-        <ul class="feature-list">
-          <li>
-            <strong>Explore maps</strong> Search by name, plot curves and expand a 3D surface over the table.
-          </li>
-          <li>
-            <strong>Edit constants</strong> Find scalar parameters by name and edit them in their
-            defined units.
-          </li>
-          <li>
-            <strong>Edit tables</strong> Paste cells from a spreadsheet, smooth a selection or
-            adjust it by a percentage.
-          </li>
-          <li>
-            <strong>Copy across a map family</strong> Preview the matching gears or modes and apply
-            the whole copy in one edit.
-          </li>
-          <li>
-            <strong>Compare two BINs</strong> See differences in map units, even when the two files
-            use different definitions.
-          </li>
-          <li>
-            <strong>Inspect the bytes</strong> Jump between a map and its location in the hex view.
-          </li>
-          <li>
-            <strong>Review your changes</strong> Undo or redo edits and inspect the changed byte
-            ranges before saving.
-          </li>
-        </ul>
-      </section>
-      <section class="landing-section">
-        <h2>Supported definitions</h2>
-        <div class="format-row">
-          <article>
-            <h3>XDF</h3>
-            <p>Load a TunerPro definition from your device.</p>
-          </article>
-          <article>
-            <h3>A2L</h3>
-            <p>Import ASAP2 maps and axes, or convert an XDF to A2L.</p>
-          </article>
-          <article>
-            <h3>Native JSON</h3>
-            <p>Keep your custom map layouts and display settings in an editable file.</p>
-          </article>
-        </div>
-      </section>
-      <footer class="landing-foot">
-        Local processing <i /> Offline capable <i /> GPL-3.0-or-later
-      </footer>
+      {!embedded && (
+        <>
+          <section class="landing-section" aria-labelledby="editor-features">
+            <h2 id="editor-features">Features</h2>
+            <ul class="feature-list">
+              <li>
+                <strong>Explore maps</strong> Search by name, plot curves and expand a 3D surface
+                over the table.
+              </li>
+              <li>
+                <strong>Edit constants</strong> Find scalar parameters by name and edit them in
+                their defined units.
+              </li>
+              <li>
+                <strong>Edit tables</strong> Paste cells from a spreadsheet, smooth a selection or
+                adjust it by a percentage.
+              </li>
+              <li>
+                <strong>Copy across a map family</strong> Preview the matching gears or modes and
+                apply the whole copy in one edit.
+              </li>
+              <li>
+                <strong>Compare two BINs</strong> See differences in map units, even when the two
+                files use different definitions.
+              </li>
+              <li>
+                <strong>Inspect the bytes</strong> Jump between a map and its location in the hex
+                view.
+              </li>
+              <li>
+                <strong>Review your changes</strong> Undo or redo edits and inspect the changed byte
+                ranges before saving.
+              </li>
+            </ul>
+          </section>
+          <section class="landing-section">
+            <h2>Supported definitions</h2>
+            <div class="format-row">
+              <article>
+                <h3>XDF</h3>
+                <p>Load a TunerPro definition from your device.</p>
+              </article>
+              <article>
+                <h3>A2L</h3>
+                <p>Import ASAP2 maps and axes, or convert an XDF to A2L.</p>
+              </article>
+              <article>
+                <h3>Native JSON</h3>
+                <p>Keep your custom map layouts and display settings in an editable file.</p>
+              </article>
+            </div>
+          </section>
+          <footer class="landing-foot">
+            Local processing <i /> Offline capable <i /> GPL-3.0-or-later
+          </footer>
+        </>
+      )}
     </main>
   )
 }

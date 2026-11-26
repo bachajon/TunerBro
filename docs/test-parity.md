@@ -42,7 +42,7 @@ Optional parity tests read the original XDFs from local host checkouts. They exe
 | `TestLinear` | Ported | `preserves the Go linear-equation corpus and retains every non-affine equation` |
 | `TestXDFColumnStrideAndOmissions` | Different coverage | `supports padded column-major layouts` verifies both strides and the skipped-item import warning. `refuses unrepresentable exports` checks the standalone writer rejects a lossy export. The Go writer can omit an individual invalid item and annotate the output. |
 
-The two optional cases named `matches every displayed axis and cell on the original {platform} Tune page` compare cell offsets and formatted values by item name. Yamaha’s original importer omits one nested scalar. The test checks that scalar independently at its definition address. `addresses the same imported Yamaha map in plain and full flash shapes` exercises both mappings. The two additional fan thresholds belong to the original host. [Layout tests](../packages/core/src/layout.test.ts)
+The two optional cases named `matches every displayed axis and cell on the original {platform} Tune page` compare cell offsets and formatted values by item name. They use checkouts of the original hosts with their classic Tune scripts. Yamaha’s original importer omits one nested scalar. The test checks that scalar independently at its definition address. `addresses the same imported Yamaha map in plain and full flash shapes` exercises both mappings. The two additional fan thresholds belong to the original host. [Layout tests](../packages/core/src/layout.test.ts)
 
 ## Table updates and patches
 

@@ -101,3 +101,94 @@ test('exposes owned image buffers, change events, edits, and teardown to a class
   ])
   await expect(shell.locator(':scope > *')).toHaveCount(0)
 })
+
+test('uses host definitions and undoable patches, and passes distinct original and edited bytes to a save action', async ({page}) => {
+  type Handle = ReturnType<typeof import('../../packages/editor/src/index').mountTuneEditor>
+  type Host = Window & {Tunerbro: typeof import('../../packages/editor/src/index'), handle: Handle, audit: string}
+  await page.goto('/examples/plain-host/')
+  await page.evaluate(async () => {
+    const w = window as unknown as Host
+    const image = new Uint8Array(0x1f0000)
+    const view = new DataView(image.buffer)
+    view.setUint32(0x1efef0, 0x10000, true)
+    view.setUint32(0x1efef4, 0x1ffef7, true)
+    const holder = document.createElement('div')
+    holder.id = 'host-extensions'
+    document.body.append(holder)
+    w.handle = w.Tunerbro.mountTuneEditor(holder, {
+      hostName: 'Bench', accent: 'toyota', persistence: 'none',
+      async resolveDefinition({bytes}) {
+        bytes[0] = 255
+        const xdf = '<XDFFORMAT><XDFCONSTANT><title>Bench scalar</title><EMBEDDEDDATA mmedaddress="0" mmedelementsize="1"/></XDFCONSTANT></XDFFORMAT>'
+        return {file:new File([xdf],'bench.xdf')}
+      },
+      async listPatches({bytes}) {
+        return [{id:'step',name:'Bench patch',state: String(bytes[0]), apply:async () => [{offset:0,bytes:Uint8Array.of(7)}]}]
+      },
+      actions:[{id:'capture',label:'Host save',confirmLabel:'Save to bench',run({original,bytes}){
+        w.audit = [original[0], bytes[0]].join(',')
+        bytes[0] = 42
+      }}],
+    })
+    await w.handle.open('bench.bin',image)
+  })
+  const host=page.locator('#host-extensions')
+  await expect(host.getByRole('link',{ name:'powered by tunerbro' })).toBeVisible()
+  const cell=host.getByRole('gridcell').first()
+  await expect(cell).toHaveText('0')
+  await host.getByRole('button',{name:'Definitions',exact:true}).click()
+  await host.getByLabel('Load definition files').setInputFiles({
+    name:'custom.xdf',mimeType:'application/xml',
+    buffer:Buffer.from('<XDFFORMAT><XDFCONSTANT><title>Custom</title><EMBEDDEDDATA mmedaddress="2" mmedelementsize="1"/></XDFCONSTANT></XDFFORMAT>'),
+  })
+  await expect(host.getByRole('grid',{name:'Custom'})).toBeVisible()
+  await host.getByRole('button',{name:'Definitions',exact:true}).click()
+  await host.getByRole('button',{name:'Restore host definition',exact:true}).click()
+  await expect(host.getByRole('grid',{name:'Bench scalar'})).toHaveCount(1)
+  await host.getByRole('button',{name:'Calibration patches',exact:true}).click()
+  await host.getByRole('button',{name:'Apply',exact:true}).click()
+  await expect(host.locator('section small').last()).toHaveText('7')
+  await page.keyboard.press('Escape')
+  await expect(cell).toHaveText('7')
+  await host.getByRole('button',{name:/Undo/}).first().click()
+  await expect(cell).toHaveText('0')
+  await host.getByRole('button',{name:/Redo/}).first().click()
+  await host.getByRole('button',{name:'Save image',exact:true}).click()
+  await host.getByRole('button',{name:'Host save',exact:true}).click()
+  await host.getByRole('button',{name:'Save to bench',exact:true}).click()
+  expect(await page.evaluate(()=>(window as unknown as Host).audit)).toBe('0,7')
+  expect(await page.evaluate(async ()=>(await (window as unknown as Host).handle.getImage())[0])).toBe(7)
+})
+
+test('cancels a pending host definition when another BIN opens', async ({page}) => {
+  type API = typeof import('../../packages/editor/src/index')
+  await page.goto('/examples/plain-host/')
+  const result = await page.evaluate(async () => {
+    const {Tunerbro} = window as unknown as {Tunerbro: API}
+    const holder = document.createElement('div')
+    document.body.append(holder)
+    let started!: () => void, finish!: () => void
+    const pending = new Promise<void>(resolve => {started = resolve})
+    let cancelled = false
+    const editor = Tunerbro.mountTuneEditor(holder, {
+      async resolveDefinition({signal}) {
+        started()
+        await new Promise<void>(resolve => {finish = resolve})
+        cancelled = signal.aborted
+        return undefined
+      },
+    })
+    const image = new Uint8Array(0x1f0000), view = new DataView(image.buffer)
+    view.setUint32(0x1efef0, 0x10000, true)
+    view.setUint32(0x1efef4, 0x1ffef7, true)
+    const slow = editor.open('first.bin',image).then(()=>'opened', err => err.name)
+    await pending
+    await editor.open('second.bin',Uint8Array.of(17))
+    finish()
+    const first = await slow
+    const bytes = [...await editor.getImage()]
+    editor.destroy()
+    return {cancelled,first,bytes}
+  })
+  expect(result).toEqual({cancelled:true,first:'AbortError',bytes:[17]})
+})

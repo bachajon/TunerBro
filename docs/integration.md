@@ -1,6 +1,6 @@
 # Embedding the calibration editor
 
-Build once with `npm ci && npm run build`. Copy the contents of `packages/editor/dist` into the host’s embedded static tree at `webui/static/tunerbro/`. Keep the directory structure. The classic script resolves the worker, stylesheet and fonts beside itself. The ESM build exports the same mount function. Install the entire distribution for an offline host.
+Build from a pinned source commit with `npm ci && npm run build`. Run `node scripts/copy-embed.mjs /path/to/host/webui/static/tunerbro` to install the ESM runtime, fonts and notices. For a classic-script host, also copy `editor.iife.js` from `packages/editor/dist`. The classic script resolves the worker, stylesheet and fonts beside itself. The ESM build exports the same mount function. The installed files work offline.
 
 Replace the contents of `<main data-page="tune">` with a mount element. Retain the main element, hash routing and visibility handling. Load the integration code from a local file under the host's existing Content Security Policy.
 
@@ -46,35 +46,14 @@ This example's `activityLog` denotes the host's existing activity sink. Mount wi
 
 Optional `assetsUrl` points at a same-origin asset directory. The `platforms` array replaces default detectors when supplied. A detector returns platform, calibration identity, size, shape and address mapping. Supply `definitionPacks` with EPK metadata to match custom definitions. `theme` accepts system, light or dark. With no persistence option the user can opt in. An explicit `none` or `indexeddb` sets the embedding host's policy. A host replacing an open image programmatically should consult the `dirty` event before discarding a session.
 
-## YotaFlash
+## Host integrations
 
-1. Remove `tune.js`, `tunedefs.js`, `tuneplot.js` and `tunehex.js` from the Tune page and its script list. Retain the parent app, navigation, shared `style.css`, read/download control and Read & Write page.
-2. In `webui/backend.go`, add the local integration script to the static allowlist. Serve the embedded `/static/tunerbro/` subtree with Go's file server. The existing `//go:embed static` picks up that directory. Serve JavaScript with a JS MIME type, CSS as text/css and fonts as font/woff2. The current same-origin script, style and fetch policy supports the embed.
-3. Replace the old `#totune` handler in the removed tune script. Read the completed download via its existing same-origin URL, pass its filename and ArrayBuffer to `editor.open`, then select `#/tune`. Preserve the host's error reporting and unsaved-edit handling.
+Set `hostName` to display the host’s Tune heading and a “powered by tunerbro” link throughout the editor. Set `accent` to `yamaha` or `toyota` for the initial palette. The embedded landing page offers a BIN picker and the synthetic demo.
 
-```js
-document.getElementById('totune').addEventListener('click', async () => {
-  const link = document.getElementById('download')
-  try {
-    const response = await fetch(link.href)
-    if (!response.ok) throw Error('Could not read the finished download')
-    await editor.open(link.download || 'dump.bin', await response.arrayBuffer())
-    location.hash = '#/tune'
-  } catch (error) {
-    toast(String(error), 'error')
-  }
-})
-```
+An optional `resolveDefinition({bytes, detection, signal})` hook can return `{file, extraItems?}` for a detected image. The editor invokes it for local file, drop and programmatic opens. A selected EPK-matched pack takes priority. The demo supplies its own layout. The editor parses returned files in its worker, checks the file mapping and includes any extra items in the same validation. An unavailable or mismatched host definition leaves the BIN open for inspection and manual import. **Definitions** lets users restore the host layout or download its original file. Abort the host fetch with the supplied signal when another file replaces the request.
 
-4. For return handoff, use the action in the mount example. `setWriteImage(name, arrayBuffer)` in `webui/static/app.js` loads the candidate into Read & Write and requests the host's plan. Confirm the writer can correct or explicitly handle an edited BIN before enabling this handoff for users. The standalone CLI's `-fix-checksum` and `-checksum-reference` remain host functionality.
-5. Remove actor calls and handlers for `POST /api/tune/open`, `/finalize`, `/xdf/import`, `/xdf/export` and `GET /api/tune/xdf/builtin`. The editor reads or creates the definition directly. An integration that needs package-backed Toyota toggles must retain its existing CUW flow until there is an equivalent. The standalone editor has a reversible patch model and does not decode CUW. Remove `/api/tune/toggles`, `/toggles/apply` and `/toggles/revert` when that earlier UI flow is retired.
-6. Remove the superseded Tune dispatch and unused `webui/tune.go` handlers after checking the remaining callers. Keep the Go packages and tests used by write planning, checksums, recovery, the CLI and CUW decoding.
+Save actions receive independent copies of the current and originally opened bytes. Use `available(detection, demo)` to scope an action, `confirmLabel` for the review button and `marksSaved` for an action that saves the reviewed image. An optional `listPatches({name, bytes, original}, signal)` hook supplies named patch states, related tables, and optional apply and revert callbacks. Each callback returns byte spans for a single undoable transaction. Closing the dialog or editing a newer revision invalidates an outstanding result.
 
-## YamaFlash
+YamaFlash can supply its local Ténéré XDF and two fan parameters. Its host save action requests sum32 correction for full images. YotaFlash checks the BIN against its own XDF before supplying it, and uses its local CUW service for calibration toggles. Its **Open in Tune** action passes a completed read to the editor. Its **Send to Read & Write** action gives the original and edited BIN to the host finalizer before loading the checked file into Read & Write. The user starts any write separately.
 
-1. Replace the Tune contents and remove the same four scripts plus `tunepatches.js`. Mount the classic bundle from the existing static handler. YamaFlash serves `/static/` as a subtree.
-2. Remove Tune's POST handlers for open, finalize, XDF import and XDF export along with its GET handlers for `/api/tune/xdf` and `/api/tune/patches`. Load the user’s definition through the picker or mount API. The editor recognizes supported reversible patches locally.
-3. The present YamaFlash web UI has no Read & Write handoff. Embed with no actions and keep **Download BIN**. Its CLI and any future flashing path own sum32 correction, device identification, transfer encoding and hardware access.
-4. Keep the Go packages and checks required elsewhere. The editor distinguishes full flash and plain application images before mapping an imported definition.
-
-The checked-in projects have separate licenses. TunerBro currently uses GPL-3.0-or-later. The owner still needs to choose the distribution license for a host release that includes the editor. No host source changes are required to run this example.
+The editor carries its GPL-3.0-or-later license and third-party notices alongside the runtime. Pin the TunerBro source revision with each host’s bundled copy. The standalone site uses local file imports and its single demo.

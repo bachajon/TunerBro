@@ -48,4 +48,4 @@ The public tests use generated data. To run the additional local comparisons, se
 - [Design](docs/design.md), [screenshots](docs/screenshots/) and [performance measurements](docs/performance.md)
 - [Host port inventory](docs/port-map.md) and [test parity](docs/test-parity.md)
 
-GPL-3.0-or-later. Host-derived files retain their original notices. The embed licensing decision is open. Calibration changes are the user's responsibility and intended for the user's own vehicle in off-road or competition use. [License](LICENSE) · [Notices](NOTICE)
+GPL-3.0-or-later. Host-derived files retain their original notices. The bundled embed carries its license and dependency notices. Calibration changes are the user's responsibility and intended for the user's own vehicle in off-road or competition use. [License](LICENSE) · [Notices](NOTICE)
