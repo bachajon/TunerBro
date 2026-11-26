@@ -32,7 +32,7 @@ export function Library({ c, onApply }: { c: Controller; onApply: () => void }) 
           <button
             onClick={async () => {
               try {
-                if(!c.confirmDefinitionReplacement())return
+                if (!c.confirmDefinitionReplacement()) return
                 await c.applyBuiltin(file)
                 onApply()
               } catch (e) {

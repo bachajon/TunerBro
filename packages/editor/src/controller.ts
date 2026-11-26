@@ -114,7 +114,8 @@ export class Controller {
     this.busy = 'Reading image'
     this.draw()
     try {
-      const bytes = new Uint8Array(input instanceof ArrayBuffer ? input : new Uint8Array(input))
+      const bytes =
+        input instanceof ArrayBuffer ? new Uint8Array(input.slice(0)) : new Uint8Array(input)
       if (!bytes.length) throw Error('The selected file is empty')
       const result = await this.work<{ pack: DefinitionPack; found: MapItem[]; d?: Detection }>({
         kind: 'open',
@@ -245,8 +246,8 @@ export class Controller {
       this.pack = this.merge({ ...pack, name: file.name })
       this.log([file.name, ...(pack.diagnostics ?? [])].join(' · '))
       this.definitionDirty = false
-    this.emit('dirty', this.unsaved)
-    this.emit('change', { type: 'definition' })
+      this.emit('dirty', this.unsaved)
+      this.emit('change', { type: 'definition' })
     } finally {
       if (token === this.epoch) {
         this.busy = ''
@@ -292,22 +293,35 @@ export class Controller {
   }
   get unsaved() {
     if (!this.session) return false
-    if(this.definitionDirty)return true
-    if(!this.savedBytes)return this.session.dirty
-    if(this.savedRevision===this.revision)return false
-    if(this.comparedRevision!==this.revision){
-      const saved=this.savedBytes,current=this.session.bytes
-      this.differsFromSave=false
-      for(let i=0;i<saved.length;i++)if(current[i]!==saved[i]){this.differsFromSave=true;break}
-      this.comparedRevision=this.revision
+    if (this.definitionDirty) return true
+    if (!this.savedBytes) return this.session.dirty
+    if (this.savedRevision === this.revision) return false
+    if (this.comparedRevision !== this.revision) {
+      const saved = this.savedBytes,
+        current = this.session.bytes
+      this.differsFromSave = false
+      for (let i = 0; i < saved.length; i++)
+        if (current[i] !== saved[i]) {
+          this.differsFromSave = true
+          break
+        }
+      this.comparedRevision = this.revision
     }
     return this.differsFromSave
   }
-  definitionEdited(message:string){
-    this.definitionDirty=true;this.emit('change',{type:'definition'});this.emit('dirty',true);this.log(message)
+  definitionEdited(message: string) {
+    this.definitionDirty = true
+    this.emit('change', { type: 'definition' })
+    this.emit('dirty', true)
+    this.log(message)
   }
-  definitionExported(){this.definitionDirty=false;this.emit('dirty',this.unsaved)}
-  confirmDefinitionReplacement(){return !this.definitionDirty||window.confirm('Discard unsaved map definition changes?')}
+  definitionExported() {
+    this.definitionDirty = false
+    this.emit('dirty', this.unsaved)
+  }
+  confirmDefinitionReplacement() {
+    return !this.definitionDirty || window.confirm('Discard unsaved map definition changes?')
+  }
   changed(label: string) {
     const s = this.session
     if (!s) return

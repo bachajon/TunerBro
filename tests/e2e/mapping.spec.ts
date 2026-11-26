@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import { expect, test } from '@playwright/test'
+import { demo } from '../../fixtures/demo'
+
+test('advertises editing and keeps the checksum and ECU handoff on the landing page', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(
+    page.getByText(
+      'Your flashing tool handles checksum correction and writes the BIN to the ECU.',
+      { exact: false },
+    ),
+  ).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Open BIN file' })).toBeVisible()
+})
+
+test('maps an ECU address in a plain BIN automatically and honors an explicit displacement', async ({
+  page,
+}) => {
+  const sample = demo(),
+    memory = 0x10020
+  sample.bytes[32] = 73
+  sample.bytes[memory] = 118
+  const a2l =
+    '/begin PROJECT P "" /begin MODULE M "" /begin RECORD_LAYOUT L FNC_VALUES 1 UBYTE ROW_DIR DIRECT /end RECORD_LAYOUT /begin CHARACTERISTIC marker "Marker" VALUE 0x10020 L 0 NO_COMPU_METHOD 0 255 /end CHARACTERISTIC /end MODULE /end PROJECT'
+  const definition = { name: 'test.a2l', mimeType: 'text/plain', buffer: Buffer.from(a2l) }
+  await page.goto('/')
+  await page.getByLabel('Open calibration image').setInputFiles({
+    name: 'plain.bin',
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from(sample.bytes),
+  })
+  await expect(page.getByRole('heading', { name: 'plain.bin' })).toBeVisible()
+  await page.getByRole('button', { name: 'Definitions', exact: true }).click()
+  const picker = page.waitForEvent('filechooser')
+  await page.getByRole('button', { name: 'Load XDF, A2L or JSON' }).click()
+  await (await picker).setFiles(definition)
+  const cell = page.getByRole('gridcell').first()
+  await expect(cell).toHaveText('73')
+  await page.getByRole('button', { name: 'Definitions', exact: true }).click()
+  await page.getByLabel('Definition-to-file offset').fill('0')
+  await page.getByLabel('Load definition files').setInputFiles(definition)
+  await expect(cell).toHaveText('118')
+})
+
+test('scrolls to and edits the last breakpoint in a wide table', async ({ page }) => {
+  const count = 1400,
+    bytes = Buffer.alloc(count + 20),
+    a = { bits: 8, offset: 0, stride: 0, count: 1, labels: [0] }
+  const pack = {
+    version: 1,
+    name: 'Wide map',
+    items: [
+      {
+        id: 'wide',
+        name: 'Wide map',
+        kind: 'table',
+        origin: 'user',
+        address: 0,
+        x: { ...a, count, labels: Array.from({ length: count }, (_, n) => n) },
+        y: a,
+        data: { bits: 8, offset: 0, colStride: 1, rowStride: count },
+      },
+    ],
+  }
+  bytes[count - 1] = 53
+  await page.goto('/')
+  await page
+    .getByLabel('Open calibration image')
+    .setInputFiles({ name: 'wide.bin', mimeType: 'application/octet-stream', buffer: bytes })
+  await expect(page.getByRole('heading', { name: 'wide.bin' })).toBeVisible()
+  await page.getByLabel('Load definition files').setInputFiles({
+    name: 'wide.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(pack)),
+  })
+  const table = page.getByRole('grid', { name: 'Wide map' })
+  await expect(table).toBeVisible()
+  await table.evaluate((el) => {
+    const scroll = el.parentElement!
+    scroll.scrollLeft = scroll.scrollWidth
+  })
+  const last = table.locator('td[data-c="1399"]')
+  await expect(last).toHaveText('53')
+  await last.click()
+  await page.getByLabel('Cell value').fill('81')
+  await page.getByRole('button', { name: 'Set', exact: true }).click()
+  await expect(last).toHaveText('81')
+})
+
+test('reads a virtual parameter from current edited bytes', async ({ page }) => {
+  const data = Buffer.from([3, 7, 15])
+  const content = `ASAP2_VERSION 1 71
+  /begin PROJECT P "" /begin MODULE M ""
+  /begin RECORD_LAYOUT L FNC_VALUES 1 UBYTE ROW_DIR DIRECT /end RECORD_LAYOUT
+  /begin CHARACTERISTIC A "First" VALUE 0 L 0 NO_COMPU_METHOD 0 255 /end CHARACTERISTIC
+  /begin CHARACTERISTIC B "Second" VALUE 1 L 0 NO_COMPU_METHOD 0 255 /end CHARACTERISTIC
+  /begin CHARACTERISTIC Total "Sum of readings" VALUE 0 L 0 NO_COMPU_METHOD 0 510
+  /begin VIRTUAL_CHARACTERISTIC "X1+X2" A B /end VIRTUAL_CHARACTERISTIC /end CHARACTERISTIC
+  /end MODULE /end PROJECT`
+  await page.goto('/')
+  await page
+    .getByLabel('Open calibration image')
+    .setInputFiles({ name: 'readings.bin', mimeType: 'application/octet-stream', buffer: data })
+  await expect(page.getByRole('heading', { name: 'readings.bin' })).toBeVisible()
+  await page
+    .getByLabel('Load definition files')
+    .setInputFiles({ name: 'readings.a2l', mimeType: 'text/plain', buffer: Buffer.from(content) })
+  await expect(page.getByRole('gridcell').first()).toHaveText('3')
+  await page.getByLabel('Cell value').fill('5')
+  await page.getByRole('button', { name: 'Set', exact: true }).click()
+  await page.getByRole('button', { name: 'Definitions', exact: true }).click()
+  await expect(page.getByLabel('Calculated value')).toHaveText('12')
+})

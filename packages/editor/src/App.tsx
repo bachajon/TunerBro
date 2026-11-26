@@ -21,6 +21,7 @@ import { PRODUCT_NAME, type Controller, type Theme } from './controller'
 import { Landing } from './Landing'
 import { Library } from './Library'
 import { MapList, type MapRow } from './MapList'
+import { ComputedValues } from './ComputedValues'
 import { SaveSummary } from './SaveSummary'
 import type { ChangeReport } from './changes-engine'
 import { Changes } from './Changes'
@@ -335,17 +336,34 @@ export function App({ c }: { c: Controller }) {
     } catch (e) {
       pairError = (e as Error).message
     }
-  async function prepareSave(action?:string) {
-    if(!s)return
-    const revision=c.revision,pack=c.pack
+  async function prepareSave(action?: string) {
+    if (!s) return
+    const revision = c.revision,
+      pack = c.pack
     setPop('save')
-    if(action && save?.revision===revision && save.session===s){setSave({...save,action});return}
+    if (action && save?.revision === revision && save.session === s) {
+      setSave({ ...save, action })
+      return
+    }
     setSave(undefined)
-    try{
-      const report=s.dirty?await c.work<ChangeReport>({kind:'changes',current:s.bytes,reference:s.original,items:pack.items,delta:c.delta,referenceDelta:c.delta}):{maps:[],count:0,issues:[]}
-      if(c.session!==s||c.revision!==revision||c.pack!==pack)throw Error('The image or definition changed. Review the current BIN again.')
-      setSave({revision,session:s,action,report})
-    }catch(error){close();throw error}
+    try {
+      const report = s.dirty
+        ? await c.work<ChangeReport>({
+            kind: 'changes',
+            current: s.bytes,
+            reference: s.original,
+            items: pack.items,
+            delta: c.delta,
+            referenceDelta: c.delta,
+          })
+        : { maps: [], count: 0, issues: [] }
+      if (c.session !== s || c.revision !== revision || c.pack !== pack)
+        throw Error('The image or definition changed. Review the current BIN again.')
+      setSave({ revision, session: s, action, report })
+    } catch (error) {
+      close()
+      throw error
+    }
   }
   async function output(inPlace: boolean) {
     if (!s || !save) return
@@ -706,14 +724,31 @@ export function App({ c }: { c: Controller }) {
                     {item.z && (
                       <label>
                         Plane{' '}
-                        <select
-                          value={plane}
-                          onChange={(e) => setPlane(Number(e.currentTarget.value))}
-                        >
-                          {Array.from({ length: item.z.count }, (_, i) => (
-                            <option value={i}>{axisValue(s.view, item.z!, i, c.delta)}</option>
-                          ))}
-                        </select>
+                        {item.z.count > 128 ? (
+                          <input
+                            type="number"
+                            min={1}
+                            max={item.z.count}
+                            value={plane + 1}
+                            onChange={(e) =>
+                              setPlane(
+                                Math.min(
+                                  item.z!.count - 1,
+                                  Math.max(0, Math.trunc(Number(e.currentTarget.value) || 1) - 1),
+                                ),
+                              )
+                            }
+                          />
+                        ) : (
+                          <select
+                            value={plane}
+                            onChange={(e) => setPlane(Number(e.currentTarget.value))}
+                          >
+                            {Array.from({ length: item.z.count }, (_, i) => (
+                              <option value={i}>{axisValue(s.view, item.z!, i, c.delta)}</option>
+                            ))}
+                          </select>
+                        )}
                       </label>
                     )}
                     {comparison && (
@@ -973,7 +1008,7 @@ export function App({ c }: { c: Controller }) {
                   <button
                     onClick={() =>
                       handle(async () => {
-                        const exportedPack=c.pack
+                        const exportedPack = c.pack
                         const { text, diagnostics } = await c.work<{
                           text: string
                           diagnostics: string[]
@@ -987,7 +1022,7 @@ export function App({ c }: { c: Controller }) {
                           addressOffset: c.d ? c.d.flashBase + c.delta : 0,
                         })
                         download(text, c.name.replace(/\.[^.]+$/, '') + '.' + format)
-                        if(c.pack===exportedPack&&!diagnostics.length)c.definitionExported()
+                        if (c.pack === exportedPack && !diagnostics.length) c.definitionExported()
                         c.log(diagnostics.join(' · ') || 'Definition exported')
                       })
                     }
@@ -1010,7 +1045,7 @@ export function App({ c }: { c: Controller }) {
                 <button
                   onClick={() =>
                     handle(async () => {
-                      if(!c.confirmDefinitionReplacement())return
+                      if (!c.confirmDefinitionReplacement()) return
                       await c.scanBase()
                       selectId('')
                       setPlane(0)
@@ -1021,6 +1056,7 @@ export function App({ c }: { c: Controller }) {
                   Reset to structural scan
                 </button>
               </div>
+              {!!c.pack.computed?.length && <ComputedValues c={c} />}
               {c.pack.diagnostics?.map((d) => (
                 <p class="notice">{d}</p>
               ))}
@@ -1101,7 +1137,7 @@ export function App({ c }: { c: Controller }) {
                   <p>
                     {c.name} · {s.bytes.length.toLocaleString()} bytes
                   </p>
-                  <SaveSummary report={save.report} items={items} edited={s.changed.size}/>
+                  <SaveSummary report={save.report} items={items} edited={s.changed.size} />
                   <p>Your flashing tool handles checksum correction and ECU writing.</p>
                   <button class="primary" onClick={() => handle(() => output(false))}>
                     {save.action ? 'Send edited BIN' : 'Download BIN'}
@@ -1111,10 +1147,12 @@ export function App({ c }: { c: Controller }) {
                   )}
                   {!save.action &&
                     c.options.actions?.map((a) => (
-                      <button onClick={() => handle(()=>prepareSave(a.id))}>{a.label}</button>
+                      <button onClick={() => handle(() => prepareSave(a.id))}>{a.label}</button>
                     ))}
                 </>
-              ) : <p role="status">Reviewing edited bytes…</p>}
+              ) : (
+                <p role="status">Reviewing edited bytes…</p>
+              )}
             </>
           )}
           {pop === 'form' && (

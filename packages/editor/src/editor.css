@@ -1155,3 +1155,18 @@ dd,
 .cells.tall-grid th {
   height: 32px;
 }
+
+.computed-values {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.computed-values output {
+  font:
+    16px "TB Mono",
+    monospace;
+}
+.computed-values input {
+  width: 5em;
+}
