@@ -17,7 +17,7 @@ export function hostCheckout(kind: HostKind): string | undefined {
   return kind === 'toyota' ? process.env.TUNERBRO_YOTAFLASH : process.env.TUNERBRO_YAMAFLASH;
 }
 
-export async function withHost<T>(kind: HostKind, fn: (post: HostPost) => Promise<T>): Promise<T> {
+export async function withHost<T>(kind: HostKind, fn: (post: HostPost, base: string) => Promise<T>): Promise<T> {
   const checkout = hostCheckout(kind);
   if (!checkout) throw new Error('Missing host checkout for ' + kind);
   const cli = kind === 'toyota' ? 'yotaflash' : 'yamaflash';
@@ -57,7 +57,7 @@ export async function withHost<T>(kind: HostKind, fn: (post: HostPost) => Promis
         });
         if (!response.ok) throw new Error('The host rejected ' + url.pathname + ' with HTTP ' + response.status);
         return response;
-      });
+      }, base);
     } finally {
       clearTimeout(timer);
       lines.close();
