@@ -6,7 +6,15 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import type { Axis, DefinitionPack, MapItem } from '../model'
 import { parseXdf, writeXdf } from '../xdf/index'
-import { builtinFor, builtinNamed, builtinPacks, checkBuiltinLayout, itemFits, loadBuiltin } from './index'
+import {
+  builtinFor,
+  builtinNamed,
+  builtinPacks,
+  checkBuiltinLayout,
+  itemFits,
+  loadBuiltin,
+} from './index'
+import { families } from '../families'
 import { toyotaCalibration } from '../platforms/toyota'
 import { axisValue, cellOffset, dataView, formatValue, readCell, readRaw } from '../values'
 
@@ -39,20 +47,22 @@ const sizes = [
   [0x140000, 113],
   [0x140000, 113],
   [0x140000, 117],
-  [0x1f0000, 120]
+  [0x1f0000, 120],
 ]
 
 it('indexes every shipped XDF and each exact calibration ID once', async () => {
   expect((await readdir(directory)).filter((f) => f.endsWith('.xdf')).sort()).toEqual(
-    builtinPacks.map((e) => e.file).sort()
+    builtinPacks.map((e) => e.file).sort(),
   )
   expect(new Set(builtinPacks.flatMap((e) => e.calibrations)).size).toBe(19)
   for (const entry of builtinPacks) {
     expect(builtinNamed(entry.file)).toBe(entry)
     for (const id of entry.calibrations) expect(builtinFor(id)).toBe(entry)
   }
-  for (const id of ['', '89663-04B31', '89663-04b31-', '89665-04070-']) expect(builtinFor(id)).toBeUndefined()
-  for (const file of ['../tenere.xdf', 'TENERE.XDF', 'foo']) expect(builtinNamed(file)).toBeUndefined()
+  for (const id of ['', '89663-04B31', '89663-04b31-', '89665-04070-'])
+    expect(builtinFor(id)).toBeUndefined()
+  for (const file of ['../tenere.xdf', 'TENERE.XDF', 'foo'])
+    expect(builtinNamed(file)).toBeUndefined()
 })
 
 it.each(builtinPacks.map((entry, i) => ({ entry, size: sizes[i][0], count: sizes[i][1] })))(
@@ -65,52 +75,127 @@ it.each(builtinPacks.map((entry, i) => ({ entry, size: sizes[i][0], count: sizes
     expect(pack.items.every((item) => itemFits(item, size))).toBe(true)
     expect(parseXdf(writeXdf(pack)).items).toEqual(pack.items)
     expect(checkBuiltinLayout(pack, new Uint8Array(size), entry)).not.toBeNull()
-  }
+  },
 )
 
-it.each(builtinPacks.filter(e => e.platform === 'toyota'))(
+function stampHeaders(pack: DefinitionPack, bytes: Uint8Array) {
+  const view = dataView(bytes)
+  for (const { x, y } of pack.items) {
+    if (x.labels || x.bits !== 16) continue
+    view.setUint16(x.offset - 4, x.count, !x.big)
+    if (!y.labels) view.setUint16(x.offset - 2, y.count, !x.big)
+  }
+}
+
+function imageWithIdentity(pack: DefinitionPack, calibration: string) {
+  const bytes = new Uint8Array(pack.regionSize!)
+  bytes.set(new TextEncoder().encode(calibration.padEnd(17)), 0x100c)
+  bytes.set(bytes.subarray(0x1000, 0x1024), bytes.length - 36)
+  return bytes
+}
+
+it.each(builtinPacks.filter((e) => e.platform === 'toyota'))(
   'checks every registered ID against real definition headers in a synthetic $file image',
-  async entry => {
+  async (entry) => {
     const pack = parseXdf(await fromPacks(entry.file))
     for (const calibration of entry.calibrations) {
-      const bytes = new Uint8Array(pack.regionSize!)
-      bytes.set(new TextEncoder().encode(calibration.padEnd(17)), 0x100c)
-      bytes.set(bytes.subarray(0x1000, 0x1024), bytes.length - 36)
+      const bytes = imageWithIdentity(pack, calibration)
       expect(builtinFor(toyotaCalibration(bytes))).toBe(entry)
       expect(checkBuiltinLayout(pack, bytes)).toMatch(/table headers differ/)
-      const view = dataView(bytes)
-      for (const {x,y} of pack.items) {
-        if (x.labels || x.bits !== 16) continue
-        view.setUint16(x.offset - 4, x.count, !x.big)
-        if (!y.labels) view.setUint16(x.offset - 2, y.count, !x.big)
-      }
+      stampHeaders(pack, bytes)
       expect(checkBuiltinLayout(pack, bytes)).toBeNull()
       expect((await loadBuiltin(entry, fromPacks, bytes)).items).toHaveLength(pack.items.length)
     }
-  }
+  },
 )
 
 for (const kind of ['toyota', 'yamaha'] as const) {
-  it.skipIf(!hostCheckout(kind))('matches every shipped XDF byte for byte with the ' + kind + ' host asset', async () => {
-    for (const entry of builtinPacks.filter(e => e.platform === kind)) {
-      const source = join(hostCheckout(kind)!, 'internal/tune', kind === 'toyota' ? 'xdfs' : '', entry.file)
-      expect(Buffer.compare(await fromPacks(entry.file), await readFile(source)), entry.file).toBe(0)
-    }
-  })
+  it.skipIf(!hostCheckout(kind))(
+    'matches every shipped XDF byte for byte with the ' + kind + ' host asset',
+    async () => {
+      for (const entry of builtinPacks.filter((e) => e.platform === kind)) {
+        const source = join(
+          hostCheckout(kind)!,
+          'internal/tune',
+          kind === 'toyota' ? 'xdfs' : '',
+          entry.file,
+        )
+        expect(
+          Buffer.compare(await fromPacks(entry.file), await readFile(source)),
+          entry.file,
+        ).toBe(0)
+      }
+    },
+  )
 }
+
+it.skipIf(!hostCheckout('toyota'))(
+  'matches every Toyota family member, selector and overlay style against Go',
+  async () => {
+    type SourceFamily = {
+      name: string
+      overlay?: number[]
+      dims: { name: string; options: string[] }[]
+      members: { id: string; values: number[]; group: number; dashed?: boolean }[]
+    }
+    await withHost('toyota', async (post) => {
+      for (const entry of builtinPacks.filter((e) => e.platform === 'toyota')) {
+        const pack = parseXdf(await fromPacks(entry.file))
+        const bytes = imageWithIdentity(pack, entry.calibrations[0])
+        stampHeaders(pack, bytes)
+        const { builtin } = (await (await post('/api/tune/open', bytes)).json()) as {
+          builtin: {
+            applies: boolean
+            definition: { maps: { id: string; name: string }[] }
+            families?: SourceFamily[]
+          }
+        }
+        expect(builtin.applies, entry.file).toBe(true)
+        const titles = new Map(builtin.definition.maps.map((m) => [m.id, m.name]))
+        const source = (builtin.families ?? []).map((f) => ({
+          name: f.name.split(' (')[0],
+          dims: f.dims.map((d) => d.name),
+          options: f.dims.map((d) => d.options),
+          overlay: f.overlay,
+          members: f.members.map((m) => [
+            titles.get(m.id),
+            m.values.map((v, i) => f.dims[i].options[v]),
+            m.group,
+            !!m.dashed,
+          ]),
+        }))
+        const native = families(pack.items).map((f) => ({
+          name: f.name,
+          dims: f.dims,
+          options: f.options,
+          overlay: f.overlay,
+          members: f.members.map((m) => [m.item.name, m.coords, m.group, m.dashed]),
+        }))
+        expect(native, entry.file).toEqual(source)
+      }
+    })
+  },
+  120_000,
+)
 
 function fixture() {
   const image = new Uint8Array(0x20000)
   const v = dataView(image)
-  const words = (at: number, values: number[]) => values.forEach((w, i) => v.setUint16(at + 2 * i, w, true))
+  const words = (at: number, values: number[]) =>
+    values.forEach((w, i) => v.setUint16(at + 2 * i, w, true))
   const fixed = (count: number): Axis => ({
     bits: 16,
     count,
     labels: Array.from({ length: count }, (_, i) => i),
     offset: 0,
-    stride: 2
+    stride: 2,
   })
-  const stored = (offset: number, count: number, stride = 2): Axis => ({ offset, count, stride, bits: 16 })
+  const stored = (offset: number, count: number, stride = 2): Axis => ({
+    offset,
+    count,
+    stride,
+    bits: 16,
+  })
   const table = (id: string, x: Axis, y: Axis, offset: number): MapItem => ({
     id,
     name: id,
@@ -119,7 +204,7 @@ function fixture() {
     x,
     y,
     address: offset,
-    data: { bits: 16, offset, colStride: 2, rowStride: 2 * x.count }
+    data: { bits: 16, offset, colStride: 2, rowStride: 2 * x.count },
   })
   words(0x1000, [5, 0])
   words(0x2000, [4, 3, 7])
@@ -129,7 +214,7 @@ function fixture() {
     table('curve', stored(0x1004, 5), fixed(1), 0x100e),
     table('surface', stored(0x2006, 4), stored(0x200e, 3, 10), 0x2010),
     table('plane', stored(0x3008, 4), stored(0x3010, 3), 0x301a),
-    table('unsigned', stored(0x6004, 3), stored(0x600a, 2, 8), 0x600c)
+    table('unsigned', stored(0x6004, 3), stored(0x600a, 2, 8), 0x600c),
   ]
   const pack: DefinitionPack = { version: 1, name: 'test.xdf', items, regionSize: image.length }
   return { image, pack }
@@ -144,7 +229,7 @@ it('checks all four Toyota header layouts including shifted data and big-endian 
     [4, 3],
     [-4, 3],
     [8, 4],
-    [-8, 4]
+    [-8, 4],
   ]) {
     const moved = new Uint8Array(image.length)
     if (n > 0) moved.set(image.subarray(0, -n), n)
@@ -174,11 +259,16 @@ it('shares concurrent asset reads, retries failed reads and isolates editable co
     return xml
   }
   await expect(loadBuiltin(entry, read, image)).rejects.toThrow('Temporary read error')
-  const [a, b] = await Promise.all([loadBuiltin(entry, read, image), loadBuiltin(entry, read, image)])
+  const [a, b] = await Promise.all([
+    loadBuiltin(entry, read, image),
+    loadBuiltin(entry, read, image),
+  ])
   expect(reads).toBe(2)
   a.items[0].data.offset++
   expect(a.items[0].data.offset).not.toBe(b.items[0].data.offset)
-  await expect(loadBuiltin(entry, read, new Uint8Array(image.length))).rejects.toThrow('headers differ')
+  await expect(loadBuiltin(entry, read, new Uint8Array(image.length))).rejects.toThrow(
+    'headers differ',
+  )
 })
 
 const local = process.env.TUNERBRO_IMAGES
@@ -216,7 +306,7 @@ describe.skipIf(!local)('local reference applicability', () => {
     full.set(plain, 0x10000)
     for (const [bytes, delta] of [
       [plain, 0],
-      [full, 0x10000]
+      [full, 0x10000],
     ] as const) {
       const pack = await loadBuiltin(entry, fromPacks, bytes)
       const etv = pack.items.find((m) => m.name === 'ETV / Mode 1 / Gear 0')!
@@ -226,15 +316,17 @@ describe.skipIf(!local)('local reference applicability', () => {
         address: 0x1adc64,
         x: { count: 30 },
         y: { count: 30 },
-        category: 'Other Maps'
+        category: 'Other Maps',
       })
       const v = dataView(bytes)
       const points = Array.from({ length: 12 }, (_, i) =>
-        readRaw(v, etv.data, cellOffset(etv, 0, i, 0, delta))
+        readRaw(v, etv.data, cellOffset(etv, 0, i, 0, delta)),
       )
       expect(points).toEqual([0, 2, 3, 5, 7, 8, 9, 9, 9, 9, 9, 12])
       for (let r = 0; r < 30; r++) {
-        const values = Array.from({ length: 30 }, (_, c) => readCell(v, etv, cellOffset(etv, r, c, 0, delta)))
+        const values = Array.from({ length: 30 }, (_, c) =>
+          readCell(v, etv, cellOffset(etv, r, c, 0, delta)),
+        )
         expect(values.every((n, i) => i === 0 || n >= values[i - 1])).toBe(true)
       }
       const wrong = Uint8Array.from(bytes)
@@ -259,7 +351,9 @@ for (const kind of ['toyota', 'yamaha'] as const) {
         // YamaFlash omits the scalar nested inside XDFAXIS z. Verify its raw
         // value directly from its documented 16-bit little-endian location.
         if (kind === 'yamaha' && m.name === 'Top-speed limiter (raw)') {
-          expect(readCell(view, m, cellOffset(m, 0, 0)) === view.getUint16(0x11e8c2, true)).toBe(true)
+          expect(readCell(view, m, cellOffset(m, 0, 0)) === view.getUint16(0x11e8c2, true)).toBe(
+            true,
+          )
           continue
         }
         const strings: string[] = []
@@ -270,7 +364,10 @@ for (const kind of ['toyota', 'yamaha'] as const) {
           for (let c = 0; c < m.x.count; c++) {
             const address = cellOffset(m, r, c)
             const val = readCell(view, m, address)
-            strings.push(String(address), m.kind === 'flag' ? (val ? 'On' : 'Off') : formatValue(m.data, val))
+            strings.push(
+              String(address),
+              m.kind === 'flag' ? (val ? 'On' : 'Off') : formatValue(m.data, val),
+            )
           }
         }
         expected.set(m.name, createHash('sha256').update(strings.join('|')).digest('hex'))
@@ -282,7 +379,7 @@ for (const kind of ['toyota', 'yamaha'] as const) {
         expect(
           kind === 'toyota'
             ? opened.builtin?.items === pack.items.length
-            : opened.maps?.length >= expected.size
+            : opened.maps?.length >= expected.size,
         ).toBe(true)
         const { chromium } = await import('playwright')
         const browser = await chromium.launch()
@@ -290,7 +387,7 @@ for (const kind of ['toyota', 'yamaha'] as const) {
           const page = await browser.newPage()
           const origin = new URL(base).origin
           await page.route('**/*', (route) =>
-            new URL(route.request().url()).origin === origin ? route.continue() : route.abort()
+            new URL(route.request().url()).origin === origin ? route.continue() : route.abort(),
           )
           await page.goto(base)
           const results = await page.evaluate(
@@ -317,16 +414,18 @@ for (const kind of ['toyota', 'yamaha'] as const) {
                 }
                 const digest = await crypto.subtle.digest(
                   'SHA-256',
-                  new TextEncoder().encode(strings.join('|'))
+                  new TextEncoder().encode(strings.join('|')),
                 )
                 out.push([
                   name,
-                  Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join('')
+                  Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join(
+                    '',
+                  ),
                 ])
               }
               return out
             },
-            { data: bytes.toString('base64'), names: [...expected.keys()] }
+            { data: bytes.toString('base64'), names: [...expected.keys()] },
           )
           const mismatches = results
             .filter(([name, digest]) => expected.get(name) !== digest)
@@ -337,6 +436,6 @@ for (const kind of ['toyota', 'yamaha'] as const) {
         }
       })
     },
-    120_000
+    120_000,
   )
 }

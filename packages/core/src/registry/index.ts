@@ -28,12 +28,13 @@ export const builtinPacks: readonly BuiltinPack[] = [
   toyota('89665-04014', ['89665-04014-']),
   toyota('89665-04041', ['89665-04041-']),
   toyota('89665-04101', ['89665-04101-']),
-  { file: 'tenere.xdf', calibrations: ['BRL-8591A-10'], platform: 'yamaha' }
+  { file: 'tenere.xdf', calibrations: ['BRL-8591A-10'], platform: 'yamaha' },
 ]
 
 export const builtinFor = (calibrationId: string) =>
   builtinPacks.find((entry) => entry.calibrations.includes(calibrationId))
-export const builtinNamed = (filename: string) => builtinPacks.find((entry) => entry.file === filename)
+export const builtinNamed = (filename: string) =>
+  builtinPacks.find((entry) => entry.file === filename)
 
 function within(offset: number, width: number, runs: [number, number][], size: number): boolean {
   let low = offset
@@ -64,9 +65,9 @@ export function itemFits(item: MapItem, imageSize: number, delta = 0): boolean {
       [
         [item.z?.count ?? 1, d.planeStride ?? 0],
         [item.y.count, d.rowStride],
-        [item.x.count, d.colStride]
+        [item.x.count, d.colStride],
       ],
-      imageSize
+      imageSize,
     )
   )
 }
@@ -85,7 +86,7 @@ function sizeText(bytes: number) {
 export function checkBuiltinLayout(
   pack: DefinitionPack,
   image: Uint8Array,
-  options: LayoutOptions = {}
+  options: LayoutOptions = {},
 ): string | null {
   const name = options.name ?? pack.name
   const yamaha = options.platform === 'yamaha'
@@ -134,7 +135,7 @@ function fanThreshold(id: string, state: string, offset: number): MapItem {
     address: offset,
     x: axis(),
     y: axis(),
-    data: { offset, bits: 8, colStride: 1, rowStride: 1, unit: 'raw' }
+    data: { offset, bits: 8, colStride: 1, rowStride: 1, unit: 'raw' },
   }
 }
 
@@ -159,7 +160,7 @@ async function readBuiltin(entry: BuiltinPack, readFile: ReadPack) {
   if (entry.platform === 'yamaha')
     pack.items.push(
       fanThreshold('fan-on-threshold', 'on', 0x11eaa9),
-      fanThreshold('fan-off-threshold', 'off', 0x11eaaa)
+      fanThreshold('fan-off-threshold', 'off', 0x11eaaa),
     )
   return pack
 }
@@ -172,7 +173,7 @@ export async function loadBuiltin(
   entry: BuiltinPack,
   readFile: ReadPack,
   image: Uint8Array,
-  options: LayoutOptions = {}
+  options: LayoutOptions = {},
 ): Promise<DefinitionPack> {
   let entries = cache.get(readFile)
   if (!entries) {
@@ -189,7 +190,11 @@ export async function loadBuiltin(
     entries.set(entry, pending)
   }
   const pack = await pending
-  const refusal = checkBuiltinLayout(pack, image, { ...options, platform: entry.platform, name: entry.file })
+  const refusal = checkBuiltinLayout(pack, image, {
+    ...options,
+    platform: entry.platform,
+    name: entry.file,
+  })
   if (refusal) throw new Error(refusal)
   // DefinitionPack contains only native JSON scalar, array and object values.
   return JSON.parse(JSON.stringify(pack)) as DefinitionPack

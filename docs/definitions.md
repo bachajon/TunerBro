@@ -6,7 +6,7 @@ Definition edits change the map layout or labels. Export the definition to keep 
 
 ## Addresses and storage
 
-Item offsets live in definition space. The active mapping adds a byte displacement to reach the open file. For a stored table, the byte address of an element is
+Item offsets live in definition space. The active mapping adds a byte displacement to reach the open file. For a stored table whose axes use increasing physical addresses, the byte address of an element is
 
 ```text
 file offset = data.offset + mapping
@@ -14,6 +14,8 @@ file offset = data.offset + mapping
             + row × data.rowStride
             + column × data.colStride
 ```
+
+For an A2L axis with decreasing physical storage, the editor reverses the logical index before applying the stride.
 
 The hex view and definition form show **file offsets**. To define a table, select a range in Hex, choose **Map selection**, set its dimensions, storage type and byte order, then specify how its axes are stored. **Open map** on an owned byte returns to the table. Fixed labels belong to the definition. Stored breakpoints belong to the image.
 
@@ -23,7 +25,7 @@ The hex view and definition form show **file offsets**. To define a table, selec
 | A2L | Addresses refer to ECU memory. The importer uses the detected platform's flash base or an explicit mapping. For a manual import on an unidentified image, a single matching memory segment can identify the file region. |
 | Native JSON | Numeric offsets use the definition space in which the pack was authored. The editor applies the selected file mapping when reading or writing a value. |
 
-For instance, the bundled Ténéré definition's offset zero corresponds to flash address `0x10000`. Its file displacement is zero for an application-region BIN and `0x10000` for a full dump. The same element at definition offset `0x100` lands at file offsets `0x100` and `0x10100` respectively. The checksum plugin separately uses flash addresses. [Platform addressing](platforms.md)
+For instance, the bundled Ténéré definition's offset zero corresponds to flash address `0x10000`. Its file displacement is zero for an application-region BIN and `0x10000` for a full dump. The same element at definition offset `0x100` lands at file offsets `0x100` and `0x10100` respectively. [Platform addressing](platforms.md)
 
 ## XDF
 
@@ -33,7 +35,7 @@ The host generators use two byte-order conventions. The Toyota convention assign
 
 Linear formulas use the host editors' slope and offset convention, including their rounding at display ties. A safe expression evaluator handles supported nonlinear formulas. A formula with a known inverse can be edited in display units. A formula without a unique inverse stays read-only. For an unknown XDF equation, the editor labels the stored reading **raw**, preserves the expression on XDF export and names the issue in the import diagnostics.
 
-A native item with planes exports as a separate XDF table for each plane. Some native constructs, including derived A2L axes, named lookup conversions and masked numeric fields, exceed the writer's XDF vocabulary. The export reports these incompatibilities. Native JSON retains the model directly.
+A native item with planes exports as a separate XDF table for each plane. Some native constructs, including descending, derived or difference-encoded A2L axes, named lookup conversions, explicit inverse formulas and masked numeric fields, exceed the writer's XDF vocabulary. The export reports these incompatibilities. Native JSON retains the model directly.
 
 ## Built-in packs
 

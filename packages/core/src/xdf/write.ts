@@ -11,20 +11,34 @@ function hex(n: number): string {
   return `0x${n.toString(16).toUpperCase()}`
 }
 
-function storage(format: Format, offset: number, base: number, extra: string, column = false): string {
+function storage(
+  format: Format,
+  offset: number,
+  base: number,
+  extra: string,
+  column = false,
+): string {
   const { bits, big, float, signed } = format
   if (![8, 16, 32].includes(bits) || (float && bits !== 32))
     throw new Error(`Cannot export ${bits}-bit storage as XDF`)
-  if (!Number.isSafeInteger(offset) || offset < 0 || offset - base < 0 || offset - base > 0xffffffff)
+  if (
+    !Number.isSafeInteger(offset) ||
+    offset < 0 ||
+    offset - base < 0 ||
+    offset - base > 0xffffffff
+  )
     throw new Error('Invalid XDF storage address')
   const flags = (signed ? 1 : 0) | (big ? 0 : 2) | (column ? 4 : 0) | (float ? 0x10000 : 0)
   return `<EMBEDDEDDATA mmedtypeflags="${hex(flags)}" mmedaddress="${hex(offset - base)}" mmedelementsizebits="${bits}" ${extra}/>`
 }
 
 function equation(format: Format, shift = 0): string {
+  if (format.math && /\b(?:bitxor|bitand|bitor|shiftleft|shiftright|bitnot|logicaland|logicalor|logicalnot)\s*\(/i.test(format.math))
+    throw new Error('XDF cannot preserve this bitwise or logical A2L formula')
   if (format.inverseMath) throw new Error('XDF cannot preserve an explicit inverse formula')
   if (format.statusRanges?.length) throw new Error('XDF cannot represent conditional status labels')
-  if (format.conversion) throw new Error(`Cannot write a ${format.conversion.kind} conversion as XDF`)
+  if (format.conversion)
+    throw new Error(`Cannot write a ${format.conversion.kind} conversion as XDF`)
   let raw = format.math ?? 'X'
   if (!format.math) {
     if ((format.scale ?? 1) !== 1) raw += `*${format.scale}`
@@ -67,7 +81,7 @@ function writeAxis(a: Axis, id: string, base: number): string {
         a,
         a.offset,
         base,
-        `mmedcolcount="${a.count}" mmedmajorstridebits="${strideBits(a.stride, a.bits / 8)}" mmedminorstridebits="0"`
+        `mmedcolcount="${a.count}" mmedmajorstridebits="${strideBits(a.stride, a.bits / 8)}" mmedminorstridebits="0"`,
       ) + '<embedinfo type="1"/>'
   }
   return `<XDFAXIS id="${id}" uniqueid="0x0">${inner}${units(a)}${tag('indexcount', a.count)}${equation(a)}</XDFAXIS>`
@@ -87,7 +101,7 @@ function plane(item: MapItem, index: number, base: number): string {
     address,
     base,
     `mmedrowcount="${y.count}" mmedcolcount="${x.count}" mmedmajorstridebits="${majorBits}" mmedminorstridebits="${minorBits}"`,
-    column
+    column,
   )
   return (
     writeAxis(x, 'x', base) +
@@ -103,13 +117,24 @@ export function writeXdf(pack: DefinitionPack): string {
   const categories = new Map<string, number>()
   const records: string[] = []
   for (const item of pack.items) {
-    if (item.z && [item.z, ...(item.z.components ?? [])].some(a => a.descending || a.derived || a.deposit)) {
-      throw new Error(`${item.name}: XDF cannot preserve descending, derived, or difference-encoded plane storage`)
+    if (
+      item.z &&
+      [item.z, ...(item.z.components ?? [])].some((a) => a.descending || a.derived || a.deposit)
+    ) {
+      throw new Error(
+        `${item.name}: XDF cannot preserve descending, derived, or difference-encoded plane storage`,
+      )
     }
-    if (!Number.isInteger(item.shift ?? 0) || (item.shift ?? 0) < 0 || (item.shift ?? 0) > 15 || (item.kind !== 'table' && item.shift)) {
+    if (
+      !Number.isInteger(item.shift ?? 0) ||
+      (item.shift ?? 0) < 0 ||
+      (item.shift ?? 0) > 15 ||
+      (item.kind !== 'table' && item.shift)
+    ) {
       throw new Error(`${item.name} has an invalid table output shift`)
     }
-    if (item.mask && item.kind !== 'flag') throw new Error(`${item.name}: XDF cannot represent a masked numeric field`)
+    if (item.mask && item.kind !== 'flag')
+      throw new Error(`${item.name}: XDF cannot represent a masked numeric field`)
     const member = item.category ?? (item.origin === 'scan' ? 'Found in the image' : '')
     let category = ''
     if (member) {
@@ -135,7 +160,12 @@ export function writeXdf(pack: DefinitionPack): string {
           throw new Error(`${item.name}: XDF cannot represent ${item.kind}`)
         if (item.x.count !== 1 || item.y.count !== 1 || planes !== 1)
           throw new Error(`${item.name} must contain a single value`)
-        inner = storage(item.data, item.data.offset, base, 'mmedmajorstridebits="0" mmedminorstridebits="0"')
+        inner = storage(
+          item.data,
+          item.data.offset,
+          base,
+          'mmedmajorstridebits="0" mmedminorstridebits="0"',
+        )
         if (item.kind === 'flag') {
           if (
             !Number.isInteger(item.mask) ||
@@ -155,7 +185,7 @@ export function writeXdf(pack: DefinitionPack): string {
       }
       const name = planes === 1 ? item.name : `${item.name} (plane ${i + 1} of ${planes})`
       records.push(
-        `<${kind} uniqueid="${hex(records.length + 1)}" flags="0x0">${tag('title', name)}${item.note ? tag('description', item.note) : ''}${category}${inner}</${kind}>`
+        `<${kind} uniqueid="${hex(records.length + 1)}" flags="0x0">${tag('title', name)}${item.note ? tag('description', item.note) : ''}${category}${inner}</${kind}>`,
       )
     }
   }
@@ -165,7 +195,8 @@ export function writeXdf(pack: DefinitionPack): string {
     tag('description', metadata?.description ?? '') +
     '<author>tunerbro</author>'
   header += `<BASEOFFSET offset="${Math.abs(base)}" subtract="${Number(base < 0)}"/>`
-  header += '<DEFAULTS datasizeinbits="16" sigdigits="2" outputtype="1" signed="1" lsbfirst="1" float="0"/>'
+  header +=
+    '<DEFAULTS datasizeinbits="16" sigdigits="2" outputtype="1" signed="1" lsbfirst="1" float="0"/>'
   if (pack.regionSize)
     header += `<REGION type="0xFFFFFFFF" startaddress="${hex(metadata?.regionStart ?? 0)}" size="${hex(pack.regionSize)}" regionflags="0x0" name="Binary File" desc=""/>`
   for (const [name, index] of categories)

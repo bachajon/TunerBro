@@ -14,14 +14,21 @@ export interface Format {
   /** Parser diagnostic when physical conversion is unavailable and only stored values can be displayed. */
   unsupportedEquation?: string
   inverseMath?: string
+  unsupportedInverse?: string
   statusRanges?: [number, number, string][]
   conversion?: Conversion
 }
 export type Conversion =
   | { kind: 'rational'; coefficients: number[] }
-  | { kind: 'table'; pairs: [number, number][]; interpolate: boolean; defaultValue?: number | string }
+  | {
+      kind: 'table'
+      pairs: [number, number][]
+      interpolate: boolean
+      defaultValue?: number | string
+    }
   | { kind: 'verbal'; ranges: [number, number, string][]; defaultValue?: string }
 export interface Axis extends Format {
+  limits?: [number, number]
   readOnly?: string
   offset: number
   stride: number
@@ -34,9 +41,7 @@ export interface Axis extends Format {
   deposit?: 'first-plus-deltas' | 'maximum-minus-deltas'
   /** Physical dimensions behind the flattened higher-dimensional plane selector. */
   components?: Axis[]
-  derived?:
-    | {kind:'normalization'; source:MapItem}
-    | {kind:'rescale'; pairs:Axis}
+  derived?: { kind: 'normalization'; source: MapItem } | { kind: 'rescale'; pairs: Axis }
 }
 export interface Cells extends Format {
   offset: number
@@ -63,11 +68,28 @@ export interface MapItem {
   extendedLimits?: [number, number]
   readOnly?: string
 }
+export interface ComputedCharacteristic {
+  id: string
+  name: string
+  description: string
+  kind: 'virtual' | 'dependent'
+  shape: string
+  formula: string
+  unsupportedEquation?: string
+  refs: string[]
+  limits: [number, number]
+  category?: string
+  format: Partial<Format>
+}
+
 export interface DefinitionPack {
+  computed?: ComputedCharacteristic[]
   version: 1
   name: string
   items: MapItem[]
+  /** Add to definition addresses to reach the opened file. */
+  recommendedFileOffset?: number
   regionSize?: number
   diagnostics?: string[]
-  epk?: { value: string; address: number }
+  epk?: { value: string; address: number; additionalAddresses?: number[] }
 }

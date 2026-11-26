@@ -67,7 +67,7 @@ function readFormat(
   data: Element,
   context: Context,
   equation: string,
-  why: (s: string) => void
+  why: (s: string) => void,
 ): Format {
   const bits = integer(data.attrs.mmedelementsizebits, 8)
   const flags = integer(data.attrs.mmedtypeflags, 0)
@@ -77,7 +77,7 @@ function readFormat(
   const f: Format = {
     bits,
     ...units(content(node, 'units')),
-    digits: Math.min(6, Math.max(0, integer(content(node, 'decimalpl'), 0)))
+    digits: Math.min(6, Math.max(0, integer(content(node, 'decimalpl'), 0))),
   }
   if (flags & 1) f.signed = true
   if (flags & 0x10000) f.float = true
@@ -111,14 +111,25 @@ function readFormat(
   return f
 }
 
-function axis(node: Element | undefined, count: number, context: Context, why: (s: string) => void): Axis {
+function axis(
+  node: Element | undefined,
+  count: number,
+  context: Context,
+  why: (s: string) => void,
+): Axis {
   const data = child(node, 'EMBEDDEDDATA')
   if (node && data && data.attrs.mmedaddress !== undefined) {
     let reason: string | undefined
-    const f = readFormat(node, data, context, child(node, 'MATH')?.attrs.equation ?? 'X', (message) => {
-      reason = message
-      why(message)
-    })
+    const f = readFormat(
+      node,
+      data,
+      context,
+      child(node, 'MATH')?.attrs.equation ?? 'X',
+      (message) => {
+        reason = message
+        why(message)
+      },
+    )
     const offset = integer(data.attrs.mmedaddress) + context.base
     if (offset < 0) throw new Error('axis before start of definition space')
     return {
@@ -126,7 +137,7 @@ function axis(node: Element | undefined, count: number, context: Context, why: (
       ...(reason && { readOnly: reason }),
       count,
       offset,
-      stride: stride(data.attrs.mmedmajorstridebits, f.bits / 8)
+      stride: stride(data.attrs.mmedmajorstridebits, f.bits / 8),
     }
   }
   const labels = Array.from({ length: count }, (_, i) => i)
@@ -138,7 +149,7 @@ function axis(node: Element | undefined, count: number, context: Context, why: (
     signed: true,
     labels,
     ...units(content(node, 'units')),
-    digits: Math.min(6, Math.max(0, integer(content(node, 'decimalpl'), 0)))
+    digits: Math.min(6, Math.max(0, integer(content(node, 'decimalpl'), 0))),
   }
   for (const label of children(node, 'LABEL')) {
     const index = integer(label.attrs.index)
@@ -159,7 +170,8 @@ function importItem(node: Element, id: string, context: Context): MapItem {
   // The Ténéré generator puts a scalar inside XDFAXIS z, just like table values.
   const values = kind === 'table' || !child(node, 'EMBEDDEDDATA') ? axes.get('z') : node
   const embedded = child(values, 'EMBEDDEDDATA')
-  if (!values || !embedded || !embedded.attrs.mmedaddress) throw new Error('no values stored in the image')
+  if (!values || !embedded || !embedded.attrs.mmedaddress)
+    throw new Error('no values stored in the image')
   const issues: string[] = []
   const readOnly = (s: string) => {
     issues.push(s)
@@ -176,7 +188,12 @@ function importItem(node: Element, id: string, context: Context): MapItem {
       const log = Math.log2(divisor)
       const unshifted = equation.replace(groups[0]![0], 'X')
       try {
-        if (Number.isInteger(log) && log >= 1 && log <= 15 && compileExpression(unshifted).affine?.scale) {
+        if (
+          Number.isInteger(log) &&
+          log >= 1 &&
+          log <= 15 &&
+          compileExpression(unshifted).affine?.scale
+        ) {
           equation = unshifted
           shift = log
         }
@@ -191,8 +208,12 @@ function importItem(node: Element, id: string, context: Context): MapItem {
   const major = stride(embedded.attrs.mmedmajorstridebits, format.bits / 8)
   const minor = stride(embedded.attrs.mmedminorstridebits, format.bits / 8)
   const column = !!(integer(embedded.attrs.mmedtypeflags, 0) & 4)
-  const x = axis(axes.get('x'), xCount, context, (s) => context.diagnostics.push(`${name}, X axis: ${s}`))
-  const y = axis(axes.get('y'), yCount, context, (s) => context.diagnostics.push(`${name}, Y axis: ${s}`))
+  const x = axis(axes.get('x'), xCount, context, (s) =>
+    context.diagnostics.push(`${name}, X axis: ${s}`),
+  )
+  const y = axis(axes.get('y'), yCount, context, (s) =>
+    context.diagnostics.push(`${name}, Y axis: ${s}`),
+  )
   const item: MapItem = {
     id,
     name,
@@ -205,8 +226,8 @@ function importItem(node: Element, id: string, context: Context): MapItem {
       ...format,
       offset: address,
       colStride: column ? (yCount - 1) * major + minor : major,
-      rowStride: column ? major : (xCount - 1) * major + minor
-    }
+      rowStride: column ? major : (xCount - 1) * major + minor,
+    },
   }
   const category = children(node, 'CATEGORYMEM')
     .map((c) => context.categories.get(integer(c.attrs.category) - 1))
@@ -236,14 +257,17 @@ export function parseXdf(input: string | Uint8Array, options: XdfOptions = {}): 
   const header = child(root, 'XDFHEADER')
   const author = content(header, 'author')
   const yamahaGenerator =
-    /^\s*<!--\s*Tenere 700 BRL-8591A-10 open XDF[^>]+Generated by tools\/gen_xdf\.py\s*-->/i.test(text)
-  const dialect = options.dialect ?? (yamahaGenerator || author === 'YamaFlash' ? 'yamaflash' : 'standard')
+    /^\s*<!--\s*Tenere 700 BRL-8591A-10 open XDF[^>]+Generated by tools\/gen_xdf\.py\s*-->/i.test(
+      text,
+    )
+  const dialect =
+    options.dialect ?? (yamahaGenerator || author === 'YamaFlash' ? 'yamaflash' : 'standard')
   const baseNode = child(header, 'BASEOFFSET')
   const base = baseNode
     ? integer(baseNode.attrs.offset, 0) * (integer(baseNode.attrs.subtract, 0) ? -1 : 1)
     : integer(content(header, 'baseoffset'), 0)
   const categories = new Map(
-    children(header, 'CATEGORY').map((c) => [integer(c.attrs.index), c.attrs.name ?? ''])
+    children(header, 'CATEGORY').map((c) => [integer(c.attrs.index), c.attrs.name ?? '']),
   )
   const region = child(header, 'REGION')
   const diagnostics: string[] = []
@@ -256,7 +280,7 @@ export function parseXdf(input: string | Uint8Array, options: XdfOptions = {}): 
         items.push(importItem(node, `x${items.length}`, context))
       } catch (error) {
         diagnostics.push(
-          `${content(node, 'title') || tag} left out: ${error instanceof Error ? error.message : String(error)}`
+          `${content(node, 'title') || tag} left out: ${error instanceof Error ? error.message : String(error)}`,
         )
       }
     }
@@ -272,6 +296,11 @@ export function parseXdf(input: string | Uint8Array, options: XdfOptions = {}): 
     items,
     diagnostics,
     regionSize: integer(region?.attrs.size, 0),
-    xdf: { baseOffset: base, description, dialect, regionStart: integer(region?.attrs.startaddress, 0) }
+    xdf: {
+      baseOffset: base,
+      description,
+      dialect,
+      regionStart: integer(region?.attrs.startaddress, 0),
+    },
   }
 }

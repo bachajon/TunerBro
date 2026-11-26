@@ -4,7 +4,7 @@ import { SaxesParser } from 'saxes'
 // Encoding Standard API shared by Node, browsers and workers. No DOM types required.
 declare const TextDecoder: new (
   label: string,
-  options: { fatal: boolean }
+  options: { fatal: boolean },
 ) => { decode(bytes: Uint8Array): string }
 export interface Element {
   tag: string
@@ -57,9 +57,10 @@ export const children = (node: Element | undefined, tag: string) =>
   node?.children.filter((child) => child.tag === tag) ?? []
 export const child = (node: Element | undefined, tag: string) =>
   node?.children.find((child) => child.tag === tag)
-export const content = (node: Element | undefined, tag: string) => child(node, tag)?.text.trim() ?? ''
+export const content = (node: Element | undefined, tag: string) =>
+  child(node, tag)?.text.trim() ?? ''
 export const escapeXml = (text: string) =>
   text.replace(
     /[&<>"']/g,
-    (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[char]!
+    (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[char]!,
   )

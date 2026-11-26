@@ -10,4 +10,4 @@
 /begin COMPU_METHOD Discrete "" TAB_NOINTP "%4.1" "" COMPU_TAB_REF Steps /end COMPU_METHOD
 /begin COMPU_TAB Scale "" TAB_INTP 3 0 0 2 20 10 25 /end COMPU_TAB
 /begin COMPU_TAB Steps "" TAB_NOINTP 3 0 0 2 15 10 70 /end COMPU_TAB
-/begin COMPU_METHOD Formula "" FORM "%4.1" "" /begin FORMULA "X1 * 3 - 5" /end FORMULA /end COMPU_METHOD
+/begin COMPU_METHOD Formula "" FORM "%4.1" "" /begin FORMULA "X1 * 3 - 5" FORMULA_INV "(X1+5)/3" /end FORMULA /end COMPU_METHOD

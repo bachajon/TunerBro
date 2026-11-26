@@ -42,8 +42,8 @@ describe('XDF import and export', () => {
         scale: 0.5,
         add: -64,
         digits: 1,
-        unit: '°BTDC'
-      }
+        unit: '°BTDC',
+      },
     })
     expect(pressure.data).toMatchObject({ float: true, bits: 32, math: '14.7/X', offset: 0x1202 })
     expect(pressure.readOnly).toBeUndefined()
@@ -93,7 +93,7 @@ describe('XDF import and export', () => {
   })
   it('preserves modern subtracting bases and split planes with output shifts', () => {
     const pack = parseXdf(
-      foreign.replace('<baseoffset>4096</baseoffset>', '<BASEOFFSET offset="0x100" subtract="1"/>')
+      foreign.replace('<baseoffset>4096</baseoffset>', '<BASEOFFSET offset="0x100" subtract="1"/>'),
     )
     const m = pack.items[0]
     m.shift = 3
@@ -101,18 +101,31 @@ describe('XDF import and export', () => {
     m.data.planeStride = 24
     const back = parseXdf(writeXdf(pack))
     expect(back.xdf.baseOffset).toBe(-256)
-    expect(back.items.slice(0, 2).map((m) => [m.name, m.shift, m.address, m.data.scale, m.data.add])).toEqual(
-      [
-        ['Spark advance (plane 1 of 2)', 3, 16, 0.5, -64],
-        ['Spark advance (plane 2 of 2)', 3, 40, 0.5, -64]
-      ]
-    )
+    expect(
+      back.items.slice(0, 2).map((m) => [m.name, m.shift, m.address, m.data.scale, m.data.add]),
+    ).toEqual([
+      ['Spark advance (plane 1 of 2)', 3, 16, 0.5, -64],
+      ['Spark advance (plane 2 of 2)', 3, 40, 0.5, -64],
+    ])
   })
   it('recognizes bounded, uniquely linear output shifts only in known authors’ tables', () => {
     const cases: [string, number][] = [
-      ['(X/8)', 3], ['(X/2)*0.5+10', 1], ['(X/32768)', 15],
-      ...['(X/65536)', '(X/6)', '(X/1)', 'X/8', '(X/8)+(X/8)', '14.7/(X/8)',
-        '(X/8)*(X/8)', '(x/8)', 'X*0.625', '(X/99999999999)', '(X/8)*0'].map(s => [s,0] as [string,number])
+      ['(X/8)', 3],
+      ['(X/2)*0.5+10', 1],
+      ['(X/32768)', 15],
+      ...[
+        '(X/65536)',
+        '(X/6)',
+        '(X/1)',
+        'X/8',
+        '(X/8)+(X/8)',
+        '14.7/(X/8)',
+        '(X/8)*(X/8)',
+        '(x/8)',
+        'X*0.625',
+        '(X/99999999999)',
+        '(X/8)*0',
+      ].map((s) => [s, 0] as [string, number]),
     ]
     for (const [expression, shift] of cases) {
       const xml = foreign.replace('(X-128)/2', expression)
@@ -126,37 +139,81 @@ describe('XDF import and export', () => {
     pack.items[0].shift = 4
     pack.items[0].data.math = '14.7/x+EXP(X)'
     expect(writeXdf(pack)).toContain('14.7/(X/16)+EXP((X/16))')
-    for (const [i, shift] of [[0, -1], [0, 16], [0, 1.5], [1, 1], [2, 1]]) {
+    for (const [i, shift] of [
+      [0, -1],
+      [0, 16],
+      [0, 1.5],
+      [1, 1],
+      [2, 1],
+    ]) {
       const invalid = parseXdf(foreign)
       invalid.items[i].shift = shift
       expect(() => writeXdf(invalid)).toThrow(/output shift/)
     }
   })
   it('preserves the Go linear-equation corpus and retains every non-affine equation', () => {
-    const linear: [string,number,number][] = [
-      ['',1,0], ['X',1,0], ['x*0.625',0.625,0], ['X * 0.75 - 48',0.75,-48],
-      ['(X-128)/1.28',1/1.28,-100], ['-X+255',-1,255], ['X/4+X/4',0.5,0],
-      ['0.1e1*X',1,0], ['(X*9)/5+32',1.8,32], ['X*.05',0.05,0], ['(  X  ) * 100/255',100/255,0]
+    const linear: [string, number, number][] = [
+      ['', 1, 0],
+      ['X', 1, 0],
+      ['x*0.625', 0.625, 0],
+      ['X * 0.75 - 48', 0.75, -48],
+      ['(X-128)/1.28', 1 / 1.28, -100],
+      ['-X+255', -1, 255],
+      ['X/4+X/4', 0.5, 0],
+      ['0.1e1*X', 1, 0],
+      ['(X*9)/5+32', 1.8, 32],
+      ['X*.05', 0.05, 0],
+      ['(  X  ) * 100/255', 100 / 255, 0],
     ]
     for (const [expression, scale, add] of linear) {
       const format = parseXdf(foreign.replace('(X-128)/2', expression)).items[0].data
-      expect(format.scale ?? 1).toBeCloseTo(scale,12)
-      expect(format.add ?? 0).toBeCloseTo(add,9)
+      expect(format.scale ?? 1).toBeCloseTo(scale, 12)
+      expect(format.add ?? 0).toBeCloseTo(add, 9)
       expect(format.math).toBeUndefined()
     }
-    for (const expression of ['14.7/X','X*X','X*Y','ROUND(X)','5','X*0','X^2','IF(X>3,1,0)','X*(','CELL(0;0)']) {
-      expect(parseXdf(foreign.replace('(X-128)/2',expression)).items[0].data.math).toBe(expression)
+    for (const expression of [
+      '14.7/X',
+      'X*X',
+      'X*Y',
+      'ROUND(X)',
+      '5',
+      'X*0',
+      'X^2',
+      'IF(X>3,1,0)',
+      'X*(',
+      'CELL(0;0)',
+    ]) {
+      expect(parseXdf(foreign.replace('(X-128)/2', expression)).items[0].data.math).toBe(expression)
     }
   })
   it('refuses A2L layouts and conversions whose semantics cannot be written as XDF', () => {
-    const changes: ((m:MapItem) => void)[] = [
-      m => { m.x.descending = true }, m => { m.y.deposit = 'first-plus-deltas' },
-      m => { m.x.derived = {kind:'rescale',pairs:m.y} },
-      m => { m.z = {...m.y,descending:true}; m.data.planeStride = 16 },
-      m => { m.z = {...m.y,components:[{...m.y,descending:true}]}; m.data.planeStride = 16 },
-      m => { m.data.inverseMath = 'SQRT(X)' },
-      m => { m.x.statusRanges = [[0,1,'STOP']] },
-      m => { m.data.conversion = {kind:'table',pairs:[[2,3]],interpolate:true} }
+    const changes: ((m: MapItem) => void)[] = [
+      (m) => {
+        m.x.descending = true
+      },
+      (m) => {
+        m.y.deposit = 'first-plus-deltas'
+      },
+      (m) => {
+        m.x.derived = { kind: 'rescale', pairs: m.y }
+      },
+      (m) => {
+        m.z = { ...m.y, descending: true }
+        m.data.planeStride = 16
+      },
+      (m) => {
+        m.z = { ...m.y, components: [{ ...m.y, descending: true }] }
+        m.data.planeStride = 16
+      },
+      (m) => {
+        m.data.inverseMath = 'SQRT(X)'
+      },
+      (m) => {
+        m.x.statusRanges = [[0, 1, 'STOP']]
+      },
+      (m) => {
+        m.data.conversion = { kind: 'table', pairs: [[2, 3]], interpolate: true }
+      },
     ]
     for (const change of changes) {
       const pack = parseXdf(foreign)
@@ -179,7 +236,7 @@ describe('XDF import and export', () => {
     'refuses non-XDF input',
     (input) => {
       expect(() => parseXdf(input)).toThrow()
-    }
+    },
   )
   it.each([
     (m: MapItem) => {
@@ -200,7 +257,7 @@ describe('XDF import and export', () => {
     },
     (m: MapItem) => {
       m.data.bits = 64
-    }
+    },
   ])('refuses unrepresentable exports', (change) => {
     const pack = parseXdf(foreign)
     change(pack.items[0])

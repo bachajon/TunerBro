@@ -41,6 +41,14 @@
           "type": "integer",
           "minimum": -9007199254740991,
           "maximum": 9007199254740991
+        },
+        "additionalAddresses": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
         }
       }
     },
@@ -54,6 +62,12 @@
       "type": "integer",
       "minimum": -9007199254740991,
       "maximum": 9007199254740991
+    },
+    "computed": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/computed"
+      }
     }
   },
   "$defs": {
@@ -127,6 +141,9 @@
         },
         "conversion": {
           "$ref": "#/$defs/conversion"
+        },
+        "unsupportedInverse": {
+          "type": "string"
         }
       },
       "if": {
@@ -357,6 +374,19 @@
                   }
                 }
               ]
+            },
+            "limits": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ]
             }
           }
         }
@@ -505,6 +535,141 @@
         },
         "readOnly": {
           "type": "string"
+        }
+      }
+    },
+    "computed": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "description",
+        "kind",
+        "shape",
+        "formula",
+        "refs",
+        "format",
+        "limits"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "shape": {
+          "type": "string"
+        },
+        "formula": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "unsupportedEquation": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "virtual",
+            "dependent"
+          ]
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "format": {
+          "type": "object",
+          "properties": {
+            "bits": {
+              "enum": [
+                8,
+                16,
+                32,
+                64
+              ]
+            },
+            "signed": {
+              "type": "boolean"
+            },
+            "float": {
+              "type": "boolean"
+            },
+            "big": {
+              "type": "boolean"
+            },
+            "scale": {
+              "type": "number"
+            },
+            "add": {
+              "type": "number"
+            },
+            "digits": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "unit": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "math": {
+              "type": "string"
+            },
+            "inverseMath": {
+              "type": "string"
+            },
+            "unsupportedEquation": {
+              "type": "string"
+            },
+            "statusRanges": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "conversion": {
+              "$ref": "#/$defs/conversion"
+            },
+            "unsupportedInverse": {
+              "type": "string"
+            }
+          }
+        },
+        "limits": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ]
         }
       }
     }
