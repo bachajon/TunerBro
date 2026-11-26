@@ -123,7 +123,34 @@ export function Landing({ onOpen, onDemo }: { onOpen: () => void; onDemo: () => 
           </span>
         </button>
       </div>
-      <section class="formats">
+      <section class="landing-section" aria-labelledby="editor-features">
+        <h2 id="editor-features">Features</h2>
+        <ul class="feature-list">
+          <li>
+            <strong>Explore maps</strong> Search by name, plot curves and rotate 3D surfaces.
+          </li>
+          <li>
+            <strong>Edit tables</strong> Paste cells from a spreadsheet, smooth a selection or
+            adjust it by a percentage.
+          </li>
+          <li>
+            <strong>Copy across a map family</strong> Preview the matching gears or modes and apply
+            the whole copy in one edit.
+          </li>
+          <li>
+            <strong>Compare two BINs</strong> See differences in map units, even when the two files
+            use different definitions.
+          </li>
+          <li>
+            <strong>Inspect the bytes</strong> Jump between a map and its location in the hex view.
+          </li>
+          <li>
+            <strong>Review your changes</strong> Undo or redo edits and inspect the changed byte
+            ranges before saving.
+          </li>
+        </ul>
+      </section>
+      <section class="landing-section">
         <h2>Supported definitions</h2>
         <div class="format-row">
           <article>
