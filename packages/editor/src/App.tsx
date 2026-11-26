@@ -5,7 +5,6 @@ import {
   families,
   familyPairs,
   copyFamily,
-  cellOffset,
   axisValue,
   dataView,
   readCell,
@@ -274,18 +273,7 @@ export function App({ c }: { c: Controller }) {
       high = Math.max(high, offset)
     }
     for (const m of items) {
-      let n = 0
-      const first = m.data.offset + c.delta,
-        last =
-          cellOffset(m, m.y.count - 1, m.x.count - 1, (m.z?.count ?? 1) - 1, c.delta) +
-          m.data.bits / 8
-      if (first > high || last <= low) continue
-      for (let p = 0; p < (m.z?.count ?? 1); p++)
-        for (let r = 0; r < m.y.count; r++)
-          for (let k = 0; k < m.x.count; k++) {
-            const at = cellOffset(m, r, k, p, c.delta)
-            if (s.cellChanged(m, at)) n++
-          }
+      const n = s.changedCellCount(m, low, high, c.delta)
       if (n) res.set(m.id, n)
     }
     return res

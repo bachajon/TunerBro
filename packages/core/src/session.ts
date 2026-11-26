@@ -157,6 +157,35 @@ export class EditSession {
         if (Number.isFinite(clip[r][c])) positions.push([row + r, col + c])
     return this.edit('Paste', m, positions, (_, __, r, c) => clip[r - row][c - col], plane, delta)
   }
+  /** Count displayed cells whose storage intersects the edited interval. Traversal
+   * uses physical strides so descending axes and padded columns share the same rule. */
+  changedCellCount(m: MapItem, low: number, high: number, delta = 0) {
+    const start = m.data.offset + delta,
+      width = m.data.bits / 8
+    if (start > high || high < low) return 0
+    const dims = [
+      { count: m.x.count, step: m.data.colStride },
+      { count: m.y.count, step: m.data.rowStride },
+      { count: m.z?.count ?? 1, step: m.data.planeStride ?? 0 },
+    ]
+      .filter((d) => d.count > 1)
+      .sort((a, b) => b.step - a.step)
+    const extents = [width]
+    for (let i = dims.length - 1; i >= 0; i--)
+      extents.unshift(extents[0] + (dims[i].count - 1) * dims[i].step)
+    if (start + extents[0] <= low) return 0
+    const count = (offset: number, i: number): number => {
+      if (i === dims.length) return Number(this.cellChanged(m, offset))
+      const { step, count: size } = dims[i]
+      if (!step) return size * count(offset, i + 1)
+      const first = Math.max(0, Math.ceil((low - offset - extents[i + 1] + 1) / step))
+      const last = Math.min(size - 1, Math.floor((high - offset) / step))
+      let total = 0
+      for (let n = first; n <= last; n++) total += count(offset + n * step, i + 1)
+      return total
+    }
+    return count(start, 0)
+  }
   cellChanged(m: MapItem, at: number) {
     if (m.mask)
       return ((readRaw(this.view, m.data, at) ^ readRaw(this.opened, m.data, at)) & m.mask) !== 0
