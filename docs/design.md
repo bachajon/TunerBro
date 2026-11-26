@@ -1,20 +1,22 @@
 # Design system
 
-The workbench puts the image name, address mapping and checksum state in view while the table occupies the largest pane. The empty state pairs the two ways to begin with a synthetic surface illustrating the data the editor opens.
+The editor uses the charcoal surfaces and platform accents of YamaFlash and YotaFlash. The landing page pairs the file entry point with a live preview of the built-in demo. The scope statement beside **Open BIN file** explains the handoff between editing a calibration and flashing it.
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| Canvas | cool grey #edf0f2 | near-black navy #10171d |
-| Panel | #ffffff | #19232a |
-| Primary text | #182a35 | #e7edf0 |
-| Secondary text | #506372 | #a9b8c1 |
-| Accent | petrol #006e69 | mint #86dbbc |
-| Selection | bright outline with inset ring | bright outline with inset ring |
-| Font | self-hosted Inter | self-hosted Inter |
-| Numbers | self-hosted IBM Plex Mono, tabular | same |
+| Background | `#f0f2f6` | `oklch(14.5% .011 258)` |
+| Panel | White | `oklch(21.5% .013 258)` |
+| Control | `#f5f7fa` | `oklch(18% .012 258)` |
+| Body text | `#1c2738` | `oklch(92% .008 258)` |
+| Secondary text | `#536174` | `#a6b2c5` |
+| Primary action | Yamaha blue `oklch(56% .18 255)` or Toyota red `oklch(56% .205 25)` | Same platform hues |
+| Changed cells | Amber corner mark | Amber corner mark |
+| Selection | Double inset ring | Double inset ring |
 
-Use a 4 px spacing grid, 6–14 px corner radii, and borders between work areas. Primary actions are filled. Secondary commands have quiet backgrounds. Use 12–14 px for units and toolbar controls, 16 px for body copy and 22–52 px for section and landing titles. Dialogs use a short shadow and keep keyboard focus inside. The default heat scale samples viridis, with a second sequential palette for preference and a diverging scale for comparisons. Text contrast follows relative luminance.
+The system theme follows the device. Preferences can override appearance, platform accent and heat scale independently. Flash spectrum follows the hosts' blue-through-red table palette. Viridis and a sequential blue alternative provide different ways to read the same values. Colors are sampled into 256 buckets. Black or white cell text is chosen from relative luminance. Compare uses blue for decreases and amber for increases and shows the signed numerical difference.
 
-At 390 px the map browser opens as a drawer, the grid scrolls within its panel and the plot follows it. At 768 px a compact toolbar wraps above the grid. At 1280 px the map list, table and plot sit beside each other. At 1920 px the grid expands to leave larger hit targets. Keyboard focus uses a visible outline. Motion stays under 200 ms and respects reduced-motion preferences.
+Inter is the UI typeface. IBM Plex Mono uses tabular figures for offsets, breakpoints and cell values. Both fonts are served locally. The toolbar uses 12–14 px labels and the grid uses 12 px numbers. Panels use 6–14 px radii, thin borders and a 4 px spacing rhythm. Dialogs carry a short shadow. Focus outlines and the numeric delta remain visible independently of the heat palette. Motion follows reduced-motion preferences.
 
-Components include file controls, checksum indicator, map tree, family selectors, ARIA grid, canvas plot, hex inspector, change summary and confirmation dialog. Numeric actions update one history entry. The most consequential bulk action shows every source and destination before editing.
+At 390 px the map browser opens above the grid, the table scrolls within its own pane and the plot follows it. At 768 px the map list stays alongside the work area and the plot stacks below the table. At 1280 px the list, table and plot have separate resizable panes. At 1920 px cell hit areas expand. Saving shows edited items, byte counts and changed ranges. A family copy previews each source and destination and commits as one undo step.
+
+The review gallery uses only the generated demo and covers landing, map, family copy, changes, hex and save at 390, 1024 and 1600 px in both themes. [Screenshots](screenshots/)

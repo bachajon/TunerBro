@@ -2,7 +2,7 @@
 
 This inventory records the source symbols and their destination responsibilities. A row is an implementation target. Executed coverage is recorded separately in the build status.
 
-Both hosts keep transport and writer-side checks. Tunerbro owns image editing, definitions and offline finalization. Group selectors resolve ordinary items by coordinate, including sparse families. The Yamaha platform supplies the single address adjustment for a full dump. Patch edits verify every region before constructing an undo transaction. Package-derived Toyota values remain a separate provider.
+Both hosts keep transport and writer-side checks. Tunerbro owns image editing, definitions and byte-preserving BIN export. Group selectors resolve ordinary items by coordinate, including sparse families. The Yamaha platform supplies the single address adjustment for a full dump. Patch edits verify every region before constructing an undo transaction. Package-derived Toyota values remain a separate provider.
 
 ## yotaflash (e4d1d6d, main)
 
@@ -12,8 +12,8 @@ Both hosts keep transport and writer-side checks. Tunerbro owns image editing, d
 | `webui/static/tunedefs.js` | definition form, XDF/registry, patch controls | `tuneDefine`, `typeOf`, `group`, `field`, `text`, `number`, `choice`, `types`, `show`, `sync`, `fill`, `format`, `read`, `num`, `whole`, `address`, `shown`, `named`, `open`, `close`, `create`, `index`, `edit`, `save`, `remove`, `failure`, `download`, `apply`, `values`, `free`, `replacedNote`, `mismatch`, `size`, `before`, `load`, `applyBuiltin`, `downloadBuiltin`, `reset`, `tuneToggles`, `refresh`, `differs`, `write`, `change`, `row`, `render`, `order`, `edited`, `opened` |
 | `webui/static/tunehex.js` | editor virtual hex view | `tuneHexView`, `render`, `paint`, `selection`, `status`, `select`, `clamp`, `reveal`, `show`, `setDraft`, `reset` |
 | `webui/static/tuneplot.js` | editor canvas plot | `tunePlot`, `heat`, `theme`, `fit`, `range`, `ticks`, `markers`, `surface`, `project`, `U`, `V`, `T`, `label`, `beside`, `nice`, `curves`, `X`, `Y`, `colour`, `overlay`, `grid`, `color`, `corner`, `draw`, `pick` |
-| `webui/tune.go` | local editor open, definitions, patch controls and finalization | `serveTune`, `tuneOpenReply`, `finalized`, `serveBuiltinXDF` |
-| `webui/tune_test.go` | local editor open, definitions, patch controls and finalization regression suite | `openTune`, `TestTuneEditFinalizeWriteReadBack`, `TestTuneEndpointsAreOfflineAndGated`, `TestTuneXDFEndpoints`, `openTuneReply`, `headerImage`, `TestTuneOpenReportsTheBuiltinDefinition`, `TestTuneOpenReportsWhatSaveRefuses`, `TestTuneSavesEveryBuiltinCalibration`, `TestTuneBuiltinXDFDownload`, `TestIntegrationTuneStockImages`, `bank1`, `tunePackage`, `tuneToggles`, `tuneEdits`, `TestTuneToggleEndpoints`, `TestTuneAndWriteTrustSelfCheckedCalibrations` |
+| `webui/tune.go` | local editor open, definitions and patch controls, host-owned finalization | `serveTune`, `tuneOpenReply`, `finalized`, `serveBuiltinXDF` |
+| `webui/tune_test.go` | local editor open, definitions and patch controls, host-owned finalization regression suite | `openTune`, `TestTuneEditFinalizeWriteReadBack`, `TestTuneEndpointsAreOfflineAndGated`, `TestTuneXDFEndpoints`, `openTuneReply`, `headerImage`, `TestTuneOpenReportsTheBuiltinDefinition`, `TestTuneOpenReportsWhatSaveRefuses`, `TestTuneSavesEveryBuiltinCalibration`, `TestTuneBuiltinXDFDownload`, `TestIntegrationTuneStockImages`, `bank1`, `tunePackage`, `tuneToggles`, `tuneEdits`, `TestTuneToggleEndpoints`, `TestTuneAndWriteTrustSelfCheckedCalibrations` |
 | `internal/tune/builtin.go` | core/registry | `BuiltinFor`, `BuiltinNamed`, `Builtins`, `File`, `Calibrations`, `Original`, `parsed`, `Definition`, `Check`, `checkBuiltinLayout`, `builtinHeader`, `builtinInside`, `builtinSize` |
 | `internal/tune/builtin_test.go` | core/registry regression suite | `builtinImage`, `TestBuiltinIndex`, `TestBuiltinDefinitionIsShared`, `builtinPut`, `builtinLabels`, `builtinFixture`, `TestCheckBuiltinLayout`, `TestBuiltinsRefuseTheVirtualECUImage`, `builtinStockImages`, `TestBuiltinsOnStockImages`, `TestBuiltinsRefuseOtherBuilds`, `TestBuiltinsRefuseDisplacedImages`, `TestBuiltinsMatchTheTacomaRepo` |
 | `internal/tune/combined.go` | core/families | `shiftStyle`, `gearStyle`, `capital`, `Families` |
@@ -26,9 +26,9 @@ Both hosts keep transport and writer-side checks. Tunerbro owns image editing, d
 | `internal/tune/tune_test.go` | core scanner, model and platforms regression suite | `demoImage`, `cell`, `TestScanFindsTheDemoMaps`, `put`, `TestScanRejectsWhatIsNotAMap`, `TestNamesNeedTheModelProfile`, `TestSeveralMatchesAreNumbered`, `TestScanRealImages` |
 | `internal/tune/xdf.go` | core/xdf | `hex`, `shifted`, `unshifted`, `check`, `typeFlags`, `stride`, `number`, `equation`, `units`, `xdf`, `cells`, `xdfStrides`, `XDF`, `integer`, `integerOr`, `linear`, `splitUnits`, `warn`, `category`, `format`, `strideBytes`, `axis`, `table`, `single`, `ParseXDF` |
 | `internal/tune/xdf_test.go` | core/xdf regression suite | `index`, `demoDefinition`, `layout`, `TestXDFRoundTrip`, `TestXDFRefusesWhatItCannotWrite`, `TestParseForeignXDF`, `TestLinear`, `TestXDFColumnStrideAndOmissions` |
-| `internal/firmware/checksum.go` | core/platforms/toyota | `Calibration`, `Lookup`, `Verified`, `Rule`, `SelfCheck`, `Stored`, `WordSum`, `Calculate`, `Fix` |
-| `internal/firmware/checksum_balance_test.go` | core/platforms/toyota regression suite | `bundledImages`, `independentWordSum`, `zeroedAdler`, `adlerS1Wraps`, `checkOriginal`, `TestBundledImagesRoundTripByteExactly`, `TestRealImagesRoundTripByteExactly`, `TestRandomEditsBalanceTo0xAA55`, `TestNonzero0x3082IsKeptAndCounted`, `TestGearboxEditsKeepU16Zero` |
-| `internal/firmware/checksum_test.go` | core/platforms/toyota regression suite | `TestChecksumReferenceVectors`, `TestPlanAndRecoveryRejectDifferentValidImage`, `TestChecksumProfilesAndFinalizers`, `TestSelfCheckTrustsConsistentUnlistedImages` |
+| `internal/firmware/checksum.go` | calibration ID and geometry in core/platforms/toyota, checksum rules in host | `Calibration`, `Lookup`, `Verified`, `Rule`, `SelfCheck`, `Stored`, `WordSum`, `Calculate`, `Fix` |
+| `internal/firmware/checksum_balance_test.go` | host-owned checksum tests | `bundledImages`, `independentWordSum`, `zeroedAdler`, `adlerS1Wraps`, `checkOriginal`, `TestBundledImagesRoundTripByteExactly`, `TestRealImagesRoundTripByteExactly`, `TestRandomEditsBalanceTo0xAA55`, `TestNonzero0x3082IsKeptAndCounted`, `TestGearboxEditsKeepU16Zero` |
+| `internal/firmware/checksum_test.go` | host-owned checksum tests | `TestChecksumReferenceVectors`, `TestPlanAndRecoveryRejectDifferentValidImage`, `TestChecksumProfilesAndFinalizers`, `TestSelfCheckTrustsConsistentUnlistedImages` |
 | `internal/firmware/cuw.go` | future CUW value source | `ascii`, `IsCUW`, `ParseCUW`, `BuildCUW`, `DecodeCUWPayload`, `decodeCUWHex`, `EncodeCUWPayload` |
 | `internal/firmware/image.go` | future CUW value source | `parseTargets`, `identify`, `LoadImages`, `Images`, `CID`, `SelectImage`, `ReferenceProfile`, `ProfileFrom` |
 | `internal/firmware/native.go` | future CUW value source | `decodeTable`, `transformPage`, `compressPage`, `nativeRecord`, `NativeRecords`, `nativeImageRecords` |
@@ -42,7 +42,7 @@ Both hosts keep transport and writer-side checks. Tunerbro owns image editing, d
 | `webui/static/tunehex.js` | editor virtual hex view | `tuneHexView`, `render`, `paint`, `selection`, `status`, `select`, `clamp`, `reveal`, `show`, `setDraft`, `reset` |
 | `webui/static/tunepatches.js` | core patches and editor controls | `esc`, `parseHex`, `eq`, `detect`, `apply`, `render`, `load` |
 | `webui/static/tuneplot.js` | editor canvas plot | `tunePlot`, `heat`, `theme`, `fit`, `range`, `ticks`, `markers`, `surface`, `project`, `U`, `V`, `T`, `label`, `beside`, `nice`, `curves`, `X`, `Y`, `colour`, `draw`, `pick` |
-| `webui/tune.go` | local editor open, definitions, patch controls and finalization | `tuneXDF`, `serveTune` |
+| `webui/tune.go` | local editor open, definitions and patch controls, host-owned finalization | `tuneXDF`, `serveTune` |
 | `internal/tune/builtins.go` | core/registry Yamaha supplements | `BuiltinMaps` |
 | `internal/tune/combined.go` | core/families | `seq`, `CombinedMaps`, `Categorize`, `combineFamily`, `slug` |
 | `internal/tune/patches.go` | core/patches | `enabled`, `disabled`, `Patches`, `DetectAt`, `Detect`, `Apply`, `bytesEqual` |
@@ -50,15 +50,17 @@ Both hosts keep transport and writer-side checks. Tunerbro owns image editing, d
 | `internal/tune/tune.go` | core scanner, model and platforms | `BundledXDF`, `BundledXDFBytes`, `Describe`, `Finalize`, `word`, `run`, `Scan`, `parse` |
 | `internal/tune/xdf.go` | core/xdf | `hex`, `check`, `typeFlags`, `stride`, `number`, `equation`, `units`, `xdf`, `cells`, `xdfStrides`, `XDF`, `integer`, `integerOr`, `linear`, `splitUnits`, `warn`, `category`, `format`, `strideBytes`, `axis`, `table`, `single`, `ParseXDF` |
 | `internal/tune/xdf_test.go` | core/xdf regression suite | `index`, `TestBundledXDFParses`, `TestXDFRoundTrip` |
-| `internal/yamaha/yamaha.go` | core/platforms/yamaha (sum32 and geometry only) | `Sum32`, `FixSum32`, `VerifySum32` |
+| `internal/yamaha/yamaha.go` | host-owned sum32, image geometry in core/platforms/yamaha | `Sum32`, `FixSum32`, `VerifySum32` |
 
 ## HTTP replacements
 
 | Host route | Local boundary |
 | --- | --- |
 | POST /api/tune/open | mount handle opens bytes, worker identifies platform, scans and checks the built-in pack |
-| POST /api/tune/finalize | platform checksum fix with the immutable opened image |
+| POST /api/tune/finalize | retire from the editor, keep checksum correction in the flashing host |
 | POST /api/tune/xdf/import and /export | XDF reader and writer |
+| GET /api/tune/xdf (Yamaha) | static bundled definition |
+| GET /api/tune/patches (Yamaha) | local patch catalogue |
 | GET /api/tune/xdf/builtin | lazily load a static pack by manifest entry |
 | POST /api/tune/toggles, /apply and /revert | patch inspection and atomic application, owner-supplied CUW decoding deferred |
 
