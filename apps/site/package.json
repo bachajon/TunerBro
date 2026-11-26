@@ -1,0 +1,8 @@
+{
+  "name": "@tunerbro/site",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@tunerbro/editor": "0.1.0"
+  }
+}

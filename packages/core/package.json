@@ -1,0 +1,10 @@
+{
+  "name": "@tunerbro/core",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "saxes": "6.0.0"
+  }
+}
