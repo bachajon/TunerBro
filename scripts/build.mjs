@@ -63,6 +63,11 @@ await build({
   outfile: editor + '/worker.js',
   format: 'esm',
 })
+await build({
+  entryPoints: ['packages/editor/src/flash-shell.css'],
+  outfile: editor + '/flash-shell.css',
+  minify: true,
+})
 const css = (
   await Promise.all(
     ['packages/editor/src/editor.css', 'packages/editor/src/inspector.css'].map((p) =>

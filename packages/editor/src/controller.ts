@@ -23,6 +23,12 @@ export interface TuneOptions {
   assetsUrl?: string
   theme?: Theme
   hostName?: string
+  /** Use the flashing app's native toolbar, welcome copy and button theme. */
+  flashShell?: {
+    imageHint: string
+    introduction: string
+    dropHint: string
+  }
   accent?: 'toyota' | 'yamaha'
   resolveDefinition?: (image: {
     bytes: Uint8Array
@@ -36,6 +42,7 @@ export interface TuneOptions {
     id: string
     label: string
     available?: (detection: Detection | undefined, demo: boolean) => boolean
+    toolbar?: 'save' | 'send'
     confirmLabel?: string
     marksSaved?: boolean
     run: (image: HostImage) => void | Promise<void>

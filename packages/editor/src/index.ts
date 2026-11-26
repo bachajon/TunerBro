@@ -43,10 +43,18 @@ export function mountTuneEditor(el: HTMLElement, options: TuneOptions = {}) {
   link.rel = 'stylesheet'
   link.href = new URL('editor.css', base).href
   root.append(link, content)
+  const toolbarRoot = options.flashShell ? document.createElement('div') : undefined
+  if (toolbarRoot) {
+    const sheet = document.createElement('link')
+    sheet.rel = 'stylesheet'
+    sheet.href = new URL('flash-shell.css', base).href
+    toolbarRoot.append(sheet)
+    el.append(toolbarRoot)
+  }
   el.append(shell)
   loadFonts(base)
   const c = new Controller(options, base)
-  render(h(App, { c }), content)
+  render(h(App, { c, toolbarRoot }), content)
   const report = async <T>(task: Promise<T>) => {
     try {
       return await task
@@ -68,6 +76,7 @@ export function mountTuneEditor(el: HTMLElement, options: TuneOptions = {}) {
       render(null, content)
       c.destroy()
       shell.remove()
+      toolbarRoot?.remove()
     },
   }
 }

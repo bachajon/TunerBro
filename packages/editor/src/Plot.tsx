@@ -98,7 +98,7 @@ export function Plot({
     motion.current = animation
     return () => animation.cancel()
   }, [presentation, corner])
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!expanded) return
     const workspace = panel.current?.closest<HTMLElement>('.layout')
     function escape(e: KeyboardEvent) {

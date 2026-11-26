@@ -192,3 +192,65 @@ test('cancels a pending host definition when another BIN opens', async ({page}) 
   })
   expect(result).toEqual({cancelled:true,first:'AbortError',bytes:[17]})
 })
+
+test('native Tune toolbar shares edits, save review and image replacement with the workspace', async ({ page }) => {
+  await page.goto('/examples/plain-host/')
+  await page.evaluate(() => {
+    type Mount = typeof import('../../packages/editor/src/index').mountTuneEditor
+    const host = window as unknown as { Tunerbro: { mountTuneEditor: Mount } }
+    const root = document.createElement('div')
+    root.id = 'native-tune'
+    document.body.prepend(root)
+    host.Tunerbro.mountTuneEditor(root, {
+      hostName: 'Test host', theme: 'dark', persistence: 'none',
+      flashShell: { imageHint: 'Open an image.', introduction: 'Edit a local image.', dropHint: 'Drop a BIN here.' },
+      actions: [{ id: 'correct', label: 'Correct checksums', toolbar: 'save', confirmLabel: 'Download corrected image',
+        available: (_detected, demo) => !demo, run: image => { root.dataset.saved = image.bytes.join(',') } }],
+    })
+  })
+  const host = page.locator('#native-tune')
+  const button = (name: string) => host.getByRole('button', { name, exact: true })
+  const tab = (name: string) => host.getByRole('tab', { name, exact: true })
+  await expect(host.locator('.tb-flash-toolbar')).toHaveCSS('display', 'flex')
+  await expect(button('Save BIN')).toBeDisabled()
+  await button('Open demo').click()
+  await expect(host.getByRole('grid')).toBeVisible()
+  await host.getByLabel('Cell value').fill('20')
+  await button('Set').click()
+  await tab('Diffs').click()
+  await expect(host.locator('.tb-cell-changes tbody tr')).toHaveCount(1)
+  await button('Undo').click()
+  await expect(button('Redo')).toBeEnabled()
+  await tab('Constants').click()
+  await expect(host.locator('.constant-row')).toHaveCount(3)
+  await tab('Constants').press('ArrowRight')
+  await expect(tab('Hex')).toHaveAttribute('aria-selected', 'true')
+  await page.setViewportSize({ width: 600, height: 844 })
+  await button('Definitions').click()
+  const popup = await host.getByRole('region', { name: 'Definitions' }).boundingBox()
+  expect(popup!.x).toBeGreaterThanOrEqual(0)
+  expect(popup!.x + popup!.width).toBeLessThanOrEqual(600)
+  await expect(host.getByRole('region', { name: 'Definitions' })).toContainText('Export A2L')
+  await page.keyboard.press('Escape')
+  await expect(button('Definitions')).toBeFocused()
+  await button('Save BIN').click()
+  await expect(button('Download BIN')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await host.getByLabel('Open calibration image').setInputFiles({
+    name: 'sample.bin', mimeType: 'application/octet-stream', buffer: Buffer.from([42, 43, 44]),
+  })
+  await expect(host.getByRole('heading', { name: 'sample.bin' })).toBeVisible()
+  await button('Save BIN').click()
+  await button('Download corrected image').click()
+  await expect(host).toHaveAttribute('data-saved', '42,43,44')
+  await button('More tune actions').click()
+  await button('Preferences').click()
+  await expect(host.getByRole('dialog', { name: 'Preferences' })).toBeVisible()
+  await expect(host.getByLabel('Heat palette').locator('option:checked')).toHaveText('YotaFlash classic')
+  await page.keyboard.press('Escape')
+  await button('More tune actions').click()
+  await button('Files').click()
+  await button('Close image').click()
+  await expect(host.getByRole('heading', { name: 'Tune a calibration' })).toBeVisible()
+  await expect(tab('Maps')).toBeDisabled()
+})

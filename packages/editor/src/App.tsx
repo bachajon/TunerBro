@@ -18,6 +18,8 @@ import {
 } from '../../core/src'
 import type { DefinitionPack, MapItem, Family, Detection } from '../../core/src'
 import { PRODUCT_NAME, type Controller, type Theme } from './controller'
+import { createPortal } from 'preact/compat'
+import { Credit, FlashShell, sections, type Section } from './FlashShell'
 import { Landing } from './Landing'
 import { MapList, type MapRow } from './MapList'
 import { ComputedValues } from './ComputedValues'
@@ -42,9 +44,8 @@ import {
 } from './storage'
 import { demo } from '../../../fixtures/demo'
 
-const sections = { maps: 'Maps', constants: 'Constants', hex: 'Hex', changes: 'Diffs' } as const
-type Section = keyof typeof sections
 type Pop =
+  | 'more'
   | 'files'
   | 'copy'
   | 'definition'
@@ -87,7 +88,7 @@ function fuzzy(name: string, query: string) {
   }
   return true
 }
-export function App({ c }: { c: Controller }) {
+export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLElement }) {
   const [, refresh] = useState(0),
     [pop, setPop] = useState<Pop>(null),
     [section, setSection] = useState<Section>('maps')
@@ -96,7 +97,7 @@ export function App({ c }: { c: Controller }) {
     [filter, setFilter] = useState(''),
     [every, setEvery] = useState(false),
     [drawer, setDrawer] = useState(false)
-  const [palette, setPalette] = useState(2),
+  const [palette, setPalette] = useState(toolbarRoot ? YOTAFLASH_CLASSIC : 2),
     [accent, setAccent] = useState<string>(c.options.accent ?? 'automatic'),
     [cursor, setCursor] = useState({ r: 0, c: 0, serial: 0 })
   const [definitionEdit, setDefEdit] = useState<{ item?: MapItem; offset: number; length: number }>(
@@ -439,6 +440,36 @@ export function App({ c }: { c: Controller }) {
     node.addEventListener('pointerup', done)
     node.addEventListener('pointercancel', done)
   }
+  function shortcuts(e: KeyboardEvent) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault()
+      setSearch('')
+      setPop('find')
+    } else if (
+      (e.metaKey || e.ctrlKey) &&
+      ['z', 'y'].includes(e.key.toLowerCase()) &&
+      !(e.target instanceof HTMLInputElement)
+    ) {
+      e.preventDefault()
+      history(e.key.toLowerCase() === 'y' || e.shiftKey)
+    }
+  }
+  const flashMenu =
+    toolbarRoot && (pop === 'definition' || pop === 'patches' || pop === 'more') ? pop : null
+  const metadata = s
+    ? [
+        c.d?.calibrationId || c.d?.shape || 'Raw image',
+        (s.bytes.length / 1048576).toFixed(2) + ' MiB',
+        c.d ? 'File 0 = flash ' + hex(c.d.flashBase) : 'Flash base unspecified',
+      ].join(' · ')
+    : ''
+  function openDemo() {
+    handle(async () => {
+      if (!proceed()) return
+      const d = demo()
+      await c.open(d.name, d.bytes, d.pack)
+    })
+  }
   return (
     <div
       class={
@@ -448,6 +479,7 @@ export function App({ c }: { c: Controller }) {
         (accent === 'toyota' || (accent === 'automatic' && c.d?.platformId.startsWith('toyota'))
           ? 'toyota'
           : 'yamaha') +
+        (toolbarRoot ? ' flash-workbench' : '') +
         (dragging ? ' dropping' : '')
       }
       onDragOver={(e) => {
@@ -460,20 +492,7 @@ export function App({ c }: { c: Controller }) {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragging(false)
       }}
       onDrop={(e) => handle(() => drop(e))}
-      onKeyDown={(e) => {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-          e.preventDefault()
-          setSearch('')
-          setPop('find')
-        } else if (
-          (e.metaKey || e.ctrlKey) &&
-          ['z', 'y'].includes(e.key.toLowerCase()) &&
-          !(e.target instanceof HTMLInputElement)
-        ) {
-          e.preventDefault()
-          history(e.key.toLowerCase() === 'y' || e.shiftKey)
-        }
-      }}
+      onKeyDown={shortcuts}
     >
       <input
         hidden
@@ -549,100 +568,114 @@ export function App({ c }: { c: Controller }) {
             })
         }}
       />
-      <header class="mast">
-        <div class="brand">
-          <i class="brandmark">
-            <i />
-            <i />
-            <i />
-          </i>
-          {c.options.hostName ? (
-            <div class="host-brand">
-              {c.options.hostName} Tune
-              <a
-                href="https://github.com/bachajon/tunerbro"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                powered by tunerbro
-              </a>
-            </div>
-          ) : (
-            <>
-              {PRODUCT_NAME}
-              <span class="brand-dot">.</span>
-            </>
-          )}
-        </div>
-        {s && (
-          <div class="file-tag" title={c.name}>
-            {c.name}
-            {c.unsaved ? ' •' : ''}
+      {toolbarRoot && c.options.flashShell ? (
+        createPortal(
+          <FlashShell
+            c={c}
+            section={section}
+            onSection={setSection}
+            menu={flashMenu}
+            onMenu={(menu) => (menu === 'definition' ? definitions() : setPop(menu))}
+            panel={flashMenu && menuContent()}
+            metadata={metadata}
+            open={() => handle(pick)}
+            demo={openDemo}
+            history={history}
+            save={(action) => handle(() => prepareSave(action))}
+            drop={(event) => handle(() => drop(event))}
+            shortcuts={shortcuts}
+          />,
+          toolbarRoot,
+        )
+      ) : (
+        <header class="mast">
+          <div class="brand">
+            <i class="brandmark">
+              <i />
+              <i />
+              <i />
+            </i>
+            {c.options.hostName ? (
+              <div class="host-brand">
+                {c.options.hostName} Tune
+                <a
+                  href="https://github.com/bachajon/tunerbro"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  powered by tunerbro
+                </a>
+              </div>
+            ) : (
+              <>
+                {PRODUCT_NAME}
+                <span class="brand-dot">.</span>
+              </>
+            )}
           </div>
-        )}
-        <nav>
-          {s && <button onClick={() => setPop('files')}>Files</button>}
-          <button aria-label="Theme and preferences" onClick={() => setPop('settings')}>
-            {theme === 'dark' ? '☾' : '☀'} <span>Preferences</span>
-          </button>
-        </nav>
-      </header>
+          {s && (
+            <div class="file-tag" title={c.name}>
+              {c.name}
+              {c.unsaved ? ' •' : ''}
+            </div>
+          )}
+          <nav>
+            {s && <button onClick={() => setPop('files')}>Files</button>}
+            <button aria-label="Theme and preferences" onClick={() => setPop('settings')}>
+              {theme === 'dark' ? '☾' : '☀'} <span>Preferences</span>
+            </button>
+          </nav>
+        </header>
+      )}
       {!s ? (
-        <Landing
-          embedded={!!c.options.hostName}
-          onOpen={() => handle(pick)}
-          onDemo={() =>
-            handle(async () => {
-              const d = demo()
-              await c.open(d.name, d.bytes, d.pack)
-            })
-          }
-        />
+        !toolbarRoot && (
+          <Landing embedded={!!c.options.hostName} onOpen={() => handle(pick)} onDemo={openDemo} />
+        )
       ) : (
         <main class="workspace">
-          <div class="work-head">
-            <div>
-              <span class="eyebrow">
-                <i /> Calibration workspace
-              </span>
-              <h1>{c.name}</h1>
-              <p class="metadata">
-                {c.d?.calibrationId || c.d?.shape || 'Raw image'} ·{' '}
-                {(s.bytes.length / 1048576).toFixed(2)} MiB ·{' '}
-                {c.d ? 'File 0 = flash ' + hex(c.d.flashBase) : 'Flash base unspecified'}
-              </p>
-            </div>
-            <div class="work-actions">
-              <button onClick={definitions}>Definitions</button>
-              <button class="primary" onClick={() => handle(() => prepareSave())}>
-                Save image
-              </button>
-            </div>
-          </div>
-          <div class="tabs">
-            <div role="tablist" aria-label="Editor views">
-              {(Object.keys(sections) as Section[]).map((t) => (
-                <button
-                  key={t}
-                  role="tab"
-                  aria-selected={section === t}
-                  onClick={() => setSection(t)}
-                >
-                  {sections[t]}
-                  {t === 'changes' && s.dirty ? ' · ' + s.changed.size + ' B' : ''}
-                </button>
-              ))}
-            </div>
-            <div class="history">
-              <button disabled={!s.canUndo} onClick={() => history()}>
-                ↶ Undo
-              </button>
-              <button disabled={!s.canRedo} onClick={() => history(true)}>
-                ↷ Redo
-              </button>
-              <button onClick={() => setPop('compare')}>Compare</button>
-            </div>
-          </div>
+          {!toolbarRoot && (
+            <>
+              <div class="work-head">
+                <div>
+                  <span class="eyebrow">
+                    <i /> Calibration workspace
+                  </span>
+                  <h1>{c.name}</h1>
+                  <p class="metadata">{metadata}</p>
+                </div>
+                <div class="work-actions">
+                  <button onClick={definitions}>Definitions</button>
+                  <button class="primary" onClick={() => handle(() => prepareSave())}>
+                    Save image
+                  </button>
+                </div>
+              </div>
+              <div class="tabs">
+                <div role="tablist" aria-label="Editor views">
+                  {(Object.keys(sections) as Section[]).map((t) => (
+                    <button
+                      key={t}
+                      role="tab"
+                      aria-selected={section === t}
+                      onClick={() => setSection(t)}
+                    >
+                      {sections[t]}
+                      {t === 'changes' && s.dirty ? ' · ' + s.changed.size + ' B' : ''}
+                    </button>
+                  ))}
+                </div>
+                <div class="history">
+                  <button disabled={!s.canUndo} onClick={() => history()}>
+                    ↶ Undo
+                  </button>
+                  <button disabled={!s.canRedo} onClick={() => history(true)}>
+                    ↷ Redo
+                  </button>
+                  <button onClick={() => setPop('compare')}>Compare</button>
+                </div>
+              </div>
+            </>
+          )}
           {section === 'maps' && (
             <div
               class={item && item.kind !== 'ascii' ? 'layout with-grid' : 'layout'}
@@ -830,6 +863,7 @@ export function App({ c }: { c: Controller }) {
           )}
           {section === 'changes' && <Changes c={c} comparison={comparison} onSelect={openTable} />}
           <footer class="statusbar">
+            {toolbarRoot && <Credit />}
             <span>
               {c.pack.name} · {items.length} items
             </span>
@@ -851,10 +885,11 @@ export function App({ c }: { c: Controller }) {
           <button onClick={() => c.cancel()}>Cancel</button>
         </div>
       )}
-      {pop && (
+      {pop && !flashMenu && (
         <Dialog
           title={
             {
+              more: 'More tune actions',
               files: 'Image files',
               definition: 'Definitions',
               copy: 'Copy across family',
@@ -869,10 +904,12 @@ export function App({ c }: { c: Controller }) {
           }
           close={close}
         >
+          {(pop === 'definition' || pop === 'patches') && menuContent()}
           {pop === 'files' && (
             <>
               <button onClick={() => handle(pick)}>Open BIN file</button>
               <button
+                disabled={!s}
                 onClick={() => {
                   if (!proceed()) return
                   c.cancel()
@@ -887,17 +924,7 @@ export function App({ c }: { c: Controller }) {
               >
                 Close image
               </button>
-              <button
-                onClick={() =>
-                  handle(async () => {
-                    if (!proceed()) return
-                    const d = demo()
-                    await c.open(d.name, d.bytes, d.pack)
-                  })
-                }
-              >
-                Open demo
-              </button>
+              <button onClick={openDemo}>Open demo</button>
               {recent.map((r) => (
                 <button
                   onClick={() =>
@@ -987,101 +1014,6 @@ export function App({ c }: { c: Controller }) {
                 For your own vehicle, for off-road or competition use. You are responsible for
                 calibration changes.
               </p>
-            </>
-          )}
-          {pop === 'definition' && s && (
-            <>
-              <p>
-                {c.pack.name} · {items.length} items
-              </p>
-              <label>
-                Definition-to-file offset{' '}
-                <input
-                  placeholder={'Automatic (' + c.delta + ')'}
-                  value={mapOffset}
-                  onInput={(e) => setMapOffset(e.currentTarget.value)}
-                />
-              </label>
-              <button
-                onClick={() =>
-                  handle(() => {
-                    parseAddressOffset(mapOffset)
-                    def.current?.click()
-                  })
-                }
-              >
-                Load XDF, A2L or JSON
-              </button>
-              {c.hostDefinition && (
-                <div class="buttons">
-                  <button onClick={() => c.restoreHostDefinition()}>Restore host definition</button>
-                  <button
-                    onClick={() => {
-                      const source = c.hostDefinition!.file
-                      download(source, source.name)
-                    }}
-                  >
-                    Download original definition
-                  </button>
-                </div>
-              )}
-              <p>For A2L includes, select the main file and its include files together.</p>
-              <div class="buttons">
-                {(['xdf', 'a2l', 'json'] as const).map((format) => (
-                  <button
-                    onClick={() =>
-                      handle(async () => {
-                        const exportedPack = c.pack
-                        const { text, diagnostics } = await c.work<{
-                          text: string
-                          diagnostics: string[]
-                        }>({
-                          kind: 'write',
-                          format,
-                          pack:
-                            format === 'json'
-                              ? { ...c.pack, recommendedFileOffset: c.delta }
-                              : c.pack,
-                          addressOffset: c.d ? c.d.flashBase + c.delta : 0,
-                        })
-                        download(text, c.name.replace(/\.[^.]+$/, '') + '.' + format)
-                        if (c.pack === exportedPack && !diagnostics.length) c.definitionExported()
-                        c.log(diagnostics.join(' · ') || 'Definition exported')
-                      })
-                    }
-                  >
-                    Export {format.toUpperCase()}
-                  </button>
-                ))}
-              </div>
-              <button
-                onClick={() => {
-                  setDefEdit({ offset: 0, length: 1 })
-                  setPop('form')
-                }}
-              >
-                Define a map
-              </button>
-              <div class="buttons">
-                <button onClick={() => setPop('patches')}>Calibration patches</button>
-                <button
-                  onClick={() =>
-                    handle(async () => {
-                      if (!c.confirmDefinitionReplacement()) return
-                      await c.scanBase()
-                      selectId('')
-                      setPlane(0)
-                      close()
-                    })
-                  }
-                >
-                  Reset to structural scan
-                </button>
-              </div>
-              {!!c.pack.computed?.length && <ComputedValues c={c} />}
-              {c.pack.diagnostics?.map((d) => (
-                <p class="notice">{d}</p>
-              ))}
             </>
           )}
           {pop === 'copy' && family && s && (
@@ -1212,43 +1144,6 @@ export function App({ c }: { c: Controller }) {
               <button onClick={() => handle(applyAxis)}>Set breakpoint</button>
             </>
           )}
-          {pop === 'patches' &&
-            s &&
-            (c.options.listPatches && !c.isDemo ? (
-              <HostPatches
-                c={c}
-                list={c.options.listPatches}
-                onTable={(name) => {
-                  const target = items.find((m) => m.name === name)
-                  if (target) {
-                    select(target, 0, 0, 0)
-                    close()
-                  }
-                }}
-              />
-            ) : c.d?.calibrationId === 'BRL-8591A-10' ? (
-              yamahaPatches.map((p) => (
-                <section>
-                  <h3>{p.name}</h3>
-                  <p>{p.note}</p>
-                  <small>{patchState(s.bytes, p, c.d!.definitionOffset)}</small>
-                  {[true, false].map((apply) => (
-                    <button
-                      disabled={patchState(s.bytes, p, c.d!.definitionOffset) === 'incompatible'}
-                      onClick={() =>
-                        handle(() => {
-                          if (applyPatch(s, p, apply, c.d!.definitionOffset)) c.changed(p.name)
-                        })
-                      }
-                    >
-                      {apply ? 'Apply' : 'Revert'}
-                    </button>
-                  ))}
-                </section>
-              ))
-            ) : (
-              <p>No packaged patches for this calibration.</p>
-            ))}
           {pop === 'compare' && (
             <>
               <p>
@@ -1318,4 +1213,159 @@ export function App({ c }: { c: Controller }) {
       )}
     </div>
   )
+  function menuContent() {
+    return (
+      <>
+        {pop === 'more' && (
+          <>
+            <button onClick={() => setPop('files')}>Files</button>
+            <button disabled={!s} onClick={() => setPop('compare')}>
+              Compare images
+            </button>
+            <button disabled={!s} onClick={() => handle(() => prepareSave())}>
+              Export raw BIN
+            </button>
+            <button onClick={() => setPop('settings')}>Preferences</button>
+          </>
+        )}
+        {!s && (pop === 'definition' || pop === 'patches') && (
+          <p>
+            Open a BIN to see its {pop === 'definition' ? 'definitions' : 'calibration toggles'}.
+          </p>
+        )}
+        {pop === 'definition' && s && (
+          <>
+            <p>
+              {c.pack.name} · {items.length} items
+            </p>
+            <label>
+              Definition-to-file offset{' '}
+              <input
+                placeholder={'Automatic (' + c.delta + ')'}
+                value={mapOffset}
+                onInput={(e) => setMapOffset(e.currentTarget.value)}
+              />
+            </label>
+            <button
+              onClick={() =>
+                handle(() => {
+                  parseAddressOffset(mapOffset)
+                  def.current?.click()
+                })
+              }
+            >
+              Load XDF, A2L or JSON
+            </button>
+            {c.hostDefinition && (
+              <div class="buttons">
+                <button onClick={() => c.restoreHostDefinition()}>Restore host definition</button>
+                <button
+                  onClick={() => {
+                    const source = c.hostDefinition!.file
+                    download(source, source.name)
+                  }}
+                >
+                  Download original definition
+                </button>
+              </div>
+            )}
+            <p>For A2L includes, select the main file and its include files together.</p>
+            <div class="buttons">
+              {(['xdf', 'a2l', 'json'] as const).map((format) => (
+                <button
+                  onClick={() =>
+                    handle(async () => {
+                      const exportedPack = c.pack
+                      const { text, diagnostics } = await c.work<{
+                        text: string
+                        diagnostics: string[]
+                      }>({
+                        kind: 'write',
+                        format,
+                        pack:
+                          format === 'json'
+                            ? { ...c.pack, recommendedFileOffset: c.delta }
+                            : c.pack,
+                        addressOffset: c.d ? c.d.flashBase + c.delta : 0,
+                      })
+                      download(text, c.name.replace(/\.[^.]+$/, '') + '.' + format)
+                      if (c.pack === exportedPack && !diagnostics.length) c.definitionExported()
+                      c.log(diagnostics.join(' · ') || 'Definition exported')
+                    })
+                  }
+                >
+                  Export {format.toUpperCase()}
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={() => {
+                setDefEdit({ offset: 0, length: 1 })
+                setPop('form')
+              }}
+            >
+              Define a map
+            </button>
+            <div class="buttons">
+              <button onClick={() => setPop('patches')}>Calibration patches</button>
+              <button
+                onClick={() =>
+                  handle(async () => {
+                    if (!c.confirmDefinitionReplacement()) return
+                    await c.scanBase()
+                    selectId('')
+                    setPlane(0)
+                    close()
+                  })
+                }
+              >
+                Reset to structural scan
+              </button>
+            </div>
+            {!!c.pack.computed?.length && <ComputedValues c={c} />}
+            {c.pack.diagnostics?.map((d) => (
+              <p class="notice">{d}</p>
+            ))}
+          </>
+        )}
+        {pop === 'patches' &&
+          s &&
+          (c.options.listPatches && !c.isDemo ? (
+            <HostPatches
+              c={c}
+              list={c.options.listPatches}
+              onTable={(name) => {
+                const target = items.find((m) => m.name === name)
+                if (target) {
+                  openTable(target)
+                  close()
+                }
+              }}
+            />
+          ) : c.d?.calibrationId === 'BRL-8591A-10' ? (
+            yamahaPatches.map((p) => (
+              <section>
+                <h3>{p.name}</h3>
+                <p>{p.note}</p>
+                <small>{patchState(s.bytes, p, c.d!.definitionOffset)}</small>
+                {[true, false].map((apply) => (
+                  <button
+                    disabled={patchState(s.bytes, p, c.d!.definitionOffset) === 'incompatible'}
+                    onClick={() =>
+                      handle(() => {
+                        if (applyPatch(s, p, apply, c.d!.definitionOffset)) c.changed(p.name)
+                      })
+                    }
+                  >
+                    {apply ? 'Apply' : 'Revert'}
+                  </button>
+                ))}
+              </section>
+            ))
+          ) : (
+            <p>No packaged patches for this calibration.</p>
+          ))}
+      </>
+    )
+  }
 }
