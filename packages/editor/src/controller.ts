@@ -245,8 +245,7 @@ export class Controller {
       this.delta = mapped
       this.pack = this.merge({ ...pack, name: file.name })
       this.log([file.name, ...(pack.diagnostics ?? [])].join(' · '))
-      this.definitionDirty = false
-      this.emit('dirty', this.unsaved)
+      this.definitionExported()
       this.emit('change', { type: 'definition' })
     } finally {
       if (token === this.epoch) {
@@ -270,8 +269,7 @@ export class Controller {
     this.delta = delta
     this.pack = this.merge({ ...pack, name: file })
     this.log('Applied ' + file)
-    this.definitionDirty = false
-    this.emit('dirty', this.unsaved)
+    this.definitionExported()
     this.emit('change', { type: 'definition' })
   }
   async scanBase() {
@@ -287,8 +285,7 @@ export class Controller {
     this.delta = 0
     this.pack = { version: 1, name: 'Structural scan', items: found }
     this.log('Found ' + found.length + ' structural maps')
-    this.definitionDirty = false
-    this.emit('dirty', this.unsaved)
+    this.definitionExported()
     this.emit('change', { type: 'definition' })
   }
   get unsaved() {
@@ -316,6 +313,7 @@ export class Controller {
     this.log(message)
   }
   definitionExported() {
+    if (!this.definitionDirty) return
     this.definitionDirty = false
     this.emit('dirty', this.unsaved)
   }
