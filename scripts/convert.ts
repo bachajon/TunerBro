@@ -3,7 +3,8 @@ import { readFile, writeFile, readdir, mkdir, rename, rm } from 'node:fs/promise
 import { resolve, basename, dirname, extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { randomUUID } from 'node:crypto'
-import { parseXdf } from '../packages/core/src/xdf'
+import { parseXdf, xdfChecksumNotice } from '../packages/core/src/xdf'
+import { parseAddressOffset } from '../packages/core/src/values'
 import { exportA2l, parseA2l } from '../packages/core/src/a2l'
 import { compareDefinition } from './verify-definition'
 
@@ -12,15 +13,16 @@ const args = process.argv.slice(2)
 const option = args.indexOf('--address-offset')
 let override: number | undefined
 if (option >= 0) {
-  override = Number(args[option + 1])
-  if (!Number.isSafeInteger(override)) throw Error('Invalid --address-offset')
+  override = parseAddressOffset(args[option + 1] ?? '')
+  if (override === undefined) throw Error('Missing --address-offset value')
   args.splice(option, 2)
 }
 async function convert(input: string, output: string) {
   if (extname(input).toLowerCase() !== '.xdf' || extname(output).toLowerCase() !== '.a2l')
     throw Error('Expected input.xdf and output.a2l')
   const pack = parseXdf(await readFile(input))
-  if (pack.diagnostics.length) throw Error(pack.diagnostics.join('\n'))
+  const issues = pack.diagnostics.filter((message) => message !== xdfChecksumNotice)
+  if (issues.length) throw Error(issues.join('\n'))
   const delta =
     override ?? (pack.xdf.dialect === 'yamaflash' && pack.regionSize === 0x1f0000 ? 0x10000 : 0)
   const { text, diagnostics } = exportA2l(pack, { addressOffset: delta })
@@ -35,8 +37,9 @@ async function convert(input: string, output: string) {
   } finally {
     await rm(temporary, { force: true })
   }
-  console.log(basename(output) + '  ' + pack.items.length + ' items  +0x' + delta.toString(16))
-  for (const warning of diagnostics) console.log('  ' + warning)
+  const displacement = (delta < 0 ? '-0x' : '+0x') + Math.abs(delta).toString(16)
+  console.log(basename(output) + '  ' + pack.items.length + ' items  ' + displacement)
+  for (const warning of [...pack.diagnostics, ...diagnostics]) console.log('  ' + warning)
 }
 if (args.length === 1 && args[0] === '--builtin') {
   const packs = resolve(root, 'packages/core/packs')

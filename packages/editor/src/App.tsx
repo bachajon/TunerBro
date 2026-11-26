@@ -7,6 +7,7 @@ import {
   copyFamily,
   axisValue,
   dataView,
+  parseAddressOffset,
   readCell,
   detectPlatform,
   checkItem,
@@ -488,7 +489,7 @@ export function App({ c }: { c: Controller }) {
         onChange={(e) => {
           const files = Array.from(e.currentTarget.files ?? [])
           e.currentTarget.value = ''
-          handle(() => loadDefs(files, mapOffset.trim() ? Number(mapOffset) : undefined))
+          handle(() => loadDefs(files, parseAddressOffset(mapOffset)))
         }}
       />
       <input
@@ -982,11 +983,12 @@ export function App({ c }: { c: Controller }) {
                 />
               </label>
               <button
-                onClick={() => {
-                  if (mapOffset.trim() && !Number.isSafeInteger(Number(mapOffset)))
-                    return c.fail('Enter an integer mapping offset')
-                  def.current?.click()
-                }}
+                onClick={() =>
+                  handle(() => {
+                    parseAddressOffset(mapOffset)
+                    def.current?.click()
+                  })
+                }
               >
                 Load XDF, A2L or JSON
               </button>

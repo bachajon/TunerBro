@@ -5,6 +5,9 @@ import { equationDiagnostic } from '../values'
 import { child, children, content, decodeXdf, parseXml, type Element } from './xml'
 export { writeXdf } from './write'
 
+export const xdfChecksumNotice =
+  'Checksum declarations are omitted from definition exports. Your flashing tool handles checksum correction.'
+
 export interface XdfPack extends DefinitionPack {
   diagnostics: string[]
   xdf: {
@@ -69,7 +72,10 @@ function readFormat(
   equation: string,
   why: (s: string) => void,
 ): Format {
-  const bits = integer(data.attrs.mmedelementsizebits, 8)
+  const bits =
+    data.attrs.mmedelementsizebits !== undefined
+      ? integer(data.attrs.mmedelementsizebits)
+      : 8 * integer(data.attrs.mmedelementsize, 1)
   const flags = integer(data.attrs.mmedtypeflags, 0)
   if (bits !== 8 && bits !== 16 && bits !== 32) throw new Error(`unsupported ${bits}-bit element`)
   if (flags & 0x10000 && bits !== 32) throw new Error('floating-point storage requires 32 bits')
@@ -229,9 +235,14 @@ function importItem(node: Element, id: string, context: Context): MapItem {
       rowStride: column ? major : (xCount - 1) * major + minor,
     },
   }
-  const category = children(node, 'CATEGORYMEM')
+  const membership = children(node, 'CATEGORYMEM')
     .map((c) => context.categories.get(integer(c.attrs.category) - 1))
     .find(Boolean)
+  const category =
+    membership ??
+    (node.attrs.categoryindex !== undefined
+      ? context.categories.get(integer(node.attrs.categoryindex))
+      : undefined)
   if (category) item.category = category
   const note = content(node, 'description')
   if (note) item.note = note
@@ -286,7 +297,9 @@ export function parseXdf(input: string | Uint8Array, options: XdfOptions = {}): 
     }
   }
   for (const node of root.children) {
-    if (node.tag !== 'XDFHEADER' && !tags.includes(node.tag))
+    if (node.tag === 'XDFCHECKSUM') {
+      if (!diagnostics.includes(xdfChecksumNotice)) diagnostics.push(xdfChecksumNotice)
+    } else if (node.tag !== 'XDFHEADER' && !tags.includes(node.tag))
       diagnostics.push(`Unsupported XDF element ${node.tag} left out`)
   }
   const description = content(header, 'description')
@@ -295,7 +308,7 @@ export function parseXdf(input: string | Uint8Array, options: XdfOptions = {}): 
     name: content(header, 'deftitle') || description || 'Untitled XDF',
     items,
     diagnostics,
-    regionSize: integer(region?.attrs.size, 0),
+    regionSize: integer(region?.attrs.size ?? content(header, 'FILESIZE'), 0),
     xdf: {
       baseOffset: base,
       description,

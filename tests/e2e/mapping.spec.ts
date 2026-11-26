@@ -42,6 +42,12 @@ test('maps an ECU address in a plain BIN automatically and honors an explicit di
   await page.getByLabel('Definition-to-file offset').fill('0')
   await page.getByLabel('Load definition files').setInputFiles(definition)
   await expect(cell).toHaveText('118')
+  await page.getByRole('button', { name: 'Definitions', exact: true }).click()
+  await page.getByLabel('Definition-to-file offset').fill('-0x10000')
+  const manualPicker = page.waitForEvent('filechooser')
+  await page.getByRole('button', { name: 'Load XDF, A2L or JSON' }).click()
+  await (await manualPicker).setFiles(definition)
+  await expect(cell).toHaveText('73')
 })
 
 test('scrolls to and edits the last breakpoint in a wide table', async ({ page }) => {

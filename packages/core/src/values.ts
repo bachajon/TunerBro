@@ -5,6 +5,15 @@ import { compileExpression } from './expression'
 export function dataView(bytes: Uint8Array) {
   return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
 }
+/** A blank displacement selects automatic mapping. A signed hex value is common for ECU bases. */
+export function parseAddressOffset(input: string) {
+  const literal = input.trim().replace(/^−/, '-')
+  if (!literal) return undefined
+  const signedHex = /^([+-])(0x[\da-f]+)$/i.exec(literal)
+  const value = signedHex ? (signedHex[1] === '-' ? -1 : 1) * Number(signedHex[2]) : Number(literal)
+  if (!Number.isSafeInteger(value)) throw Error('Enter an integer mapping offset')
+  return value
+}
 export function storageIndex(axis: Axis, index: number): number {
   if (!axis.components) return axis.descending ? axis.count - index - 1 : index
   let physical = 0,

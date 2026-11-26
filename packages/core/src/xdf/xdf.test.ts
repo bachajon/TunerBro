@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from 'vitest'
-import { parseXdf, writeXdf } from './index'
+import { parseXdf, writeXdf, xdfChecksumNotice } from './index'
 import { axisValue, formatCellValue, formatValue, rawForCell } from '../values'
 import type { MapItem } from '../model'
 
@@ -22,6 +22,42 @@ const foreign = `<XDFFORMAT version="1.50"><XDFHEADER>
 </XDFFORMAT>`
 
 describe('XDF import and export', () => {
+  it('reports omitted checksum descriptors once and keeps other unsupported elements visible', () => {
+    const pack = parseXdf(
+      foreign.replace('</XDFFORMAT>', '<XDFCHECKSUM/><XDFCHECKSUM/><XDFPATCH/></XDFFORMAT>'),
+    )
+    expect(pack.items).toEqual(parseXdf(foreign).items)
+    expect(pack.diagnostics).toEqual([
+      xdfChecksumNotice,
+      'Unsupported XDF element XDFPATCH left out',
+    ])
+  })
+
+  it('reads byte-sized storage for axes and values and resolves direct category indexes', () => {
+    const xml = `<XDFFORMAT><XDFHEADER><FILESIZE>64</FILESIZE><CATEGORY index="0" name="Bench"/></XDFHEADER>
+      <XDFTABLE categoryindex="0"><title>Bench curve</title>
+        <XDFAXIS id="x"><indexcount>2</indexcount><EMBEDDEDDATA mmedelementsize="2" mmedaddress="4"/></XDFAXIS>
+        <XDFAXIS id="z"><EMBEDDEDDATA mmedelementsize="2" mmedaddress="16"/><MATH equation="X*0.5"/></XDFAXIS>
+      </XDFTABLE>
+      <XDFCONSTANT><title>Counter</title><EMBEDDEDDATA mmedelementsize="4" mmedaddress="32"/></XDFCONSTANT></XDFFORMAT>`
+    const pack = parseXdf(xml)
+    expect(pack.diagnostics).toEqual([])
+    expect(pack.regionSize).toBe(64)
+    const [curve, counter] = pack.items
+    expect(curve).toMatchObject({
+      category: 'Bench',
+      x: { bits: 16, stride: 2 },
+      data: { bits: 16, colStride: 2, rowStride: 4 },
+    })
+    expect(counter.data.bits).toBe(32)
+    const view = new DataView(new ArrayBuffer(64))
+    view.setUint16(6, 1600)
+    view.setUint16(18, 600)
+    expect(axisValue(view, curve.x, 1)).toBe(1600)
+    expect(formatCellValue(view, curve, 18)).toBe('300')
+    expect(parseXdf(writeXdf(pack)).items).toEqual(pack.items)
+  })
+
   it('resolves old-style bases, sparse category indexes, stored and fixed axes, nonlinear math and legacy text encodings', () => {
     const pack = parseXdf(Buffer.from(foreign, 'latin1'))
     expect(pack.name).toBe('Foreign & portable')
