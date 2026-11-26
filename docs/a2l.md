@@ -25,6 +25,8 @@ An export from a region-relative definition adds `addressOffset` to every physic
 
 An A2L export describes the currently resolved layout. If an image provided a variable count, the export report records that its current dimension was written as a fixed dimension. For owner-authored XDFs, external axes use standard `AXIS_PTS` references. A row with an embedded Y key uses `ALTERNATE_WITH_Y`. A fixed-label curve with a byte stride that leaves gaps between consecutive cells exports as a set of individually addressed scalar characteristics. A standard annotation carries each scalar’s group, index and labels. Reimport restores a curve only when all scalar records agree on the count, encoding and byte spacing. Removing the annotation leaves independently usable scalar records.
 
+For a fixed-axis table with contiguous cells and padding between rows, export emits a standard single-row MAP at each row’s start address. The `tunerbro.padded-row` annotation records the group identifier, zero-based row index, row count and table name. On import, complete groups with consistent axes, formats and byte spacing become one table. An incomplete or inconsistent group stays available as individual maps. [Padded-row example](sample-files.md#padded-rows)
+
 Unsupported records return diagnostics. Examples include indirect pointer layouts, mixed word order, 64-bit integer storage, and difference-deposited axes with an unspecified encoding convention. Computed axes with an ambiguous physical coordinate display an unavailable value. Skipped blocks such as `IF_DATA` and `A2ML` appear in the import summary.
 
 ## Programmatic use

@@ -325,7 +325,7 @@ export function exportA2l(pack: DefinitionPack, options: A2lExportOptions = {}) 
     if (!cats.has(category)) cats.set(category, [])
     cats.get(category)!.push(id)
   }
-  function writeItem(m: MapItem, id: string, splitMeta?: string[]) {
+  function writeItem(m: MapItem, id: string, group?: { label: string; fields: string[] }) {
     const source = (m as A2lItem).a2l
     if (source?.variableCounts)
       diagnostics.push(m.name + ': exported with the axis counts of the opened image.')
@@ -389,10 +389,14 @@ export function exportA2l(pack: DefinitionPack, options: A2lExportOptions = {}) 
         ? 'ASCII'
         : m.z
           ? 'CUBOID'
-          : ny > 1 || !m.y.labels || m.y.labelText?.some(Boolean) || m.y.labels[0] !== 0
+          : group?.label === 'tunerbro.padded-row' ||
+              ny > 1 ||
+              !m.y.labels ||
+              m.y.labelText?.some(Boolean) ||
+              m.y.labels[0] !== 0
             ? 'MAP'
             : 'CURVE'
-    if (source?.tableType === 'VAL_BLK' && m.kind === 'table' && !splitMeta) shape = 'VAL_BLK'
+    if (source?.tableType === 'VAL_BLK' && m.kind === 'table' && !group) shape = 'VAL_BLK'
     if (source?.higherAxes && source.higherAxes.length > 1) {
       if (nz !== source.higherAxes.reduce((count, axis) => count * axis.count, 1))
         throw Error('Plane count no longer matches the higher axes')
@@ -445,6 +449,49 @@ export function exportA2l(pack: DefinitionPack, options: A2lExportOptions = {}) 
       } else if ((ny === 1 || d.rowStride === width) && (nx === 1 || d.colStride === ny * width)) {
         direction = 'COLUMN_DIR'
       } else if (
+        m.kind === 'table' &&
+        !m.z &&
+        ny > 1 &&
+        m.x.labels &&
+        m.y.labels &&
+        !m.x.descending &&
+        !m.y.descending &&
+        !m.x.derived &&
+        !m.y.derived &&
+        d.colStride === width &&
+        d.rowStride > nx * width
+      ) {
+        // Each row is an ordinary MAP at its actual address. Padding belongs to no characteristic.
+        const limits: [number, number] = m.y.limits ?? [
+          Math.min(...m.y.labels),
+          Math.max(...m.y.labels),
+        ]
+        diagnostics.push(
+          m.name + ': exported as ' + ny + ' single-row maps to preserve row padding.',
+        )
+        for (let r = 0; r < ny; r++) {
+          const offset = d.offset + r * d.rowStride
+          const label = m.y.labels[r]
+          const row: MapItem = {
+            ...m,
+            name: m.name + ' [' + (m.y.labelText?.[r] ?? label) + ']',
+            address: r === 0 ? m.address : offset,
+            y: {
+              ...m.y,
+              count: 1,
+              limits,
+              labels: [label],
+              labelText: m.y.labelText?.slice(r, r + 1),
+            },
+            data: { ...d, offset, rowStride: nx * width },
+          }
+          writeItem(row, unique(id + '_Row_' + r), {
+            label: 'tunerbro.padded-row',
+            fields: [id, String(r), String(ny), m.name],
+          })
+        }
+        return
+      } else if (
         ny === 1 &&
         nx > 1 &&
         !m.z &&
@@ -470,16 +517,19 @@ export function exportA2l(pack: DefinitionPack, options: A2lExportOptions = {}) 
             x: { ...m.x, count: 1, labels: [0] },
             data: { ...d, offset: off, colStride: width, rowStride: width },
           }
-          writeItem(cell, unique(id + '_Cell_' + i), [
-            id,
-            String(i),
-            String(nx),
-            String(m.x.labels[i]),
-            m.x.labelText?.[i] ?? '',
-            m.name,
-            String(m.y.labels?.[0] ?? 0),
-            m.y.labelText?.[0] ?? '',
-          ])
+          writeItem(cell, unique(id + '_Cell_' + i), {
+            label: 'tunerbro.strided-curve',
+            fields: [
+              id,
+              String(i),
+              String(nx),
+              String(m.x.labels[i]),
+              m.x.labelText?.[i] ?? '',
+              m.name,
+              String(m.y.labels?.[0] ?? 0),
+              m.y.labelText?.[0] ?? '',
+            ],
+          })
         }
         return
       } else throw Error('Unsupported cell strides (' + d.colStride + ', ' + d.rowStride + ')')
@@ -501,7 +551,7 @@ export function exportA2l(pack: DefinitionPack, options: A2lExportOptions = {}) 
     if (m.extendedLimits) extra.push('EXTENDED_LIMITS ' + m.extendedLimits.join(' '))
     const dependent = computed.get(m.id)
     if (dependent?.kind === 'dependent') extra.push(relation(dependent))
-    if (splitMeta) extra.push(annotation('tunerbro.strided-curve', ...splitMeta))
+    if (group) extra.push(annotation(group.label, ...group.fields))
     extra.push(notes, ...axisDescriptions)
     contents.push(
       '/begin ' +

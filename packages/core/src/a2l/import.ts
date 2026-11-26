@@ -175,6 +175,7 @@ function resolveTree(
   const commonDeposit = field(common, 'DEPOSIT', 1)?.[0]
   const normalizationRefs = new Map<Axis, string>()
   const scalarGroups = new Map<string, { item: MapItem; meta: string[] }[]>()
+  const paddedRows = new Map<string, { item: MapItem; meta: string[] }[]>()
   const conversionCache = new Map<string, Partial<Format>>()
   const format = (
     name: string,
@@ -551,6 +552,12 @@ function resolveTree(
       group.push({ item, meta: scalar })
       scalarGroups.set(scalar[0], group)
     }
+    const row = annotation(n, 'tunerbro.padded-row')
+    if (row) {
+      const group = paddedRows.get(row[0]) ?? []
+      group.push({ item, meta: row })
+      paddedRows.set(row[0], group)
+    }
     return item
   }
   for (const n of [
@@ -597,6 +604,28 @@ function resolveTree(
     } catch (error) {
       diagnostics.push(n.kind + ' ' + n.args[0] + ' skipped: ' + (error as Error).message)
     }
+  }
+  if (paddedRows.size) {
+    const reserved = new Set(pack.items.map((m) => m.id))
+    const referenced = new Set(pack.computed.flatMap((c) => [c.id, ...c.refs]))
+    const replacements = new Map<MapItem, MapItem | null>()
+    for (const [id, rows] of paddedRows) {
+      try {
+        if (
+          !id ||
+          reserved.has(id) ||
+          referenced.has(id) ||
+          rows.some((r) => referenced.has(r.item.id))
+        )
+          throw Error('conflicting characteristic reference')
+        const table = joinPaddedRows(id, rows)
+        for (const row of rows) replacements.set(row.item, null)
+        replacements.set(rows[0].item, table)
+      } catch (error) {
+        diagnostics.push(id + ': retained individual row maps: ' + (error as Error).message)
+      }
+    }
+    pack.items = pack.items.flatMap((m) => (replacements.has(m) ? (replacements.get(m) ?? []) : m))
   }
   const byId = new Map(pack.items.map((m) => [m.id, m]))
   const formulas = new Map(pack.computed.map((item) => [item.id, item]))
@@ -698,6 +727,55 @@ function typeKey(item: MapItem) {
   const { offset, ...format } = item.data
   void offset
   return JSON.stringify([format, item.mask, item.limits, item.readOnly])
+}
+function joinPaddedRows(id: string, rows: { item: MapItem; meta: string[] }[]): MapItem {
+  rows.sort((a, b) => number(a.meta[1]) - number(b.meta[1]))
+  const { item: first, meta } = rows[0]
+  const count = axisCount(meta[2])
+  if (rows.length !== count || count < 2 || !meta[3]) throw Error('incomplete group')
+  const width = first.data.bits / 8
+  const stride = rows[1].item.data.offset - first.data.offset
+  if (stride <= first.x.count * width) throw Error('invalid row spacing')
+  function rowFormat(m: MapItem) {
+    const { labels, labelText, conversion, ...y } = m.y
+    return JSON.stringify([typeKey(m), m.x, y, m.category, m.note, m.extendedLimits])
+  }
+  const format = rowFormat(first)
+  const labels: number[] = [],
+    labelText: (string | null)[] = []
+  for (const [i, { item: m, meta: row }] of rows.entries()) {
+    if (
+      m.kind !== 'table' ||
+      m.z ||
+      !m.x.labels ||
+      m.x.derived ||
+      m.y.derived ||
+      m.y.labels?.length !== 1 ||
+      m.y.count !== 1 ||
+      (m.y.conversion && m.y.conversion.kind !== 'verbal') ||
+      number(row[1]) !== i ||
+      number(row[2]) !== count ||
+      row[3] !== meta[3] ||
+      m.data.colStride !== width ||
+      m.data.offset !== first.data.offset + i * stride ||
+      rowFormat(m) !== format
+    )
+      throw Error('inconsistent row maps')
+    labels.push(m.y.labels[0])
+    labelText.push(m.y.labelText?.[0] ?? null)
+  }
+  const y = { ...first.y, count, labels }
+  delete y.conversion
+  if (labelText.some(Boolean)) y.labelText = labelText
+  else delete y.labelText
+  return {
+    ...first,
+    id,
+    name: meta[3],
+    y,
+    data: { ...first.data, rowStride: stride },
+    end: rows[count - 1].item.end,
+  }
 }
 export function matchesA2lEpk(pack: DefinitionPack, image: Uint8Array, delta = 0) {
   if (!pack.epk?.value) return false

@@ -96,9 +96,13 @@ export function auditFields(node: A2lNode, notes: string[]) {
   }
   if (
     node.kind === 'ANNOTATION' &&
-    !['tunerbro.item', 'tunerbro.strided-curve', 'tunerbro.axis', 'tunerbro.difference'].some((k) =>
-      node.args.includes(k),
-    )
+    ![
+      'tunerbro.item',
+      'tunerbro.strided-curve',
+      'tunerbro.padded-row',
+      'tunerbro.axis',
+      'tunerbro.difference',
+    ].some((k) => node.args.includes(k))
   ) {
     notes.push(
       'Skipped external ANNOTATION ' + (node.args[node.args.indexOf('ANNOTATION_LABEL') + 1] ?? ''),

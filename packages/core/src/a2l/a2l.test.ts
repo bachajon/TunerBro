@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { parseXdf } from '../xdf'
+import type { DefinitionPack } from '../model'
 import {
   axisValue,
   cellOffset,
@@ -16,6 +17,67 @@ import { exportA2l, matchesA2lEpk, parseA2l } from './index'
 
 const fixtures = fileURLToPath(new URL('../../../../fixtures/a2l/', import.meta.url))
 const source = readFileSync(fixtures + 'instrument.a2l', 'utf8')
+const paddedTable: DefinitionPack = {
+  version: 1,
+  name: 'Padded map example',
+  items: [
+    {
+      id: 'grid',
+      name: 'Bench grid',
+      address: 16,
+      kind: 'table',
+      origin: 'user',
+      x: { bits: 8, offset: 0, stride: 0, count: 3, labels: [100, 200, 300], unit: 'rpm' },
+      y: {
+        bits: 8,
+        offset: 0,
+        stride: 0,
+        count: 2,
+        labels: [0, 80],
+        labelText: [null, 'Run'],
+        unit: '%',
+      },
+      data: { bits: 16, big: true, digits: 1, scale: 0.5, offset: 16, colStride: 2, rowStride: 8 },
+    },
+  ],
+}
+
+it('preserves fixed axes, row padding and each data address when exchanging a padded map', () => {
+  const { text, diagnostics } = exportA2l(paddedTable, { addressOffset: 0x4000 })
+  expect(diagnostics.join(' ')).toContain('2 single-row maps')
+  const { items, diagnostics: warnings } = parseA2l(text, { addressOffset: -0x4000 })
+  expect(warnings).toEqual([])
+  expect(items).toHaveLength(1)
+  expect(items[0]).toMatchObject({
+    name: 'Bench grid',
+    address: 16,
+    x: { count: 3, labels: [100, 200, 300], unit: 'rpm' },
+    y: { count: 2, labels: [0, 80], labelText: [null, 'Run'], unit: '%' },
+    data: { bits: 16, big: true, scale: 0.5, offset: 16, colStride: 2, rowStride: 8 },
+  })
+  expect([0, 1].flatMap((r) => [0, 1, 2].map((c) => cellOffset(items[0], r, c)))).toEqual([
+    16, 18, 20, 24, 26, 28,
+  ])
+  const standalone = parseA2l(text.replaceAll('"tunerbro.padded-row"', '"independent rows"'))
+  expect(standalone.items.map((m) => [m.x.count, m.y.count, m.data.offset])).toEqual([
+    [3, 1, 0x4010],
+    [3, 1, 0x4018],
+  ])
+})
+
+it('retains separate padded rows when a member disagrees on axes, spacing or group size', () => {
+  const { text } = exportA2l(paddedTable)
+  for (const changed of [
+    text.replace('FIX_AXIS_PAR_LIST 100 200 300', 'FIX_AXIS_PAR_LIST 100 201 300'),
+    text.replace('MAP 0x18', 'MAP 0x16'),
+    text.replace('"tunerbro.padded-row"', '"ordinary row"'),
+  ]) {
+    const result = parseA2l(changed)
+    expect(result.items).toHaveLength(2)
+    expect(result.diagnostics.join(' ')).toMatch(/retained individual row maps/)
+  }
+})
+
 const includes = {
   'instrument-methods.a2l': readFileSync(fixtures + 'instrument-methods.a2l', 'utf8'),
 }
