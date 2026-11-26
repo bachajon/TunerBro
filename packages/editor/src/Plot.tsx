@@ -53,7 +53,16 @@ export function heat(t: number, palette = 0) {
   heatCache.set(id, color)
   return color
 }
+const corners = {
+  'top-left': 'Top left',
+  'top-right': 'Top right',
+  'bottom-left': 'Bottom left',
+  'bottom-right': 'Bottom right',
+} as const
+export type PlotCorner = keyof typeof corners
 export interface PlotProps {
+  corner: PlotCorner
+  onCorner: (corner: PlotCorner) => void
   expanded: boolean
   onExpand: (expanded: boolean) => void
   c: Controller
@@ -64,7 +73,18 @@ export interface PlotProps {
   onPick: (m: MapItem, r: number, col: number) => void
 }
 type Hit = { x: number; y: number; r: number; col: number; m: MapItem; v: number }
-export function Plot({ c, item, plane, family, palette, onPick, expanded, onExpand }: PlotProps) {
+export function Plot({
+  c,
+  item,
+  plane,
+  family,
+  palette,
+  onPick,
+  expanded,
+  onExpand,
+  corner,
+  onCorner,
+}: PlotProps) {
   const ref = useRef<HTMLCanvasElement>(null),
     points = useRef<Hit[]>([]),
     drag = useRef<{ x: number; y: number; az: number; el: number; moved: boolean }>()
@@ -81,9 +101,9 @@ export function Plot({ c, item, plane, family, palette, onPick, expanded, onExpa
   const panel = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const fold = useRef<HTMLButtonElement>(null)
-  const transition = useRef<{ box: DOMRect; trigger: HTMLButtonElement }>()
+  const transition = useRef<{ box: DOMRect; trigger: HTMLElement }>()
   const motion = useRef<Animation>()
-  function captureBox(trigger: HTMLButtonElement | null) {
+  function captureBox(trigger: HTMLElement | null) {
     const node = panel.current
     if (!node || !trigger) return
     // Capture the visible geometry so reversing a transition starts at the current size.
@@ -97,6 +117,15 @@ export function Plot({ c, item, plane, family, palette, onPick, expanded, onExpa
   function togglePreview() {
     captureBox(fold.current)
     setMinimized(!compact)
+    if (expanded) onExpand(false)
+  }
+  function chooseCorner(select: HTMLSelectElement) {
+    captureBox(select)
+    onCorner(select.value as PlotCorner)
+    if (expanded) {
+      setMinimized(false)
+      onExpand(false)
+    }
   }
   useLayoutEffect(() => {
     const next = transition.current,
@@ -116,7 +145,7 @@ export function Plot({ c, item, plane, family, palette, onPick, expanded, onExpa
     })
     motion.current = animation
     return () => animation.cancel()
-  }, [presentation])
+  }, [presentation, corner])
   useEffect(() => {
     if (!expanded) return
     const workspace = panel.current?.closest<HTMLElement>('.layout')
@@ -377,30 +406,75 @@ export function Plot({ c, item, plane, family, palette, onPick, expanded, onExpa
             {family?.overlay && <option value="overlay">Overlay</option>}
           </select>
         )}
-        {!expanded && (
-          <button
-            key="fold"
-            ref={fold}
-            type="button"
-            class="plot-fold"
-            aria-label={compact ? 'Show plot preview' : 'Minimize plot preview'}
-            title={compact ? 'Show plot preview' : 'Minimize plot preview'}
-            onClick={togglePreview}
-          >
-            <svg
-              aria-hidden="true"
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
+        <label
+          key="corner"
+          class="plot-corner"
+          title={expanded ? 'Float plot in a corner' : 'Move plot · ' + corners[corner]}
+        >
+          <svg aria-hidden="true" width="20" height="16" viewBox="0 0 20 16" fill="none">
+            <rect
+              x="1"
+              y="2"
+              width="13"
+              height="12"
+              rx="2"
               stroke="currentColor"
-              stroke-width="1.5"
-            >
-              <path d={compact ? 'M1.5 12.5h13M2 10l3.4-4 3 2.1L14 2.5' : 'M3 8h10'} />
-            </svg>
-            {compact && 'Map plot'}
-          </button>
-        )}
+              stroke-width="1.25"
+            />
+            <rect
+              x={corner.endsWith('left') ? 3 : 8}
+              y={corner.startsWith('top') ? 4 : 8}
+              width="4"
+              height="4"
+              rx=".6"
+              fill="currentColor"
+            />
+            <path
+              d="m16 7 1.5 2 1.5-2"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <select
+            aria-label="Plot corner"
+            value={expanded ? '' : corner}
+            onChange={(e) => chooseCorner(e.currentTarget)}
+          >
+            {expanded && (
+              <option value="" disabled>
+                Float in corner
+              </option>
+            )}
+            {Object.entries(corners).map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          key="fold"
+          ref={fold}
+          type="button"
+          class="plot-fold"
+          aria-label={compact ? 'Show plot preview' : 'Minimize plot preview'}
+          title={compact ? 'Show plot preview' : 'Minimize plot preview'}
+          onClick={togglePreview}
+        >
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <path d={compact ? 'M1.5 12.5h13M2 10l3.4-4 3 2.1L14 2.5' : 'M3 8h10'} />
+          </svg>
+          {compact && 'Map plot'}
+        </button>
         <button
           key="expand"
           ref={toggle}

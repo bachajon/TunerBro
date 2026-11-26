@@ -663,11 +663,15 @@ dd,
 .map-stage {
   position: relative;
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   isolation: isolate;
 }
 .map-stage .grid-pane {
+  grid-area: 1 / 1 / 4 / 2;
+  display: grid;
+  grid-template-rows: subgrid;
   transition:
     opacity 150ms ease,
     visibility 0s;
@@ -776,14 +780,18 @@ dd,
   width: 66px;
   background: var(--control);
 }
+/* Float over the cells and footer. The table toolbar stays reachable in the top corners. */
 .plot {
+  --plot-side-gap: 8px;
+  --plot-end-gap: 6px;
   position: absolute;
-  inset-inline-end: 8px;
-  inset-block-end: 6px;
-  width: clamp(168px, 24%, 280px);
-  height: clamp(132px, 32%, 202px);
+  grid-area: 2 / 1 / 4 / 2;
+  right: var(--plot-side-gap);
+  bottom: var(--plot-end-gap);
+  width: clamp(188px, 24%, 280px);
+  height: clamp(132px, 40%, 202px);
   max-width: calc(100% - 16px);
-  max-height: 100%;
+  max-height: calc(100% - 2 * var(--plot-end-gap));
   z-index: 2;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -793,8 +801,21 @@ dd,
     0 4px 18px #0004,
     0 1px 4px #0002;
 }
+.map-stage[data-corner^="top-"] .plot:not([data-view="expanded"]) {
+  top: var(--plot-end-gap);
+  bottom: auto;
+}
+.map-stage[data-corner$="-left"] .plot:not([data-view="expanded"]) {
+  left: var(--plot-side-gap);
+  right: auto;
+}
+.map-stage[data-corner="bottom-left"] .cell-bar {
+  justify-content: flex-end;
+}
 .plot[data-view="expanded"] {
+  grid-row: 1 / 4;
   inset: 0;
+  max-height: none;
   width: 100%;
   height: 100%;
   max-width: none;
@@ -805,7 +826,7 @@ dd,
 .plot[data-view="minimized"] {
   width: auto;
   height: 30px;
-  inset-block-end: 4px;
+  --plot-end-gap: 4px;
   grid-template-rows: 1fr;
   border-radius: 6px;
   box-shadow: 0 1px 4px #0002;
@@ -843,8 +864,33 @@ dd,
   border-color: transparent;
   font-size: 12px;
 }
-.plot-bar .plot-fold {
+.plot-corner {
+  position: relative;
+  flex: 0 0 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
   margin-inline-start: auto;
+  color: var(--muted);
+  border-radius: 5px;
+}
+.plot-corner:hover,
+.plot-corner:focus-within {
+  background: var(--tint);
+  color: var(--accent);
+}
+.plot-corner:focus-within {
+  outline: 2px solid var(--accent);
+}
+.plot-corner select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.plot[data-view="expanded"] .plot-corner {
+  margin-inline-start: 0;
 }
 .plot-bar .plot-toggle {
   color: var(--accent);
@@ -1149,8 +1195,8 @@ dd,
   }
   .plot {
     height: 132px;
-    inset-inline-end: 5px;
-    inset-block-end: 5px;
+    --plot-side-gap: 5px;
+    --plot-end-gap: 5px;
   }
   .plot-bar button {
     min-height: 30px;
@@ -1410,15 +1456,7 @@ dd,
   .with-grid .map-stage {
     grid-area: 2 / 3 / 3 / 4;
   }
-  .with-grid .grid-pane {
-    display: flex;
-    flex-direction: column;
-  }
-  .with-grid .grid-pane > :not(.grid-scroll) {
-    flex: none;
-  }
   .with-grid .grid-scroll {
-    flex: 1 1 auto;
     contain: size;
     min-height: 7rem;
     max-height: none;

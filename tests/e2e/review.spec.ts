@@ -109,6 +109,60 @@ for (const width of [1440, 390]) {
   })
 }
 
+test('positions the preview and minimized plot in all four corners of the table', async ({ page }) => {
+  await page.goto('/pages/tunerbro/')
+  await page.getByRole('button', { name: 'Open demo', exact: true }).click()
+  const stage = page.locator('.map-stage')
+  const plot = stage.getByRole('region', { name: 'Map plot' })
+  const picker = plot.getByRole('combobox', { name: 'Plot corner' })
+  const canvas = plot.locator('canvas')
+  const expand = plot.getByRole('button', { name: 'Expand map plot' })
+  const minimize = plot.getByRole('button', { name: 'Minimize plot preview' })
+  const restore = plot.getByRole('button', { name: 'Show plot preview' })
+  async function checkCorner(corner: string) {
+    await expect(picker).toHaveValue(corner)
+    await expect.poll(() => stage.evaluate((stage, corner) => {
+      const frame = stage.getBoundingClientRect()
+      const cells = stage.querySelector('.grid-scroll')!.getBoundingClientRect()
+      const panel = stage.querySelector('.plot')!.getBoundingClientRect()
+      const x = corner.endsWith('left') ? panel.left - frame.left : frame.right - panel.right
+      const y = corner.startsWith('top') ? panel.top - cells.top : frame.bottom - panel.bottom
+      return x >= 0 && x <= 12 && y >= 0 && y <= 12
+    }, corner)).toBe(true)
+  }
+  await checkCorner('bottom-right')
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 850 })
+    for (const corner of ['top-right', 'bottom-left', 'top-left', 'bottom-right']) {
+      await picker.selectOption(corner)
+      await checkCorner(corner)
+      await minimize.click()
+      await expect(canvas).toBeHidden()
+      await checkCorner(corner)
+      await restore.click()
+      await expect(canvas).toBeVisible()
+    }
+  }
+  await expand.click()
+  await picker.selectOption('top-left')
+  await checkCorner('top-left')
+  await expect(page.getByRole('grid')).toBeVisible()
+  await expand.click()
+  await minimize.click()
+  await expect(canvas).toBeHidden()
+  await checkCorner('top-left')
+  await picker.selectOption('bottom-left')
+  await checkCorner('bottom-left')
+  await expect(canvas).toBeHidden()
+  await restore.click()
+  await expand.click()
+  await plot.getByRole('button', { name: 'Back to table' }).click()
+  await checkCorner('bottom-left')
+  await page.getByRole('tab', { name: 'Constants' }).click()
+  await page.getByRole('tab', { name: 'Maps', exact: true }).click()
+  await checkCorner('bottom-left')
+})
+
 test('animates from the current plot bounds and honors reduced motion in an embed', async ({ page }) => {
   await page.goto('/examples/plain-host/')
   await page.getByRole('button', { name: 'Open demo', exact: true }).first().click()

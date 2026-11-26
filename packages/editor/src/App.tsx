@@ -26,7 +26,7 @@ import { SaveSummary } from './SaveSummary'
 import type { ChangeReport } from './changes-engine'
 import { Changes } from './Changes'
 import { Constants } from './Constants'
-import { Plot } from './Plot'
+import { Plot, type PlotCorner } from './Plot'
 import { Grid } from './Grid'
 import { TextRecord } from './TextRecord'
 import { Dialog } from './Dialog'
@@ -127,6 +127,7 @@ export function App({ c }: { c: Controller }) {
     [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
   const [listWidth, setListWidth] = useState(224),
     [plotExpanded, setPlotExpanded] = useState(false),
+    [plotCorner, setPlotCorner] = useState<PlotCorner>('bottom-right'),
     [dragging, setDragging] = useState(false)
   const file = useRef<HTMLInputElement>(null),
     def = useRef<HTMLInputElement>(null),
@@ -756,7 +757,7 @@ export function App({ c }: { c: Controller }) {
                     {item.kind === 'ascii' ? (
                       <TextRecord c={c} item={item} />
                     ) : (
-                      <div class="map-stage">
+                      <div class="map-stage" data-corner={plotCorner}>
                         <Grid
                           obscured={plotExpanded}
                           c={c}
@@ -770,6 +771,8 @@ export function App({ c }: { c: Controller }) {
                           onAxis={selectedAxis}
                         />
                         <Plot
+                          corner={plotCorner}
+                          onCorner={setPlotCorner}
                           expanded={plotExpanded}
                           onExpand={setPlotExpanded}
                           c={c}
