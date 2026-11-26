@@ -1,6 +1,7 @@
 MIT License
 
 Copyright (c) 2026 YotaFlash contributors
+Copyright (c) 2026 GitHub Inc. (Octicons mark-github icon)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -38,6 +39,9 @@ packages/editor/src/Plot.tsx                both hosts webui/static/tuneplot.js
 packages/editor/src/{Inspector,Changes}.tsx both hosts webui/static/tunehex.js and tunedefs.js
 packages/editor/src/editor.css              both hosts webui/src/style.css (palette)
 packages/core/packs/a2l/                    generated from the owner-authored XDF assets listed in packs/README.md
+
+The GitHub mark in packages/editor/src/Landing.tsx is from Primer Octicons
+(https://github.com/primer/octicons), under the MIT license above.
 
 The distribution includes Preact (MIT), saxes (ISC and upstream notices), and
 xmlchars (MIT). The font files are Inter and IBM Plex Mono (SIL OFL).

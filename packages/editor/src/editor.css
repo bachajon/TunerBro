@@ -158,20 +158,6 @@ dd,
 .study-footer small,
 .scale,
 .landing-foot,
-.hero-actions a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border: 1px solid var(--line);
-  color: var(--text);
-  background: var(--panel);
-  font-weight: 550;
-  text-decoration: none;
-}
-.hero-actions a:hover {
-  border-color: var(--accent);
-  background: var(--tint);
-}
 .drop-hint {
   font-family: "TB Mono", ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
@@ -282,19 +268,24 @@ dd,
 }
 .hero-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: 30px;
 }
 .hero-actions button,
 .hero-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
   font-size: 16px;
   padding: 13px 22px;
   border-radius: 7px;
 }
+.hero-actions svg {
+  flex: none;
+}
 .hero-actions a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
   border: 1px solid var(--line);
   color: var(--text);
   background: var(--panel);
