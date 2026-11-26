@@ -214,6 +214,20 @@ export function Grid({
   const left = wide ? Math.max(0, Math.min(cols - 1, columnStart) - 3) : 0
   const right = wide ? Math.min(cols, left + Math.ceil(visibleWidth / cellWidth) + 7) : cols
   const columns = Array.from({ length: right - left }, (_, i) => left + i)
+  const originalCells = useMemo(
+    () =>
+      Array.from({ length: last - first }, (_, i) =>
+        Array.from({ length: right - left }, (_, j) => {
+          const offset = cellOffset(m, first + i, left + j, plane, c.delta)
+          return {
+            offset,
+            title:
+              'Original ' + formatCellValue(s.opened, m, offset) + ' · 0x' + offset.toString(16),
+          }
+        }),
+      ),
+    [m, s, first, last, left, right, plane, c.delta],
+  )
   const spacer = (count: number) =>
     count > 0 ? (
       <td aria-hidden="true" class="grid-spacer" style={{ width: count * cellWidth }} />
@@ -402,9 +416,8 @@ export function Grid({
                   </th>
                   {spacer(left)}
                   {columns.map((k) => {
-                    const offset = at(r, k),
+                    const { offset, title } = originalCells[r - first][k - left],
                       v = readCell(s.view, m, offset),
-                      orig = readCell(s.opened, m, offset),
                       edited = s.cellChanged(m, offset)
                     const ch = heat((v - bounds[0]) / (bounds[1] - bounds[0] || 1), palette)
                     const valid =
@@ -447,9 +460,7 @@ export function Grid({
                           backgroundColor: fill,
                           color: valid ? (diff ? '#142432' : 'var(--muted)') : ch.ink,
                         }}
-                        title={
-                          'Original ' + formatValue(m.data, orig) + ' · 0x' + offset.toString(16)
-                        }
+                        title={title}
                         onDblClick={() => {
                           if (m.kind === 'flag') {
                             apply('Toggle flag', (v) => +!v)
