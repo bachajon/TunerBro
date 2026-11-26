@@ -8,22 +8,25 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "vite apps/site --host 127.0.0.1",
+    "dev": "npm run build && node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json && tsc -p packages/core/tsconfig.json",
     "test": "vitest run",
     "lint": "biome lint packages/core/src packages/editor/src apps/site/src scripts tests",
     "e2e": "playwright test",
     "convert:xdf": "tsx scripts/convert.ts",
-    "convert:packs": "tsx scripts/convert.ts --builtin"
+    "convert:packs": "tsx scripts/convert.ts --builtin",
+    "preview": "node scripts/serve.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@playwright/test": "1.65.1",
     "@types/node": "24.10.1",
+    "ajv": "8.17.1",
+    "esbuild": "0.27.7",
+    "tsx": "4.21.0",
     "typescript": "5.9.3",
     "vite": "7.3.1",
-    "vitest": "4.0.18",
-    "tsx": "4.21.0"
+    "vitest": "4.0.18"
   }
 }

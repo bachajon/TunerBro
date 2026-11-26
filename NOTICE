@@ -32,3 +32,14 @@ packages/core/src/xdf/                      internal/tune/xdf.go in both hosts
 packages/core/src/registry/                 YotaFlash internal/tune/builtin.go and YamaFlash internal/tune/builtins.go
 packages/core/packs/                        YotaFlash internal/tune/xdfs and YamaFlash internal/tune/tenere.xdf
 examples/plain-host/style.css               YamaFlash webui/static/style.css
+
+packages/editor/src/Grid.tsx                both hosts webui/static/tune.js
+packages/editor/src/Plot.tsx                both hosts webui/static/tuneplot.js
+packages/editor/src/{Inspector,Changes}.tsx both hosts webui/static/tunehex.js and tunedefs.js
+packages/editor/src/editor.css              both hosts webui/src/style.css (palette)
+packages/core/packs/a2l/                    generated from the owner-authored XDF assets listed in packs/README.md
+
+The distribution includes Preact (MIT), saxes (ISC and upstream notices), and
+xmlchars (MIT). The font files are Inter and IBM Plex Mono (SIL OFL).
+The build copies their license files alongside the bundled scripts and fonts.
+The native JSON validator is generated using Ajv (MIT).

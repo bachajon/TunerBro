@@ -9,7 +9,7 @@ it('copies every paired gear atomically and restores every byte on undo',()=>{
   const {bytes,pack}=demo(),s=new EditSession(bytes)
   const pairs=familyPairs(families(pack.items)[0],0,'Mode 3','Mode 1')
   expect(pairs).toHaveLength(7);expect(copyFamily(s,pairs)).toBe(true)
-  for(const {from,to} of pairs) expect(s.bytes.slice(to.address,to.address+280)).toEqual(bytes.slice(from.address,from.address+280))
+  for(const {from,to} of pairs) expect(s.bytes.slice(to.address,to.address+1800)).toEqual(bytes.slice(from.address,from.address+1800))
   expect(s.undo()).toBe('Copy across family');expect(s.changed.size).toBe(0)
   expect(s.redo()).toBe('Copy across family')
 })
@@ -18,8 +18,8 @@ it('clamps storage, preserves flag neighbors and clips a TSV paste',()=>{
   const flag={...m,kind:'flag' as const,mask:4}
   expect(rawForCell(flag,0,15)).toBe(11);expect(rawForCell(flag,1,11)).toBe(15)
   expect(rawForCell(m,999999,25)).toBe(65535)
-  s.paste(m,parseTsv('6.2\t77\r\n5\t8'),9,13)
-  expect(readCell(s.view,m,cellOffset(m,9,13))).toBe(6.2)
+  s.paste(m,parseTsv('6.2\t77\r\n5\t8'),29,29)
+  expect(readCell(s.view,m,cellOffset(m,29,29))).toBeCloseTo(43*100/696)
   s.undo();expect(s.dirty).toBe(false)
 })
 it('refuses incompatible patches before writing any byte and supports reversible partial states',()=>{

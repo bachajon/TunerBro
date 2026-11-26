@@ -1,0 +1,1245 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import { selectedA2lFiles } from './a2l-file'
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
+import {
+  families,
+  familyPairs,
+  copyFamily,
+  cellOffset,
+  axisValue,
+  dataView,
+  readCell,
+  detectPlatform,
+  checkItem,
+  axisValueEdits,
+  patchState,
+  yamahaPatches,
+  applyPatch,
+} from '../../core/src'
+import type { DefinitionPack, MapItem, Family, Detection } from '../../core/src'
+import { PRODUCT_NAME, type Controller, type Theme } from './controller'
+import { Landing } from './Landing'
+import { Library } from './Library'
+import { MapList, type MapRow } from './MapList'
+import { SaveSummary } from './SaveSummary'
+import type { ChangeReport } from './changes-engine'
+import { Changes } from './Changes'
+import { Plot } from './Plot'
+import { Grid } from './Grid'
+import { TextRecord } from './TextRecord'
+import { Dialog } from './Dialog'
+import { HexInspector, DefinitionForm } from './Inspector'
+import {
+  clearRecent,
+  recentEnabled,
+  storeRecentPreference,
+  remember,
+  listRecent,
+  type Recent,
+} from './storage'
+import { demo } from '../../../fixtures/demo'
+
+type Section = 'maps' | 'hex' | 'changes'
+type Pop =
+  | 'library'
+  | 'files'
+  | 'copy'
+  | 'definition'
+  | 'save'
+  | 'patches'
+  | 'settings'
+  | 'find'
+  | 'form'
+  | 'axis'
+  | 'compare'
+  | null
+interface FileHandle {
+  getFile(): Promise<File>
+  createWritable(): Promise<{ write: (b: Uint8Array) => Promise<void>; close: () => Promise<void> }>
+}
+const hex = (n: number) =>
+  (n < 0 ? '−0x' : '0x') + Math.abs(n).toString(16).toUpperCase().padStart(6, '0')
+function download(data: Uint8Array | string, name: string) {
+  const blob = new Blob([typeof data === 'string' ? data : new Uint8Array(data)], {
+    type: typeof data === 'string' ? 'text/plain' : 'application/octet-stream',
+  })
+  const url = URL.createObjectURL(blob),
+    a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 10000)
+}
+function fuzzy(name: string, query: string) {
+  const text = name.toLowerCase()
+  let at = 0
+  for (const ch of query.toLowerCase()) {
+    if (ch === ' ') continue
+    at = text.indexOf(ch, at)
+    if (at < 0) return false
+    at++
+  }
+  return true
+}
+export function App({ c }: { c: Controller }) {
+  const [, refresh] = useState(0),
+    [pop, setPop] = useState<Pop>(null),
+    [section, setSection] = useState<Section>('maps')
+  const [selected, selectId] = useState(''),
+    [plane, setPlane] = useState(0),
+    [filter, setFilter] = useState(''),
+    [every, setEvery] = useState(false),
+    [drawer, setDrawer] = useState(false)
+  const [palette, setPalette] = useState(2),
+    [accent, setAccent] = useState('automatic'),
+    [cursor, setCursor] = useState({ r: 0, c: 0, serial: 0 })
+  const [definitionEdit, setDefEdit] = useState<{ item?: MapItem; offset: number; length: number }>(
+    { offset: 0, length: 1 },
+  )
+  const [axisEdit, setAxisEdit] = useState<{ a: 'x' | 'y'; index: number; value: string }>({
+    a: 'x',
+    index: 0,
+    value: '',
+  })
+  const [dimension, setDimension] = useState(0),
+    [source, setSource] = useState(''),
+    [dest, setDest] = useState('')
+  const [save, setSave] = useState<{
+    revision: number
+    session: typeof c.session
+    action?: string
+    report: ChangeReport
+  }>()
+  const [comparison, setComparison] = useState<{
+    name: string
+    data: Uint8Array
+    items?: MapItem[]
+    delta: number
+    d?: Detection
+  }>()
+  const [recent, setRecent] = useState<Recent[]>([]),
+    [optIn, setOptIn] = useState(() => recentEnabled(c.options.persistence))
+  const [mapOffset, setMapOffset] = useState('0'),
+    [search, setSearch] = useState(''),
+    [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
+  const [panes, setPanes] = useState([224, 29]),
+    [dragging, setDragging] = useState(false)
+  const file = useRef<HTMLInputElement>(null),
+    def = useRef<HTMLInputElement>(null),
+    compareFile = useRef<HTMLInputElement>(null),
+    compareDef = useRef<HTMLInputElement>(null)
+  const picker = useRef<FileHandle>(),
+    fileEpoch = useRef(0),
+    main = useRef<HTMLDivElement>(null)
+  const s = c.session,
+    items = c.pack.items,
+    fs = useMemo(() => families(items), [items])
+  const item = items.find((m) => m.id === selected) ?? items[0],
+    family = fs.find((f) => f.members.some((member) => member.item === item)),
+    member = family?.members.find((x) => x.item === item)
+  const view = useMemo(() => (comparison ? dataView(comparison.data) : undefined), [comparison])
+  const compareItem = useMemo(() => {
+    if (!item || !comparison) return
+    const target = comparison.items ? comparison.items.find((m) => m.name === item.name) : item
+    if (target)
+      try {
+        checkItem(target, comparison.data.length, comparison.delta)
+        return target
+      } catch {
+        /* A different layout can be loaded for comparison. */
+      }
+  }, [item, comparison])
+  function select(m: MapItem, r = 0, k = 0) {
+    selectId(m.id)
+    setCursor((q) => ({ r, c: k, serial: q.serial + 1 }))
+    setPlane(0)
+    setDrawer(false)
+  }
+  const handle = (fn: () => void | Promise<unknown>) => {
+    try {
+      void Promise.resolve(fn()).catch((e) => c.fail(e))
+    } catch (e) {
+      c.fail(e)
+    }
+  }
+  const close = () => setPop(null)
+  useEffect(() => {
+    const draw = () => refresh((n) => n + 1)
+    c.onDraw.add(draw)
+    const off = c.on('change', (d) => {
+      if ((d as { type: string }).type === 'open') {
+        selectId('')
+        setSection('maps')
+        setFilter('')
+        setComparison(undefined)
+        setPlane(0)
+        setPop(null)
+        picker.current = undefined
+      }
+    })
+    const media = matchMedia('(prefers-color-scheme: dark)'),
+      update = () => setDark(media.matches)
+    media.addEventListener('change', update)
+    const guard = (e: BeforeUnloadEvent) => {
+      if (c.unsaved) {
+        e.preventDefault()
+        e.returnValue = ''
+      }
+    }
+    window.addEventListener('beforeunload', guard)
+    return () => {
+      c.onDraw.delete(draw)
+      off()
+      window.removeEventListener('beforeunload', guard)
+      media.removeEventListener('change', update)
+    }
+  }, [c])
+  useEffect(() => {
+    let active = true
+    if (optIn)
+      handle(async () => {
+        const files = await listRecent()
+        if (active) setRecent(files)
+      })
+    return () => {
+      active = false
+    }
+  }, [optIn])
+  function proceed() {
+    return !c.unsaved || window.confirm('Discard unsaved changes?')
+  }
+  async function openFile(f: File, h?: FileHandle) {
+    if (!proceed()) return false
+    const epoch = ++fileEpoch.current
+    const bytes = new Uint8Array(await f.arrayBuffer())
+    if (epoch !== fileEpoch.current) return
+    await c.open(f.name, bytes)
+    if (epoch !== fileEpoch.current) return
+    picker.current = h
+    if (optIn) {
+      await remember(f.name, bytes)
+      setRecent(await listRecent())
+    }
+    return true
+  }
+  async function pick() {
+    const show = (window as Window & { showOpenFilePicker?: (o: unknown) => Promise<FileHandle[]> })
+      .showOpenFilePicker
+    if (!show) {
+      file.current?.click()
+      return
+    }
+    try {
+      const [h] = await show.call(window, {
+        types: [
+          {
+            description: 'Calibration image',
+            accept: { 'application/octet-stream': ['.bin', '.rom'] },
+          },
+        ],
+      })
+      if (h) await openFile(await h.getFile(), h)
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') throw e
+    }
+  }
+  async function loadDefs(files: File[], delta?: number) {
+    if (!c.confirmDefinitionReplacement()) return
+    const primary = files.find((f) => /\.(a2l|xdf|json)$/i.test(f.name)) ?? files[0]
+    if (!primary) return
+    const include = selectedA2lFiles(primary, files)
+    await c.loadDefinition(primary, include, delta)
+    selectId('')
+    setPlane(0)
+    close()
+  }
+  async function drop(e: DragEvent) {
+    e.preventDefault()
+    setDragging(false)
+    const files = Array.from(e.dataTransfer?.files ?? []),
+      image = files.find((f) => /\.(bin|rom)$/i.test(f.name))
+    if (image) {
+      if (!(await openFile(image)) || files.length === 1) return
+    }
+    await loadDefs(files.filter((f) => f !== image))
+  }
+  const counts = useMemo(() => {
+    const res = new Map<string, number>()
+    if (!s?.dirty) return res
+    let low = Infinity,
+      high = -Infinity
+    for (const offset of s.changed) {
+      low = Math.min(low, offset)
+      high = Math.max(high, offset)
+    }
+    for (const m of items) {
+      let n = 0
+      const first = m.data.offset + c.delta,
+        last =
+          cellOffset(m, m.y.count - 1, m.x.count - 1, (m.z?.count ?? 1) - 1, c.delta) +
+          m.data.bits / 8
+      if (first > high || last <= low) continue
+      for (let p = 0; p < (m.z?.count ?? 1); p++)
+        for (let r = 0; r < m.y.count; r++)
+          for (let k = 0; k < m.x.count; k++) {
+            const at = cellOffset(m, r, k, p, c.delta)
+            if (s.cellChanged(m, at)) n++
+          }
+      if (n) res.set(m.id, n)
+    }
+    return res
+  }, [c.revision, s, items, c.delta])
+  const list = useMemo(() => {
+    const taken = new Set<string>(),
+      rows: MapRow[] = []
+    if (!every)
+      for (const f of fs) {
+        for (const mem of f.members) taken.add(mem.item.id)
+        const match = fuzzy(f.name, filter)
+          ? f.members[0]
+          : f.members.find((v) => fuzzy(v.item.name, filter))
+        if (match)
+          rows.push({
+            name: f.name,
+            m: match.item,
+            family: f,
+            category: match.item.category || 'Maps',
+          })
+      }
+    for (const m of items)
+      if (!taken.has(m.id) && fuzzy(m.name, filter))
+        rows.push({
+          name: m.name,
+          m,
+          category: m.category || (m.origin === 'scan' ? 'Found maps' : 'Maps'),
+        })
+    const groups = new Map<string, MapRow[]>()
+    for (const row of rows) {
+      if (!groups.has(row.category)) groups.set(row.category, [])
+      groups.get(row.category)!.push(row)
+    }
+    return [...groups].map(([cat, rows]) => ({ cat, rows }))
+  }, [fs, items, every, filter])
+  function openCopy() {
+    if (!family || !member) return
+    setDimension(0)
+    setSource(member.coords[0])
+    setDest(family.options[0].find((v) => v !== member.coords[0]) ?? '')
+    setPop('copy')
+  }
+  let pairs: ReturnType<typeof familyPairs> = [],
+    pairError = ''
+  if (pop === 'copy' && family)
+    try {
+      pairs = familyPairs(family, dimension, source, dest)
+    } catch (e) {
+      pairError = (e as Error).message
+    }
+  async function prepareSave(action?:string) {
+    if(!s)return
+    const revision=c.revision,pack=c.pack
+    setPop('save')
+    if(action && save?.revision===revision && save.session===s){setSave({...save,action});return}
+    setSave(undefined)
+    try{
+      const report=s.dirty?await c.work<ChangeReport>({kind:'changes',current:s.bytes,reference:s.original,items:pack.items,delta:c.delta,referenceDelta:c.delta}):{maps:[],count:0,issues:[]}
+      if(c.session!==s||c.revision!==revision||c.pack!==pack)throw Error('The image or definition changed. Review the current BIN again.')
+      setSave({revision,session:s,action,report})
+    }catch(error){close();throw error}
+  }
+  async function output(inPlace: boolean) {
+    if (!s || !save) return
+    if (c.session !== save.session || save.revision !== c.revision)
+      throw Error('The image changed. Review a new save summary.')
+    const data = await c.getImage(),
+      action = c.options.actions?.find((a) => a.id === save.action)
+    if (action) await action.run({ name: c.name, bytes: data })
+    else if (inPlace && picker.current) {
+      const stream = await picker.current.createWritable()
+      await stream.write(data)
+      await stream.close()
+    } else download(data, c.name.replace(/(\.[^.]+)?$/, '-edited.bin'))
+    if (!action && c.session === save.session && save.revision === c.revision) c.markSaved()
+    close()
+    c.log(action ? 'Sent edited BIN' : 'Saved ' + data.length.toLocaleString() + ' bytes')
+  }
+  const history = (redo = false) => {
+    const label = redo ? s?.redo() : s?.undo()
+    if (label) c.changed((redo ? 'Redid ' : 'Undid ') + label)
+  }
+  const theme = c.theme === 'system' ? (dark ? 'dark' : 'light') : c.theme
+  function definitions() {
+    setMapOffset('')
+    setPop('definition')
+  }
+  function selectedAxis(a: 'x' | 'y', index: number) {
+    if (!item || !s) return
+    setAxisEdit({ a, index, value: String(axisValue(s.view, item[a], index, c.delta)) })
+    setPop('axis')
+  }
+  function applyAxis() {
+    if (!item || !s) return
+    const axis = item[axisEdit.a],
+      i = axisEdit.index,
+      want = Number(axisEdit.value)
+    if (!axisEdit.value.trim() || !Number.isFinite(want)) throw Error('Enter a finite breakpoint')
+    if (item.readOnly || axis.readOnly || axis.derived)
+      throw Error(item.readOnly || axis.readOnly || 'Edit breakpoints at their source.')
+    if (axis.labels) {
+      const labels = [...axis.labels]
+      labels[i] = want
+      const labelText = axis.labelText?.slice()
+      if (labelText) labelText[i] = null
+      c.pack = {
+        ...c.pack,
+        items: items.map((m) =>
+          m === item ? { ...m, [axisEdit.a]: { ...axis, labels, labelText }, origin: 'user' } : m,
+        ),
+      }
+      c.definitionEdited('Updated fixed breakpoint. Export the definition to keep it.')
+    } else if (s.commit('Edit axis', axisValueEdits(s.view, axis, i, want, c.delta)))
+      c.changed('Edit axis')
+    close()
+  }
+  function resize(e: PointerEvent, side: number) {
+    const node = e.currentTarget as HTMLElement,
+      start = e.clientX,
+      initial = panes.slice(),
+      width = main.current!.clientWidth
+    node.setPointerCapture(e.pointerId)
+    const move = (p: PointerEvent) => {
+      const dx = p.clientX - start
+      setPanes(
+        side === 0
+          ? [Math.min(400, Math.max(160, initial[0] + dx)), initial[1]]
+          : [initial[0], Math.min(45, Math.max(18, initial[1] - (dx / width) * 100))],
+      )
+    }
+    const done = () => {
+      node.removeEventListener('pointermove', move)
+      node.removeEventListener('pointerup', done)
+      node.removeEventListener('pointercancel', done)
+    }
+    node.addEventListener('pointermove', move)
+    node.addEventListener('pointerup', done)
+    node.addEventListener('pointercancel', done)
+  }
+  return (
+    <div
+      class={
+        'tb ' +
+        theme +
+        ' ' +
+        (accent === 'toyota' || (accent === 'automatic' && c.d?.platformId.startsWith('toyota'))
+          ? 'toyota'
+          : 'yamaha') +
+        (dragging ? ' dropping' : '')
+      }
+      ref={main}
+      onDragOver={(e) => {
+        if (e.dataTransfer?.types.includes('Files')) {
+          e.preventDefault()
+          setDragging(true)
+        }
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragging(false)
+      }}
+      onDrop={(e) => handle(() => drop(e))}
+      onKeyDown={(e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault()
+          setSearch('')
+          setPop('find')
+        } else if (
+          (e.metaKey || e.ctrlKey) &&
+          ['z', 'y'].includes(e.key.toLowerCase()) &&
+          !(e.target instanceof HTMLInputElement)
+        ) {
+          e.preventDefault()
+          history(e.key.toLowerCase() === 'y' || e.shiftKey)
+        }
+      }}
+    >
+      <input
+        hidden
+        type="file"
+        ref={file}
+        aria-label="Open calibration image"
+        accept=".bin,.rom"
+        onChange={(e) => {
+          const f = e.currentTarget.files?.[0]
+          e.currentTarget.value = ''
+          if (f) handle(() => openFile(f))
+        }}
+      />
+      <input
+        hidden
+        type="file"
+        multiple
+        ref={def}
+        aria-label="Load definition files"
+        onChange={(e) => {
+          const files = Array.from(e.currentTarget.files ?? [])
+          e.currentTarget.value = ''
+          handle(() => loadDefs(files, mapOffset.trim() ? Number(mapOffset) : undefined))
+        }}
+      />
+      <input
+        hidden
+        type="file"
+        ref={compareFile}
+        aria-label="Comparison image"
+        onChange={(e) => {
+          const f = e.currentTarget.files?.[0]
+          e.currentTarget.value = ''
+          if (f)
+            handle(async () => {
+              const data = new Uint8Array(await f.arrayBuffer())
+              if (!data.length) throw Error('The comparison image is empty')
+              const d = detectPlatform(data)?.detection
+              const sameLayout =
+                d && c.d
+                  ? d.platformId === c.d.platformId && d.calibrationId === c.d.calibrationId
+                  : !d && !c.d && data.length === s?.bytes.length
+              const delta = sameLayout
+                ? c.delta + (c.d?.flashBase ?? 0) - (d?.flashBase ?? 0)
+                : (d?.definitionOffset ?? 0)
+              setComparison({ name: f.name, data, d, delta, items: sameLayout ? undefined : [] })
+              setPop('compare')
+            })
+        }}
+      />
+      <input
+        hidden
+        type="file"
+        ref={compareDef}
+        aria-label="Comparison definition"
+        onChange={(e) => {
+          const f = e.currentTarget.files?.[0]
+          e.currentTarget.value = ''
+          if (f && comparison)
+            handle(async () => {
+              const pack = await c.work<DefinitionPack & { recommendedFileOffset?: number }>({
+                kind: 'parse',
+                file: f,
+                bytes: comparison.data,
+                delta: comparison.delta,
+                detection: comparison.d,
+                autoMap: true,
+              })
+              const delta = pack.recommendedFileOffset ?? comparison.delta
+              for (const m of pack.items) checkItem(m, comparison.data.length, delta)
+              setComparison({ ...comparison, items: pack.items, delta })
+              c.log('Comparing maps by name')
+            })
+        }}
+      />
+      <header class="mast">
+        <div class="brand">
+          <i class="brandmark">
+            <i />
+            <i />
+            <i />
+          </i>
+          {PRODUCT_NAME}
+          <span class="brand-dot">.</span>
+        </div>
+        {s && (
+          <div class="file-tag" title={c.name}>
+            {c.name}
+            {c.unsaved ? ' •' : ''}
+          </div>
+        )}
+        <nav>
+          {s ? (
+            <button onClick={() => setPop('files')}>Files</button>
+          ) : (
+            <button onClick={() => setPop('library')}>Definitions</button>
+          )}
+          <button aria-label="Theme and preferences" onClick={() => setPop('settings')}>
+            {theme === 'dark' ? '☾' : '☀'} <span>Preferences</span>
+          </button>
+        </nav>
+      </header>
+      {!s ? (
+        <Landing
+          onOpen={() => handle(pick)}
+          onDemo={() =>
+            handle(async () => {
+              const d = demo()
+              await c.open(d.name, d.bytes, d.pack)
+            })
+          }
+        />
+      ) : (
+        <main class="workspace">
+          <div class="work-head">
+            <div>
+              <span class="eyebrow">
+                <i /> Calibration workspace
+              </span>
+              <h1>{c.name}</h1>
+              <p class="metadata">
+                {c.d?.calibrationId || c.d?.shape || 'Raw image'} ·{' '}
+                {(s.bytes.length / 1048576).toFixed(2)} MiB ·{' '}
+                {c.d ? 'File 0 = flash ' + hex(c.d.flashBase) : 'Flash base unspecified'}
+              </p>
+            </div>
+            <div class="work-actions">
+              <button onClick={definitions}>Definitions</button>
+              <button class="primary" onClick={() => handle(() => prepareSave())}>
+                Save image
+              </button>
+            </div>
+          </div>
+          <div class="tabs">
+            <div role="tablist" aria-label="Editor views">
+              {(['maps', 'hex', 'changes'] as Section[]).map((t, i) => (
+                <button role="tab" aria-selected={section === t} onClick={() => setSection(t)}>
+                  {['Maps', 'Hex', 'Changes'][i]}
+                  {t === 'changes' && s.dirty ? ' · ' + s.changed.size : ''}
+                </button>
+              ))}
+            </div>
+            <div class="history">
+              <button disabled={!s.canUndo} onClick={() => history()}>
+                ↶ Undo
+              </button>
+              <button disabled={!s.canRedo} onClick={() => history(true)}>
+                ↷ Redo
+              </button>
+              <button onClick={() => setPop('compare')}>Compare</button>
+            </div>
+          </div>
+          {section === 'maps' && (
+            <div
+              class="layout"
+              style={{ '--list-width': panes[0] + 'px', '--plot-width': panes[1] + '%' }}
+            >
+              <button class="mobile-list" onClick={() => setDrawer(!drawer)}>
+                {drawer ? 'Close map list' : 'Browse maps'} · {items.length}
+              </button>
+              <aside class={'browser pane ' + (drawer ? 'open' : '')}>
+                <header class="pane-title">
+                  <h2>Map browser</h2>
+                  <span class="chip">{items.length}</span>
+                </header>
+                <input
+                  type="search"
+                  placeholder="Find a map…"
+                  aria-label="Find a map"
+                  value={filter}
+                  onInput={(e) => setFilter(e.currentTarget.value)}
+                />
+                <label class="all-toggle">
+                  <input
+                    type="checkbox"
+                    checked={every}
+                    onChange={(e) => setEvery(e.currentTarget.checked)}
+                  />{' '}
+                  List every item
+                </label>
+                <MapList
+                  groups={list}
+                  counts={counts}
+                  item={item}
+                  family={family}
+                  select={select}
+                />
+              </aside>
+              <div class="resize left" onPointerDown={(e) => resize(e, 0)} />
+              <div class="map-work">
+                {item ? (
+                  <>
+                    <div class="map-heading">
+                      <div>
+                        <div class="map-tags">
+                          <span>{item.origin === 'scan' ? 'Found' : item.origin}</span>
+                          <code>{hex(item.data.offset + c.delta)}</code>
+                        </div>
+                        <h2>{family?.name ?? item.name}</h2>
+                      </div>
+                      <button
+                        title="Edit map definition"
+                        onClick={() => {
+                          setDefEdit({
+                            item,
+                            offset: item.data.offset + c.delta,
+                            length: item.data.bits / 8,
+                          })
+                          setPop('form')
+                        }}
+                      >
+                        Edit definition
+                      </button>
+                    </div>
+                    {family && member && (
+                      <div class="family-controls">
+                        {family.dims.map((name, i) => (
+                          <label>
+                            {name}
+                            <select
+                              aria-label={name}
+                              value={member.coords[i]}
+                              onChange={(e) => {
+                                const val = e.currentTarget.value
+                                const target = family.members
+                                  .filter((t) => t.coords[i] === val)
+                                  .sort(
+                                    (a, b) =>
+                                      b.coords.filter((v, j) => v === member.coords[j]).length -
+                                      a.coords.filter((v, j) => v === member.coords[j]).length,
+                                  )[0]
+                                if (target) select(target.item)
+                              }}
+                            >
+                              {family.options[i].map((v) => (
+                                <option>{v}</option>
+                              ))}
+                            </select>
+                          </label>
+                        ))}
+                        <button onClick={openCopy}>Copy across family</button>
+                      </div>
+                    )}
+                    {item.z && (
+                      <label>
+                        Plane{' '}
+                        <select
+                          value={plane}
+                          onChange={(e) => setPlane(Number(e.currentTarget.value))}
+                        >
+                          {Array.from({ length: item.z.count }, (_, i) => (
+                            <option value={i}>{axisValue(s.view, item.z!, i, c.delta)}</option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    {comparison && (
+                      <p class="notice">
+                        {compareItem
+                          ? 'Showing differences against ' + comparison.name
+                          : 'No matching item in ' + comparison.name}
+                      </p>
+                    )}
+                    {item.kind === 'ascii' ? (
+                      <TextRecord c={c} item={item} />
+                    ) : (
+                      <div class="data-layout">
+                        <Grid
+                          c={c}
+                          m={item}
+                          plane={plane}
+                          palette={palette}
+                          cursor={cursor}
+                          compare={compareItem ? view : undefined}
+                          other={compareItem}
+                          otherDelta={comparison?.delta}
+                          onAxis={selectedAxis}
+                        />
+                        <div class="resize" onPointerDown={(e) => resize(e, 1)} />
+                        <Plot
+                          c={c}
+                          item={item}
+                          family={family}
+                          plane={plane}
+                          palette={palette}
+                          onPick={select}
+                        />
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div class="empty">
+                    <h2>Map this image</h2>
+                    <p>Load a definition or select a byte range in Hex to define a map.</p>
+                    <button onClick={definitions}>Load definition</button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+          {section === 'hex' && (
+            <HexInspector
+              c={c}
+              item={item}
+              onSelect={(m) => {
+                select(m)
+                setSection('maps')
+              }}
+              onMap={(offset, length) => {
+                setDefEdit({ offset, length })
+                setPop('form')
+              }}
+            />
+          )}
+          {section === 'changes' && (
+            <Changes
+              c={c}
+              comparison={comparison}
+              onSelect={(m, r, k, p) => {
+                select(m, r, k)
+                setPlane(p)
+                setSection('maps')
+              }}
+            />
+          )}
+          <footer class="statusbar">
+            <span>
+              {c.pack.name} · {items.length} items
+            </span>
+            <span>
+              {s.changed.size} edited bytes · Definition offset {c.delta >= 0 ? '+' : ''}
+              {hex(c.delta)}
+            </span>
+          </footer>
+        </main>
+      )}
+      {c.message && (
+        <div role="status" class="activity" title={c.message}>
+          {c.message}
+        </div>
+      )}
+      {c.busy && (
+        <div class="busy" role="status">
+          <span>{c.busy}</span>
+          <button onClick={() => c.cancel()}>Cancel</button>
+        </div>
+      )}
+      {pop && (
+        <Dialog
+          title={
+            {
+              library: 'Definition library',
+              files: 'Image files',
+              definition: 'Definitions',
+              copy: 'Copy across family',
+              save: 'Review image export',
+              patches: 'Calibration patches',
+              settings: 'Preferences',
+              find: 'Find maps and actions',
+              form: definitionEdit.item ? 'Edit definition' : 'Define map',
+              axis: 'Edit breakpoint',
+              compare: 'Compare images',
+            }[pop]
+          }
+          close={close}
+        >
+          {pop === 'library' && <Library c={c} onApply={close} />}
+          {pop === 'files' && (
+            <>
+              <button onClick={() => handle(pick)}>Open BIN file</button>
+              <button
+                onClick={() => {
+                  if (!proceed()) return
+                  c.cancel()
+                  c.session = undefined
+                  c.d = undefined
+                  c.message = ''
+                  c.draw()
+                  close()
+                  c.emit('dirty', false)
+                }}
+              >
+                Close image
+              </button>
+              <button
+                onClick={() =>
+                  handle(async () => {
+                    if (!proceed()) return
+                    const d = demo()
+                    await c.open(d.name, d.bytes, d.pack)
+                  })
+                }
+              >
+                Open demo
+              </button>
+              {recent.map((r) => (
+                <button
+                  onClick={() =>
+                    handle(async () => {
+                      if (proceed()) await c.open(r.name, r.bytes)
+                    })
+                  }
+                >
+                  {r.name}
+                </button>
+              ))}
+            </>
+          )}
+          {pop === 'settings' && (
+            <>
+              <label>
+                Appearance{' '}
+                <select
+                  value={c.theme}
+                  onChange={(e) => {
+                    c.theme = e.currentTarget.value as Theme
+                    c.draw()
+                  }}
+                >
+                  {['system', 'light', 'dark'].map((t) => (
+                    <option>{t}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Accent{' '}
+                <select value={accent} onChange={(e) => setAccent(e.currentTarget.value)}>
+                  <option value="automatic">Match platform</option>
+                  <option value="yamaha">Yamaha blue</option>
+                  <option value="toyota">Toyota red</option>
+                </select>
+              </label>
+              <label>
+                Heat palette{' '}
+                <select value={palette} onChange={(e) => setPalette(+e.currentTarget.value)}>
+                  <option value={2}>Flash spectrum</option>
+                  <option value={0}>Viridis</option>
+                  <option value={1}>Blue</option>
+                </select>
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={optIn}
+                  disabled={!!c.options.persistence}
+                  onChange={(e) => {
+                    const enabled = e.currentTarget.checked
+                    setOptIn(enabled)
+                    storeRecentPreference(enabled)
+                    if (!enabled) {
+                      setRecent([])
+                      handle(clearRecent)
+                    }
+                  }}
+                />{' '}
+                Remember up to five files on this device
+              </label>
+              <button
+                onClick={() =>
+                  handle(async () => {
+                    await clearRecent()
+                    setRecent([])
+                    c.log('Recent files cleared')
+                  })
+                }
+              >
+                Clear recent files
+              </button>
+              {recent.map((r) => (
+                <button
+                  onClick={() =>
+                    handle(async () => {
+                      if (proceed()) await c.open(r.name, r.bytes)
+                    })
+                  }
+                >
+                  Open {r.name}
+                </button>
+              ))}
+              <p>
+                For your own vehicle, for off-road or competition use. You are responsible for
+                calibration changes.
+              </p>
+            </>
+          )}
+          {pop === 'definition' && s && (
+            <>
+              <p>
+                {c.pack.name} · {items.length} items
+              </p>
+              <label>
+                Definition-to-file offset{' '}
+                <input
+                  placeholder={'Automatic (' + c.delta + ')'}
+                  value={mapOffset}
+                  onInput={(e) => setMapOffset(e.currentTarget.value)}
+                />
+              </label>
+              <button
+                onClick={() => {
+                  if (mapOffset.trim() && !Number.isSafeInteger(Number(mapOffset)))
+                    return c.fail('Enter an integer mapping offset')
+                  def.current?.click()
+                }}
+              >
+                Load XDF, A2L or JSON
+              </button>
+              <p>For A2L includes, select the main file and its include files together.</p>
+              <div class="buttons">
+                {(['xdf', 'a2l', 'json'] as const).map((format) => (
+                  <button
+                    onClick={() =>
+                      handle(async () => {
+                        const exportedPack=c.pack
+                        const { text, diagnostics } = await c.work<{
+                          text: string
+                          diagnostics: string[]
+                        }>({
+                          kind: 'write',
+                          format,
+                          pack:
+                            format === 'json'
+                              ? { ...c.pack, recommendedFileOffset: c.delta }
+                              : c.pack,
+                          addressOffset: c.d ? c.d.flashBase + c.delta : 0,
+                        })
+                        download(text, c.name.replace(/\.[^.]+$/, '') + '.' + format)
+                        if(c.pack===exportedPack&&!diagnostics.length)c.definitionExported()
+                        c.log(diagnostics.join(' · ') || 'Definition exported')
+                      })
+                    }
+                  >
+                    Export {format.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+              <button
+                onClick={() => {
+                  setDefEdit({ offset: 0, length: 1 })
+                  setPop('form')
+                }}
+              >
+                Define a map
+              </button>
+              <div class="buttons">
+                <button onClick={() => setPop('patches')}>Calibration patches</button>
+                <button onClick={() => setPop('library')}>Built-in library</button>
+                <button
+                  onClick={() =>
+                    handle(async () => {
+                      if(!c.confirmDefinitionReplacement())return
+                      await c.scanBase()
+                      selectId('')
+                      setPlane(0)
+                      close()
+                    })
+                  }
+                >
+                  Reset to structural scan
+                </button>
+              </div>
+              {c.pack.diagnostics?.map((d) => (
+                <p class="notice">{d}</p>
+              ))}
+            </>
+          )}
+          {pop === 'copy' && family && s && (
+            <>
+              <p>{family.name}</p>
+              <label>
+                Dimension{' '}
+                <select
+                  value={dimension}
+                  onChange={(e) => {
+                    const i = +e.currentTarget.value
+                    setDimension(i)
+                    setSource(family.options[i][0])
+                    setDest(family.options[i][1] ?? '')
+                  }}
+                >
+                  {family.dims.map((v, i) => (
+                    <option value={i}>{v}</option>
+                  ))}
+                </select>
+              </label>
+              <div class="pair-options">
+                <label>
+                  From{' '}
+                  <select value={source} onChange={(e) => setSource(e.currentTarget.value)}>
+                    {family.options[dimension].map((v) => (
+                      <option>{v}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  To{' '}
+                  <select value={dest} onChange={(e) => setDest(e.currentTarget.value)}>
+                    {family.options[dimension].map((v) => (
+                      <option>{v}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              {pairError ? (
+                <p>{pairError}</p>
+              ) : (
+                <>
+                  <p>{pairs.length} member pairs · One undo step</p>
+                  <ol class="pair-list">
+                    {pairs.map((p) => (
+                      <li>
+                        <span>{p.from.name}</span>
+                        <span>{p.to.name}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              )}
+              <button
+                class="primary"
+                disabled={!pairs.length}
+                onClick={() =>
+                  handle(() => {
+                    if (copyFamily(s, pairs, c.delta))
+                      c.changed('Copied ' + pairs.length + ' family members')
+                    close()
+                  })
+                }
+              >
+                Apply family copy
+              </button>
+            </>
+          )}
+          {pop === 'save' && s && (
+            <>
+              {save ? (
+                <>
+                  {c.isDemo && <p>Generated demo image for editor practice.</p>}
+                  <p>
+                    {c.name} · {s.bytes.length.toLocaleString()} bytes
+                  </p>
+                  <SaveSummary report={save.report} items={items} edited={s.changed.size}/>
+                  <p>Your flashing tool handles checksum correction and ECU writing.</p>
+                  <button class="primary" onClick={() => handle(() => output(false))}>
+                    {save.action ? 'Send edited BIN' : 'Download BIN'}
+                  </button>
+                  {picker.current && !save.action && (
+                    <button onClick={() => handle(() => output(true))}>Save in place</button>
+                  )}
+                  {!save.action &&
+                    c.options.actions?.map((a) => (
+                      <button onClick={() => handle(()=>prepareSave(a.id))}>{a.label}</button>
+                    ))}
+                </>
+              ) : <p role="status">Reviewing edited bytes…</p>}
+            </>
+          )}
+          {pop === 'form' && (
+            <DefinitionForm
+              c={c}
+              {...definitionEdit}
+              onCancel={close}
+              onSubmit={(m) => {
+                c.pack = {
+                  ...c.pack,
+                  items: definitionEdit.item
+                    ? items.map((v) => (v.id === definitionEdit.item!.id ? m : v))
+                    : [...items, m],
+                }
+                select(m)
+                setSection('maps')
+                c.definitionEdited('Updated definition. Export it to keep the layout.')
+                close()
+              }}
+            />
+          )}
+          {pop === 'axis' && (
+            <>
+              <label>
+                Breakpoint{' '}
+                <input
+                  value={axisEdit.value}
+                  onInput={(e) => setAxisEdit({ ...axisEdit, value: e.currentTarget.value })}
+                />
+              </label>
+              <button onClick={() => handle(applyAxis)}>Set breakpoint</button>
+            </>
+          )}
+          {pop === 'patches' &&
+            s &&
+            (c.d?.calibrationId === 'BRL-8591A-10' ? (
+              yamahaPatches.map((p) => (
+                <section>
+                  <h3>{p.name}</h3>
+                  <p>{p.note}</p>
+                  <small>{patchState(s.bytes, p, c.d!.definitionOffset)}</small>
+                  {[true, false].map((apply) => (
+                    <button
+                      disabled={patchState(s.bytes, p, c.d!.definitionOffset) === 'incompatible'}
+                      onClick={() =>
+                        handle(() => {
+                          if (applyPatch(s, p, apply, c.d!.definitionOffset)) c.changed(p.name)
+                        })
+                      }
+                    >
+                      {apply ? 'Apply' : 'Revert'}
+                    </button>
+                  ))}
+                </section>
+              ))
+            ) : (
+              <p>No packaged patches for this calibration.</p>
+            ))}
+          {pop === 'compare' && (
+            <>
+              <p>
+                {comparison
+                  ? comparison.name
+                  : 'Choose another image to see differences in display units.'}
+              </p>
+              <button onClick={() => compareFile.current?.click()}>Choose comparison BIN</button>
+              {comparison && (
+                <>
+                  <button onClick={() => compareDef.current?.click()}>
+                    Load comparison definition
+                  </button>
+                  <button
+                    onClick={() => {
+                      setComparison(undefined)
+                      close()
+                    }}
+                  >
+                    Clear comparison
+                  </button>
+                </>
+              )}
+            </>
+          )}
+          {pop === 'find' && (
+            <>
+              <input
+                autoFocus
+                type="search"
+                placeholder="Map or action"
+                value={search}
+                onInput={(e) => setSearch(e.currentTarget.value)}
+              />
+              {['Open BIN', 'Definitions', 'Compare images']
+                .filter((t) => fuzzy(t, search))
+                .map((t) => (
+                  <button
+                    onClick={() =>
+                      t === 'Open BIN'
+                        ? handle(pick)
+                        : t === 'Definitions'
+                          ? definitions()
+                          : setPop('compare')
+                    }
+                  >
+                    {t}
+                  </button>
+                ))}
+              {items
+                .filter((m) => fuzzy(m.name, search))
+                .slice(0, 60)
+                .map((m) => (
+                  <button
+                    onClick={() => {
+                      select(m)
+                      setSection('maps')
+                      close()
+                    }}
+                  >
+                    {m.name}
+                  </button>
+                ))}
+            </>
+          )}
+        </Dialog>
+      )}
+    </div>
+  )
+}

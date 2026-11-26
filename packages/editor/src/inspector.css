@@ -1,0 +1,307 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.tb-inspector {
+  container-type: inline-size;
+  min-width: 0;
+  color: var(--ink, currentColor);
+}
+.tb-inspect-tools,
+.tb-inspect-tools form,
+.tb-hex-legend,
+.tb-hex-status,
+.tb-def-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.tb-inspect-tools {
+  justify-content: flex-start;
+  padding: 0.75rem 0;
+  align-items: flex-end;
+}
+.tb-inspect-tools form {
+  align-items: flex-end;
+  margin: 0 auto 0 0;
+}
+.tb-inspect-tools label,
+.tb-def-form label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--muted, currentColor);
+}
+.tb-inspect-tools input {
+  width: 8rem;
+}
+.tb-inspector button,
+.tb-def-form button {
+  min-height: 2rem;
+  padding: 0.375rem 0.75rem;
+}
+.tb-hex-legend {
+  column-gap: 1rem;
+  color: var(--muted, currentColor);
+  padding: 0.25rem 0 0.6rem;
+  font-size: 0.8125rem;
+}
+.tb-hex-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.tb-hex-legend span::before {
+  content: "";
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 0.12rem;
+  background: var(--mark);
+}
+.tb-inspector [data-role="header"] {
+  --mark: #c6a045;
+}
+.tb-inspector [data-role="axis"] {
+  --mark: #739ade;
+}
+.tb-inspector [data-role="data"] {
+  --mark: #36a48d;
+}
+.tb-inspector [data-role="edit"] {
+  --mark: #cd7863;
+}
+.tb-hex-scroll {
+  position: relative;
+  height: clamp(15rem, 55vh, 36rem);
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line, #809299);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  user-select: none;
+  touch-action: pan-y;
+}
+.tb-hex-scroll:focus-visible {
+  outline: 2px solid var(--accent, #147f73);
+  outline-offset: 2px;
+}
+.tb-hex-spacer {
+  position: relative;
+  min-width: max-content;
+}
+.tb-hex-rows {
+  position: absolute;
+  left: 0;
+  right: 0;
+  font: 0.8125rem / 1 var(--mono, monospace);
+  font-variant-numeric: tabular-nums;
+}
+.tb-hex-row {
+  display: grid;
+  grid-template-columns: 4.8rem repeat(var(--hx-cols), minmax(1.6rem, 1fr)) minmax(
+      9.2rem,
+      max-content
+    );
+  align-items: center;
+  height: 28px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line, #809299) 42%, transparent);
+}
+.tb-hex-address,
+.tb-hex-ascii {
+  color: var(--muted, currentColor);
+  padding: 0 0.5rem;
+}
+.tb-hex-ascii {
+  grid-column: -2;
+  padding-left: 0.8rem;
+  white-space: pre;
+}
+.tb-hex-row [data-byte] {
+  display: grid;
+  height: 23px;
+  align-items: center;
+  text-align: center;
+  cursor: crosshair;
+  position: relative;
+}
+.tb-hex-row [data-role] {
+  background: color-mix(in srgb, var(--mark) 15%, transparent);
+}
+.tb-hex-row [data-current] {
+  background: color-mix(in srgb, var(--mark) 27%, transparent);
+}
+.tb-hex-row [aria-selected="true"] {
+  outline: 1px solid var(--accent, #147f73);
+  outline-offset: -1px;
+  background: color-mix(in srgb, var(--accent, #147f73) 30%, var(--panel));
+  font-weight: 700;
+}
+.tb-hex-row [data-edited]::after {
+  position: absolute;
+  content: "";
+  bottom: 0.1rem;
+  width: 46%;
+  height: 2px;
+  justify-self: center;
+  background: #cd7863;
+}
+.tb-hex-status {
+  font: 0.75rem / 1.45 var(--mono, monospace);
+  padding: 0.6rem 0;
+  color: var(--muted, currentColor);
+  gap: 0.25rem 0.8rem;
+}
+.tb-inspect-error {
+  color: var(--danger, #ae493f);
+}
+.tb-def-form {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+}
+.tb-def-form fieldset,
+.tb-def-details {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--line, #809299);
+  border-radius: 0.5rem;
+}
+.tb-def-form legend,
+.tb-def-details summary {
+  font-weight: 600;
+}
+.tb-def-details summary {
+  cursor: pointer;
+}
+.tb-def-details[open] > .tb-def-fields {
+  margin-top: 0.75rem;
+}
+.tb-def-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: 0.6rem 0.8rem;
+}
+.tb-def-wide {
+  grid-column: 1 / -1;
+}
+.tb-def-fields :is(input, select, textarea),
+.tb-inspect-tools input {
+  min-width: 0;
+  min-height: 2.1rem;
+  border: 1px solid var(--line, #809299);
+  border-radius: 0.35rem;
+  padding: 0.35rem 0.5rem;
+  background: var(--panel);
+  color: var(--ink, currentColor);
+}
+.tb-def-fields textarea {
+  resize: vertical;
+}
+.tb-def-actions {
+  justify-content: flex-end;
+  padding-top: 0.4rem;
+}
+@container (max-width: 690px) {
+  .tb-hex-ascii {
+    display: none;
+  }
+  .tb-hex-row {
+    grid-template-columns: 4.1rem repeat(var(--hx-cols), minmax(1.35rem, 1fr));
+  }
+}
+.tb-changes {
+  min-width: 0;
+  padding: 1rem;
+}
+.tb-changes h3 {
+  margin: 0.25rem 0 0.7rem;
+  font-size: 1rem;
+}
+.tb-change-source,
+.tb-change-paging {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.tb-change-source [aria-pressed="true"],
+.tb-change-maplist [aria-pressed="true"] {
+  border-color: var(--accent, #147f73);
+  color: var(--accent, #147f73);
+}
+.tb-change-summary,
+.tb-change-paging span {
+  color: var(--muted, currentColor);
+  font-size: 0.875rem;
+}
+.tb-change-layout {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
+  gap: 1.2rem;
+  align-items: start;
+}
+.tb-change-maplist,
+.tb-byte-ranges {
+  display: grid;
+  gap: 0.25rem;
+}
+.tb-change-maplist button,
+.tb-byte-ranges > div {
+  display: flex;
+  justify-content: space-between;
+  text-align: start;
+  gap: 0.6rem;
+  align-items: baseline;
+}
+.tb-change-maplist small,
+.tb-cell-changes td:nth-child(n + 2),
+.tb-byte-ranges code {
+  font: 0.8125rem / 1.5 var(--mono, monospace);
+  font-variant-numeric: tabular-nums;
+}
+.tb-cell-changes {
+  overflow: auto;
+  max-height: 27rem;
+}
+.tb-cell-changes table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tb-cell-changes :is(th, td) {
+  border-bottom: 1px solid var(--line, #809299);
+  padding: 0.3rem 0.5rem;
+  text-align: end;
+}
+.tb-cell-changes th {
+  font-size: 0.8125rem;
+  color: var(--muted, currentColor);
+}
+.tb-cell-changes :is(th, td):first-child {
+  text-align: start;
+}
+.tb-cell-changes td button {
+  width: 100%;
+  text-align: start;
+  border: 0;
+  background: transparent;
+  color: var(--accent, #147f73);
+}
+.tb-change-paging {
+  margin-top: 0.5rem;
+}
+.tb-changes details {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line, #809299);
+  padding-top: 0.6rem;
+}
+.tb-changes summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.tb-byte-ranges {
+  margin-top: 0.5rem;
+}
+@media (max-width: 720px) {
+  .tb-change-layout {
+    grid-template-columns: 1fr;
+  }
+}

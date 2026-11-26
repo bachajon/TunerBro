@@ -1,0 +1,335 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import { useEffect, useRef, useState } from 'preact/hooks'
+import type { Family, MapItem } from '../../core/src'
+import { axisValue, cellOffset, readCell, formatValue } from '../../core/src'
+import type { Controller } from './controller'
+
+const palettes = [
+  [
+    [68, 27, 87],
+    [59, 82, 129],
+    [33, 145, 140],
+    [94, 201, 98],
+    [239, 225, 78],
+  ],
+  [
+    [17, 59, 89],
+    [16, 103, 138],
+    [62, 149, 170],
+    [146, 201, 204],
+    [223, 237, 226],
+  ],
+]
+const heatCache = new Map<number, { color: string; ink: string }>()
+export function heat(t: number, palette = 0) {
+  const bucket = Math.round(Math.max(0, Math.min(1, Number.isFinite(t) ? t : 0)) * 255)
+  const id = palette * 256 + bucket,
+    cached = heatCache.get(id)
+  if (cached) return cached
+  t = bucket / 255
+  const colors = palettes[palette] ?? palettes[0],
+    u = Math.max(0, Math.min(1, Number.isFinite(t) ? t : 0)) * (colors.length - 1)
+  const i = Math.min(colors.length - 2, Math.floor(u)),
+    f = u - i
+  let rgb = colors[i].map((v, j) => Math.round(v + (colors[i + 1][j] - v) * f))
+  if (palette === 2) {
+    const hue = (220 - 220 * Math.max(0, Math.min(1, Number.isFinite(t) ? t : 0))) / 30
+    const channel = (n: number) => {
+      const k = (n + hue) % 12
+      return Math.round(255 * (0.43 - 0.43 * 0.78 * Math.max(-1, Math.min(k - 3, 9 - k, 1))))
+    }
+    rgb = [channel(0), channel(8), channel(4)]
+  }
+  const lum = rgb
+    .map((v) => v / 255)
+    .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+  const color = {
+    color: 'rgb(' + rgb.join(',') + ')',
+    ink:
+      0.2126 * lum[0] + 0.7152 * lum[1] + 0.0722 * lum[2] > Math.sqrt(0.0525) - 0.05
+        ? '#000'
+        : '#fff',
+  }
+  heatCache.set(id, color)
+  return color
+}
+export interface PlotProps {
+  c: Controller
+  item: MapItem
+  plane: number
+  family?: Family
+  palette: number
+  onPick: (m: MapItem, r: number, col: number) => void
+}
+type Hit = { x: number; y: number; r: number; col: number; m: MapItem; v: number }
+export function Plot({ c, item, plane, family, palette, onPick }: PlotProps) {
+  const ref = useRef<HTMLCanvasElement>(null),
+    points = useRef<Hit[]>([]),
+    drag = useRef<{ x: number; y: number; az: number; el: number; moved: boolean }>()
+  const [mode, setMode] = useState<'surface' | 'curves' | 'overlay'>('surface'),
+    [angle, setAngle] = useState([-0.68, 0.72])
+  const [zoom, setZoom] = useState(1),
+    contacts = useRef(new Map<number, [number, number]>()),
+    pinch = useRef<{ distance: number; zoom: number }>()
+  const [hover, setHover] = useState<Hit | null>(null)
+  const s = c.session!
+  useEffect(() => {
+    const canvas = ref.current!
+    const draw = () => {
+      const rect = canvas.getBoundingClientRect(),
+        w = rect.width,
+        h = rect.height
+      if (!w || !h) return
+      const dpr = Math.min(2, window.devicePixelRatio || 1)
+      canvas.width = Math.round(w * dpr)
+      canvas.height = Math.round(h * dpr)
+      const ctx = canvas.getContext('2d')!
+      ctx.scale(dpr, dpr)
+      const styles = getComputedStyle(canvas),
+        grid = styles.getPropertyValue('--grid').trim(),
+        ink = styles.getPropertyValue('--muted').trim()
+      const nx = item.x.count,
+        ny = item.y.count
+      const samples = (n: number) =>
+        Array.from({ length: Math.min(n, 45) }, (_, i) =>
+          n < 2 ? 0 : Math.round((i * (n - 1)) / (Math.min(n, 45) - 1)),
+        )
+      const xs = samples(nx),
+        ys = samples(ny)
+      const val = (m: MapItem, r: number, k: number) =>
+        readCell(s.view, m, cellOffset(m, r, k, Math.min(plane, (m.z?.count ?? 1) - 1), c.delta))
+      const members =
+        mode === 'overlay' && family
+          ? family.members
+              .filter((member) => {
+                const selected = family.members.find((t) => t.item.id === item.id)
+                return member.coords.every(
+                  (v, i) => family.overlay?.includes(i) || v === selected?.coords[i],
+                )
+              })
+              .map((m) => m.item)
+          : [item]
+      let low = Infinity,
+        high = -Infinity
+      for (const m of members)
+        for (const r of samples(m.y.count))
+          for (const k of samples(m.x.count)) {
+            const v = val(m, r, k)
+            if (Number.isFinite(v)) {
+              low = Math.min(low, v)
+              high = Math.max(high, v)
+            }
+          }
+      const norm = (v: number) => (Number.isFinite(v) ? (v - low) / (high - low || 1) : 0)
+      const line = (xy: number[][], color: string, width = 1, fill?: string) => {
+        ctx.beginPath()
+        xy.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
+        if (fill) {
+          ctx.closePath()
+          ctx.fillStyle = fill
+          ctx.fill()
+        }
+        ctx.strokeStyle = color
+        ctx.lineWidth = width
+        ctx.stroke()
+      }
+      points.current = []
+      ctx.font = '10px "TB Mono",monospace'
+      ctx.fillStyle = ink
+      if (mode === 'surface' && nx > 1 && ny > 1) {
+        const [az, el] = angle,
+          scale = Math.min(w * 0.335, h * 0.37) * zoom
+        const project = (x: number, y: number, z: number) => {
+          const a = x * 2 - 1,
+            b = y * 2 - 1,
+            dep = a * Math.sin(az) + b * Math.cos(az)
+          return [
+            w * 0.5 + (a * Math.cos(az) - b * Math.sin(az)) * scale,
+            h * 0.59 + dep * scale * el * 0.6 - z * scale * 0.96,
+          ]
+        }
+        for (let t = 0; t <= 8; t++) {
+          line([project(t / 8, 0, 0), project(t / 8, 1, 0)], grid)
+          line([project(0, t / 8, 0), project(1, t / 8, 0)], grid)
+        }
+        const strips: { depth: number; pts: number[][]; v: number }[] = []
+        const gridPoints = ys.map((r) =>
+          xs.map((col) => {
+            const v = val(item, r, col),
+              t = norm(v),
+              xy = project(col / (nx - 1), r / (ny - 1), t)
+            points.current.push({ x: xy[0], y: xy[1], r, col, m: item, v })
+            return { xy, t }
+          }),
+        )
+        for (let r = 1; r < ys.length; r++)
+          for (let k = 1; k < xs.length; k++) {
+            const corners = [
+              gridPoints[r - 1][k - 1],
+              gridPoints[r - 1][k],
+              gridPoints[r][k],
+              gridPoints[r][k - 1],
+            ]
+            strips.push({
+              depth: (xs[k] / (nx - 1)) * Math.sin(az) + (ys[r] / (ny - 1)) * Math.cos(az),
+              pts: corners.map((p) => p.xy),
+              v: corners.reduce((sum, p) => sum + p.t, 0) / 4,
+            })
+          }
+        for (const face of strips.sort((a, b) => a.depth - b.depth))
+          line(face.pts, 'rgba(16,22,37,.42)', 0.7, heat(face.v, palette).color)
+        ctx.textAlign = 'left'
+        ctx.fillStyle = ink
+        ctx.fillText(
+          [formatValue(item.data, low) + '–' + formatValue(item.data, high), item.data.unit]
+            .filter(Boolean)
+            .join(' '),
+          10,
+          16,
+        )
+        ctx.textAlign = 'right'
+        ctx.fillText([item.y.name || 'Y', item.y.unit].filter(Boolean).join(' · '), w - 10, h - 9)
+      } else {
+        const left = 42,
+          right = w - 18,
+          top = 22,
+          bottom = h - 36
+        for (let i = 0; i < 5; i++) {
+          const y = bottom - ((bottom - top) * i) / 4
+          line(
+            [
+              [left, y],
+              [right, y],
+            ],
+            grid,
+          )
+          ctx.fillText(formatValue(item.data, low + ((high - low) * i) / 4), 3, y + 3)
+        }
+        const overlayStyles = new Map(
+          mode === 'overlay' ? family?.members.map((m) => [m.item.id, m]) : [],
+        )
+        const maxGroup = Math.max(1, ...members.map((m) => overlayStyles.get(m.id)?.group ?? 0))
+        for (const m of members) {
+          for (const [idx, r] of samples(m.y.count).entries()) {
+            const pts = samples(m.x.count).map((k) => {
+              const x = left + (k / Math.max(1, m.x.count - 1)) * (right - left),
+                v = val(m, r, k),
+                y = bottom - norm(v) * (bottom - top)
+              points.current.push({ x, y, r, col: k, m, v })
+              return [x, y]
+            })
+            const style = overlayStyles.get(m.id)
+            ctx.setLineDash(style?.dashed ? [5, 3] : [])
+            const tone = style ? style.group / maxGroup : idx / Math.max(1, m.y.count - 1)
+            line(pts, heat(tone * 0.75 + 0.15, palette).color, m === item ? 2 : 1.5)
+          }
+        }
+      }
+      ctx.setLineDash([])
+      ctx.fillStyle = ink
+      ctx.textAlign = 'center'
+      ctx.fillText(
+        [item.x.name || 'X', item.x.unsupportedEquation ? 'raw' : item.x.unit]
+          .filter(Boolean)
+          .join(' · '),
+        w / 2,
+        h - 9,
+      )
+    }
+    const ro = new ResizeObserver(draw)
+    ro.observe(canvas)
+    draw()
+    return () => ro.disconnect()
+  }, [item, c.delta, c.revision, plane, mode, angle, zoom, palette, c.theme, family, s])
+  const closest = (e: PointerEvent) => {
+    const rect = ref.current!.getBoundingClientRect(),
+      x = e.clientX - rect.left,
+      y = e.clientY - rect.top
+    return points.current.reduce<{ p: Hit | null; d: number }>(
+      (a, p) => {
+        const d = (p.x - x) ** 2 + (p.y - y) ** 2
+        return d < a.d ? { p, d } : a
+      },
+      { p: null, d: 650 },
+    ).p
+  }
+  function distance() {
+    const [a, b] = contacts.current.values()
+    return a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : 0
+  }
+  function start(e: PointerEvent) {
+    contacts.current.set(e.pointerId, [e.clientX, e.clientY])
+    ;(e.currentTarget as HTMLCanvasElement).setPointerCapture(e.pointerId)
+    if (contacts.current.size === 1)
+      drag.current = { x: e.clientX, y: e.clientY, az: angle[0], el: angle[1], moved: false }
+    else if (contacts.current.size === 2) {
+      pinch.current = { distance: Math.max(1, distance()), zoom }
+      if (drag.current) drag.current.moved = true
+    }
+  }
+  function move(e: PointerEvent) {
+    if (contacts.current.has(e.pointerId)) contacts.current.set(e.pointerId, [e.clientX, e.clientY])
+    if (pinch.current && mode === 'surface') {
+      setZoom(
+        Math.max(0.55, Math.min(1.8, (pinch.current.zoom * distance()) / pinch.current.distance)),
+      )
+      return
+    }
+    const d = drag.current
+    if (d && mode === 'surface' && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 3) {
+      d.moved = true
+      setAngle([
+        d.az + (e.clientX - d.x) * 0.012,
+        Math.max(0.2, Math.min(1.4, d.el + (e.clientY - d.y) * 0.009)),
+      ])
+    } else setHover(closest(e))
+  }
+  function release(e: PointerEvent) {
+    contacts.current.delete(e.pointerId)
+    const p = closest(e)
+    if (e.type === 'pointerup' && drag.current && !drag.current.moved && p) onPick(p.m, p.r, p.col)
+    drag.current = undefined
+    pinch.current = undefined
+  }
+  return (
+    <section class="plot pane">
+      <header class="pane-title">
+        <h2>Map plot</h2>
+        <select
+          aria-label="Plot type"
+          value={mode}
+          onChange={(e) => setMode(e.currentTarget.value as typeof mode)}
+        >
+          <option value="surface">Surface</option>
+          <option value="curves">Curves</option>
+          {family?.overlay && <option value="overlay">Overlay</option>}
+        </select>
+      </header>
+      <canvas
+        ref={ref}
+        aria-label="Calibration plot. Drag to rotate, pinch to zoom or select a point."
+        onPointerDown={start}
+        onPointerMove={move}
+        onPointerUp={release}
+        onPointerCancel={release}
+        onDblClick={() => {
+          setZoom(1)
+          setAngle([-0.68, 0.72])
+        }}
+      />
+      <div class="plot-readout">
+        {hover
+          ? formatValue(hover.m.data, hover.v) +
+            ' ' +
+            (hover.m.data.unsupportedEquation ? '' : (hover.m.data.unit ?? '')) +
+            ' · X ' +
+            formatValue(hover.m.x, axisValue(s.view, hover.m.x, hover.col, c.delta)) +
+            ' · Y ' +
+            formatValue(hover.m.y, axisValue(s.view, hover.m.y, hover.r, c.delta))
+          : mode === 'surface'
+            ? 'Drag to rotate · Pinch to zoom'
+            : 'Click a point to select its cell'}
+      </div>
+    </section>
+  )
+}
