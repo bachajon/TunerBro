@@ -162,8 +162,7 @@ export function Landing({ onOpen, onDemo }: { onOpen: () => void; onDemo: () => 
         <h2 id="editor-features">Features</h2>
         <ul class="feature-list">
           <li>
-            <strong>Explore maps</strong> Search by name, plot curves and rotate 3D surfaces in
-            fullscreen.
+            <strong>Explore maps</strong> Search by name, plot curves and expand a 3D surface over the table.
           </li>
           <li>
             <strong>Edit constants</strong> Find scalar parameters by name and edit them in their

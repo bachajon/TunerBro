@@ -20,6 +20,7 @@ export interface Cursor {
   serial: number
 }
 interface Props {
+  obscured: boolean
   c: Controller
   m: MapItem
   plane: number
@@ -31,6 +32,7 @@ interface Props {
   onAxis: (axis: 'x' | 'y', i: number) => void
 }
 export function Grid({
+  obscured,
   c,
   m,
   plane,
@@ -293,7 +295,7 @@ export function Grid({
     }
   }
   return (
-    <section class="pane grid-pane">
+    <section class="pane grid-pane" inert={obscured} aria-hidden={obscured || undefined}>
       <header class="pane-title">
         <div>
           <h2>Calibration table</h2>

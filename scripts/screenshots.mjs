@@ -22,7 +22,7 @@ try {
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
           })
           await page.screenshot({ path: new URL(view + '-' + width + '-' + theme + '.png', output).pathname,
-            fullPage: !['family', 'save', 'fullscreen'].includes(view), animations: 'disabled' })
+            fullPage: !['family', 'save'].includes(view), animations: 'disabled' })
         }
         await page.getByRole('button', { name: 'Open demo' }).waitFor()
         await capture('landing')
@@ -30,10 +30,10 @@ try {
         await page.getByRole('grid').waitFor()
         const firstOffset = await page.locator('.map-tags code').innerText()
         await capture('editor')
-        await page.getByRole('button', { name: 'Fullscreen plot' }).click()
-        await page.getByRole('button', { name: 'Exit fullscreen' }).waitFor()
+        await page.getByRole('button', { name: 'Expand map plot' }).click()
+        await page.getByRole('button', { name: 'Back to table' }).waitFor()
         await capture('fullscreen')
-        await page.getByRole('button', { name: 'Exit fullscreen' }).click()
+        await page.getByRole('button', { name: 'Back to table' }).click()
         await page.getByRole('tab', { name: 'Constants' }).click()
         await page.getByRole('button', { name: /^Edit Idle speed/ }).click()
         await capture('constants')

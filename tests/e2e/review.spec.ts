@@ -27,6 +27,8 @@ test('edits scalar constants inline and reviews changes across maps and constant
   await expect(edit).toContainText('1250')
   await page.getByRole('button', { name: /Redo/ }).click()
   await expect(edit).toContainText('1310')
+  await page.getByRole('tab', { name: 'Maps', exact: true }).click()
+  await page.getByRole('button', { name: 'Expand map plot' }).click()
   await page.getByRole('tab', { name: /^Diffs/ }).click()
   const rows = page.locator('.tb-cell-changes tbody tr')
   await expect(rows).toHaveCount(2)
@@ -39,43 +41,110 @@ test('edits scalar constants inline and reviews changes across maps and constant
   await expect(page.getByRole('gridcell', { selected: true })).toHaveText('1310')
 })
 
-for (const fallback of [false, true]) {
-  test('expands and restores the plot ' + (fallback ? 'in a narrow embedded viewport' : 'with browser fullscreen available'), async ({ page }) => {
-    if (fallback) {
-      await page.setViewportSize({ width: 390, height: 844 })
-      await page.addInitScript(() => Object.defineProperty(document, 'fullscreenEnabled', { value: false }))
-    }
+for (const width of [1440, 390]) {
+  test('expands the corner plot over the table and restores edits at ' + width + 'px', async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.emulateMedia({ reducedMotion: width === 390 ? 'reduce' : 'no-preference' })
     await page.goto('/pages/tunerbro/')
     await page.getByRole('button', { name: 'Open demo', exact: true }).click()
+    const stage = page.locator('.map-stage')
+    const panel = stage.getByRole('region', { name: 'Map plot' })
     const grid = page.getByRole('grid')
     const selected = grid.locator('td[data-r="2"][data-c="3"]')
     await selected.click()
-    const open = page.getByRole('button', { name: 'Fullscreen plot' })
-    await open.click()
-    const exit = page.getByRole('button', { name: 'Exit fullscreen' })
-    await expect(exit).toBeVisible()
-    const panel = page.locator('.plot-expanded')
-    const size = await panel.boundingBox()
-    // Native fullscreen can change the viewport to the monitor's dimensions.
-    const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }))
-    expect(Math.abs(size!.width - viewport.width)).toBeLessThanOrEqual(2)
-    expect(Math.abs(size!.height - viewport.height)).toBeLessThanOrEqual(2)
-    const canvas = page.locator('.plot-expanded canvas')
+    await page.getByLabel('Cell value').fill('61')
+    const scroll = stage.locator('.grid-scroll')
+    const position = await scroll.evaluate(el => {
+      el.scrollTo(100, 120)
+      return [el.scrollLeft, el.scrollTop]
+    })
+    const relativeBox = () => stage.evaluate(el => {
+      const panel = el.querySelector('.plot')!.getBoundingClientRect()
+      const stage = el.getBoundingClientRect()
+      return [panel.left - stage.left, panel.top - stage.top, stage.right - panel.right,
+        stage.bottom - panel.bottom].map(Math.round)
+    })
+    const preview = await relativeBox()
+    expect(preview[0]).toBeGreaterThan(80)
+    expect(preview[1]).toBeGreaterThan(80)
+    expect(preview[2]).toBeGreaterThan(0)
+    expect(preview[3]).toBeGreaterThan(0)
+    const expand = panel.getByRole('button', { name: 'Expand map plot' })
+    await expand.click()
+    const back = panel.getByRole('button', { name: 'Back to table' })
+    await expect(back).toHaveAttribute('aria-expanded', 'true')
+    await expect.poll(relativeBox).toEqual([0,0,0,0])
+    await expect(grid).toHaveCount(0)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    expect(await page.evaluate(() => document.fullscreenElement === null)).toBe(true)
+    await expect(page.getByLabel('Mode', { exact: true })).toBeEnabled()
+    const canvas = panel.locator('canvas')
+    await canvas.scrollIntoViewIfNeeded()
     const box = (await canvas.boundingBox())!
-    expect(box.height).toBeGreaterThan(size!.height * 0.70)
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    await page.mouse.move(center.x, center.y)
     await page.mouse.down()
-    await page.mouse.move(box.x + box.width / 2 + 50, box.y + box.height / 2 + 12)
+    await page.mouse.move(center.x + 45, center.y + 10)
     await page.mouse.up()
-    await page.getByRole('combobox', { name: 'Plot type' }).selectOption('curves')
-    if (fallback) await page.keyboard.press('Escape')
-    else await exit.click()
-    await expect(open).toBeVisible()
-    await expect(open).toBeFocused()
-    await expect(page.getByRole('combobox', { name: 'Plot type' })).toHaveValue('curves')
+    await panel.getByLabel('Plot type').selectOption('curves')
+    if (width === 390) await page.keyboard.press('Escape')
+    else await back.click()
+    await expect(expand).toBeFocused()
+    await expect.poll(relativeBox).toEqual(preview)
+    await expect(panel.getByLabel('Plot type')).toHaveValue('curves')
     await expect(selected).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByLabel('Cell value')).toHaveValue('61')
+    expect(await scroll.evaluate(el => [el.scrollLeft, el.scrollTop])).toEqual(position)
+
+    await panel.getByRole('button', { name: 'Minimize plot preview' }).click()
+    await expect(canvas).toBeHidden()
+    await expand.click()
+    await expect(canvas).toBeVisible()
+    await page.getByLabel('Gear', { exact: true }).selectOption('Gear 1')
+    await back.click()
+    await expect(canvas).toBeHidden()
+    await expect(page.getByRole('grid')).toHaveAttribute('aria-label', /Gear 1$/)
+    await panel.getByRole('button', { name: 'Show plot preview' }).click()
+    await expect(canvas).toBeVisible()
   })
 }
+
+test('animates from the current plot bounds and honors reduced motion in an embed', async ({ page }) => {
+  await page.goto('/examples/plain-host/')
+  await page.getByRole('button', { name: 'Open demo', exact: true }).first().click()
+  const panel = page.getByRole('region', { name: 'Map plot' }).first()
+  const trigger = panel.getByRole('button', { name: 'Expand map plot' })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const motion = await trigger.evaluate(async (button: HTMLButtonElement) => {
+    const panel = button.closest('section')!
+    const width = () => panel.getBoundingClientRect().width
+    const preview = width(), expanded = panel.parentElement!.getBoundingClientRect().width
+    const frame = () => new Promise<void>(done => requestAnimationFrame(() => done()))
+    button.click()
+    await frame()
+    const opening = panel.getAnimations()[0]
+    opening.pause()
+    opening.currentTime = Number(opening.effect!.getTiming().duration) / 2
+    const halfway = width()
+    button.click()
+    await frame()
+    const closing = panel.getAnimations()[0]
+    closing.pause()
+    closing.currentTime = 0
+    const reversed = width()
+    closing.finish()
+    await frame()
+    return { preview, halfway, reversed, expanded, restored: width() }
+  })
+  expect(motion.halfway).toBeGreaterThan(motion.preview)
+  expect(motion.halfway).toBeLessThan(motion.expanded)
+  expect(Math.abs(motion.halfway - motion.reversed)).toBeLessThan(2)
+  expect(Math.abs(motion.restored - motion.preview)).toBeLessThan(2)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await trigger.click()
+  expect(await panel.evaluate(el => el.getAnimations().length)).toBe(0)
+  await expect(page.getByRole('button', { name: 'Back to table' })).toBeEnabled()
+})
 
 test('keeps modify controls above the grid and aligns the table with the map browser', async ({ page }) => {
   await page.goto('/pages/tunerbro/')

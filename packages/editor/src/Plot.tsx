@@ -54,6 +54,8 @@ export function heat(t: number, palette = 0) {
   return color
 }
 export interface PlotProps {
+  expanded: boolean
+  onExpand: (expanded: boolean) => void
   c: Controller
   item: MapItem
   plane: number
@@ -62,61 +64,86 @@ export interface PlotProps {
   onPick: (m: MapItem, r: number, col: number) => void
 }
 type Hit = { x: number; y: number; r: number; col: number; m: MapItem; v: number }
-export function Plot({ c, item, plane, family, palette, onPick }: PlotProps) {
+export function Plot({ c, item, plane, family, palette, onPick, expanded, onExpand }: PlotProps) {
   const ref = useRef<HTMLCanvasElement>(null),
     points = useRef<Hit[]>([]),
     drag = useRef<{ x: number; y: number; az: number; el: number; moved: boolean }>()
-  const [mode, setMode] = useState<'surface' | 'curves' | 'overlay'>('surface'),
+  const [requestedMode, setMode] = useState<'surface' | 'curves' | 'overlay'>('surface'),
     [angle, setAngle] = useState([-0.68, 0.72])
+  const mode = requestedMode === 'overlay' && !family?.overlay ? 'surface' : requestedMode
   const [zoom, setZoom] = useState(1),
     contacts = useRef(new Map<number, [number, number]>()),
     pinch = useRef<{ distance: number; zoom: number }>()
   const [hover, setHover] = useState<Hit | null>(null)
-  const [display, setDisplay] = useState<'inline' | 'native' | 'dialog'>('inline')
+  const [minimized, setMinimized] = useState<boolean>()
+  const compact = !expanded && (minimized ?? item.y.count < 3)
+  const presentation = expanded ? 'expanded' : compact ? 'minimized' : 'preview'
   const panel = useRef<HTMLElement>(null)
-  const modal = useRef<HTMLDialogElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
-  const expanded = display !== 'inline'
-  useEffect(() => {
-    function fullscreenChanged() {
-      if (panel.current?.matches(':fullscreen')) setDisplay('native')
-      else setDisplay((mode) => (mode === 'native' ? 'inline' : mode))
-    }
-    document.addEventListener('fullscreenchange', fullscreenChanged)
-    return () => document.removeEventListener('fullscreenchange', fullscreenChanged)
-  }, [])
-  const toggled = useRef(false)
-  useLayoutEffect(() => {
-    if (display === 'dialog') modal.current?.showModal()
-    if (toggled.current) toggle.current?.focus({ preventScroll: true })
-  }, [display])
-  async function toggleFullscreen() {
-    toggled.current = true
-    if (display === 'dialog') {
-      modal.current?.close()
-      setDisplay('inline')
-    } else if (display === 'native') {
-      if (panel.current?.matches(':fullscreen')) await document.exitFullscreen()
-    } else {
-      const target = panel.current
-      if (target && document.fullscreenEnabled && !document.fullscreenElement) {
-        try {
-          await target.requestFullscreen()
-          return
-        } catch {
-          /* Embedded editors can still expand within their viewport. */
-        }
-      }
-      setDisplay('dialog')
-    }
+  const fold = useRef<HTMLButtonElement>(null)
+  const transition = useRef<{ box: DOMRect; trigger: HTMLButtonElement }>()
+  const motion = useRef<Animation>()
+  function captureBox(trigger: HTMLButtonElement | null) {
+    const node = panel.current
+    if (!node || !trigger) return
+    // Capture the visible geometry so reversing a transition starts at the current size.
+    transition.current = { box: node.getBoundingClientRect(), trigger }
+    motion.current?.cancel()
   }
-  const s = c.session!
+  function toggleExpansion() {
+    captureBox(toggle.current)
+    onExpand(!expanded)
+  }
+  function togglePreview() {
+    captureBox(fold.current)
+    setMinimized(!compact)
+  }
+  useLayoutEffect(() => {
+    const next = transition.current,
+      node = panel.current
+    transition.current = undefined
+    if (!next || !node) return
+    next.trigger.focus({ preventScroll: true })
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const start = next.box
+    const end = node.getBoundingClientRect()
+    if (!end.width || !end.height) return
+    // Lay the canvas out at its destination resolution, then animate only the panel transform.
+    const from = `translate(${start.right - end.right}px, ${start.bottom - end.bottom}px) scale(${start.width / end.width}, ${start.height / end.height})`
+    const animation = node.animate([{ transform: from }, { transform: 'none' }], {
+      duration: 260,
+      easing: 'cubic-bezier(.22,.78,.23,1)',
+    })
+    motion.current = animation
+    return () => animation.cancel()
+  }, [presentation])
   useEffect(() => {
-    const canvas = ref.current!
+    if (!expanded) return
+    const workspace = panel.current?.closest<HTMLElement>('.layout')
+    function escape(e: KeyboardEvent) {
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      e.preventDefault()
+      e.stopPropagation()
+      captureBox(toggle.current)
+      onExpand(false)
+    }
+    workspace?.addEventListener('keydown', escape)
+    return () => workspace?.removeEventListener('keydown', escape)
+  }, [expanded, onExpand])
+
+  const s = c.session!
+  useEffect(() => setHover(null), [item, plane, mode, s])
+  const reading =
+    hover &&
+    (hover.m === item || (mode === 'overlay' && family?.members.some((m) => m.item === hover.m)))
+      ? hover
+      : null
+  useEffect(() => {
+    const canvas = ref.current
+    if (!canvas || compact) return
     const draw = () => {
-      const rect = canvas.getBoundingClientRect(),
-        w = rect.width,
-        h = rect.height
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight
       if (!w || !h) return
       const dpr = Math.min(2, window.devicePixelRatio || 1)
       canvas.width = Math.round(w * dpr)
@@ -176,7 +203,7 @@ export function Plot({ c, item, plane, family, palette, onPick }: PlotProps) {
       ctx.fillStyle = ink
       if (mode === 'surface' && nx > 1 && ny > 1) {
         const [az, el] = angle,
-          scale = Math.min(w * 0.335, h * 0.37) * zoom
+          scale = Math.min(w * 0.335, h * (w < 300 ? 0.48 : 0.41)) * zoom
         const project = (x: number, y: number, z: number) => {
           const a = x * 2 - 1,
             b = y * 2 - 1,
@@ -226,7 +253,8 @@ export function Plot({ c, item, plane, family, palette, onPick }: PlotProps) {
           16,
         )
         ctx.textAlign = 'right'
-        ctx.fillText([item.y.name || 'Y', item.y.unit].filter(Boolean).join(' · '), w - 10, h - 9)
+        if (w >= 300)
+          ctx.fillText([item.y.name || 'Y', item.y.unit].filter(Boolean).join(' · '), w - 10, h - 9)
       } else {
         const left = 42,
           right = w - 18,
@@ -266,23 +294,25 @@ export function Plot({ c, item, plane, family, palette, onPick }: PlotProps) {
       ctx.setLineDash([])
       ctx.fillStyle = ink
       ctx.textAlign = 'center'
-      ctx.fillText(
-        [item.x.name || 'X', item.x.unsupportedEquation ? 'raw' : item.x.unit]
-          .filter(Boolean)
-          .join(' · '),
-        w / 2,
-        h - 9,
-      )
+      if (w >= 300)
+        ctx.fillText(
+          [item.x.name || 'X', item.x.unsupportedEquation ? 'raw' : item.x.unit]
+            .filter(Boolean)
+            .join(' · '),
+          w / 2,
+          h - 9,
+        )
     }
     const ro = new ResizeObserver(draw)
     ro.observe(canvas)
     draw()
     return () => ro.disconnect()
-  }, [item, c.delta, c.revision, plane, mode, angle, zoom, palette, c.theme, family, s, display])
+  }, [item, c.delta, c.revision, plane, mode, angle, zoom, palette, c.theme, family, s, compact])
   const closest = (e: PointerEvent) => {
-    const rect = ref.current!.getBoundingClientRect(),
-      x = e.clientX - rect.left,
-      y = e.clientY - rect.top
+    const canvas = ref.current!,
+      rect = canvas.getBoundingClientRect(),
+      x = ((e.clientX - rect.left) * canvas.clientWidth) / rect.width,
+      y = ((e.clientY - rect.top) * canvas.clientHeight) / rect.height
     return points.current.reduce<{ p: Hit | null; d: number }>(
       (a, p) => {
         const d = (p.x - x) ** 2 + (p.y - y) ** 2
@@ -296,8 +326,11 @@ export function Plot({ c, item, plane, family, palette, onPick }: PlotProps) {
     return a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : 0
   }
   function start(e: PointerEvent) {
+    const canvas = e.currentTarget as HTMLCanvasElement
+    e.preventDefault()
+    canvas.focus({ preventScroll: true })
     contacts.current.set(e.pointerId, [e.clientX, e.clientY])
-    ;(e.currentTarget as HTMLCanvasElement).setPointerCapture(e.pointerId)
+    canvas.setPointerCapture(e.pointerId)
     if (contacts.current.size === 1)
       drag.current = { x: e.clientX, y: e.clientY, az: angle[0], el: angle[1], moved: false }
     else if (contacts.current.size === 2) {
@@ -329,11 +362,11 @@ export function Plot({ c, item, plane, family, palette, onPick }: PlotProps) {
     drag.current = undefined
     pinch.current = undefined
   }
-  const content = (
-    <>
-      <header class="pane-title">
-        <h2>{expanded ? item.name : 'Map plot'}</h2>
-        <div class="plot-controls">
+  return (
+    <section class="plot pane" ref={panel} data-view={presentation} aria-label="Map plot">
+      <header class="plot-bar">
+        {expanded && <h2>Map plot</h2>}
+        {!compact && (
           <select
             aria-label="Plot type"
             value={mode}
@@ -343,86 +376,91 @@ export function Plot({ c, item, plane, family, palette, onPick }: PlotProps) {
             <option value="curves">Curves</option>
             {family?.overlay && <option value="overlay">Overlay</option>}
           </select>
+        )}
+        {!expanded && (
           <button
-            ref={toggle}
+            key="fold"
+            ref={fold}
             type="button"
-            aria-label={expanded ? 'Exit fullscreen' : 'Fullscreen plot'}
-            title={expanded ? 'Exit fullscreen' : 'Fullscreen plot'}
-            onClick={toggleFullscreen}
+            class="plot-fold"
+            aria-label={compact ? 'Show plot preview' : 'Minimize plot preview'}
+            title={compact ? 'Show plot preview' : 'Minimize plot preview'}
+            onClick={togglePreview}
           >
-            {expanded ? (
-              'Exit fullscreen'
-            ) : (
-              <svg
-                aria-hidden="true"
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-              >
-                <path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4" />
-              </svg>
-            )}
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <path d={compact ? 'M1.5 12.5h13M2 10l3.4-4 3 2.1L14 2.5' : 'M3 8h10'} />
+            </svg>
+            {compact && 'Map plot'}
           </button>
-        </div>
+        )}
+        <button
+          key="expand"
+          ref={toggle}
+          type="button"
+          class="plot-toggle"
+          aria-expanded={expanded}
+          aria-label={expanded ? 'Back to table' : 'Expand map plot'}
+          title={expanded ? 'Back to table' : 'Expand map plot'}
+          onClick={toggleExpansion}
+        >
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          >
+            <path
+              d={
+                expanded
+                  ? 'M1.5 5.5h4v-4m9 9h-4v4M5 5 1.5 1.5m9.5 9.5 3.5 3.5'
+                  : 'M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4'
+              }
+            />
+          </svg>
+          {expanded && 'Back to table'}
+        </button>
       </header>
       <canvas
         ref={ref}
+        tabIndex={-1}
+        hidden={compact}
         aria-label="Calibration plot. Drag to rotate, pinch to zoom or select a point."
         onPointerDown={start}
         onPointerMove={move}
         onPointerUp={release}
+        onPointerLeave={() => {
+          if (!contacts.current.size) setHover(null)
+        }}
         onPointerCancel={release}
         onDblClick={() => {
           setZoom(1)
           setAngle([-0.68, 0.72])
         }}
       />
-      <div class="plot-readout">
-        {hover
-          ? formatValue(hover.m.data, hover.v) +
+      <div class={'plot-readout' + (reading ? ' has-value' : '')}>
+        {reading
+          ? formatValue(reading.m.data, reading.v) +
             ' ' +
-            (hover.m.data.unsupportedEquation ? '' : (hover.m.data.unit ?? '')) +
+            (reading.m.data.unsupportedEquation ? '' : (reading.m.data.unit ?? '')) +
             ' · X ' +
-            formatValue(hover.m.x, axisValue(s.view, hover.m.x, hover.col, c.delta)) +
+            formatValue(reading.m.x, axisValue(s.view, reading.m.x, reading.col, c.delta)) +
             ' · Y ' +
-            formatValue(hover.m.y, axisValue(s.view, hover.m.y, hover.r, c.delta))
+            formatValue(reading.m.y, axisValue(s.view, reading.m.y, reading.r, c.delta))
           : mode === 'surface'
             ? 'Drag to rotate · Pinch to zoom'
             : 'Click a point to select its cell'}
       </div>
-    </>
-  )
-  return display === 'dialog' ? (
-    <dialog
-      ref={modal}
-      class="plot pane plot-expanded"
-      aria-label={'Map plot · ' + item.name}
-      onCancel={(e) => {
-        e.preventDefault()
-        void toggleFullscreen()
-      }}
-      onKeyDown={(e) => e.stopPropagation()}
-    >
-      {content}
-    </dialog>
-  ) : (
-    <section
-      ref={panel}
-      class={'plot pane' + (expanded ? ' plot-expanded' : '')}
-      onKeyDown={(e) => {
-        if (expanded) {
-          e.stopPropagation()
-          if (e.key === 'Escape') {
-            e.preventDefault()
-            void toggleFullscreen()
-          }
-        }
-      }}
-    >
-      {content}
     </section>
   )
 }

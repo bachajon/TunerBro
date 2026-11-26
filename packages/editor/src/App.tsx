@@ -125,15 +125,15 @@ export function App({ c }: { c: Controller }) {
   const [mapOffset, setMapOffset] = useState('0'),
     [search, setSearch] = useState(''),
     [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
-  const [panes, setPanes] = useState([224, 29]),
+  const [listWidth, setListWidth] = useState(224),
+    [plotExpanded, setPlotExpanded] = useState(false),
     [dragging, setDragging] = useState(false)
   const file = useRef<HTMLInputElement>(null),
     def = useRef<HTMLInputElement>(null),
     compareFile = useRef<HTMLInputElement>(null),
     compareDef = useRef<HTMLInputElement>(null)
   const picker = useRef<FileHandle>(),
-    fileEpoch = useRef(0),
-    main = useRef<HTMLDivElement>(null)
+    fileEpoch = useRef(0)
   const s = c.session,
     items = c.pack.items,
     fs = useMemo(() => families(items), [items])
@@ -158,6 +158,11 @@ export function App({ c }: { c: Controller }) {
     setPlane(targetPlane)
     setDrawer(false)
   }
+  function openTable(m: MapItem, row = 0, col = 0, targetPlane = 0) {
+    select(m, row, col, targetPlane)
+    setPlotExpanded(false)
+    setSection('maps')
+  }
   const handle = (fn: () => void | Promise<unknown>) => {
     try {
       void Promise.resolve(fn()).catch((e) => c.fail(e))
@@ -173,6 +178,7 @@ export function App({ c }: { c: Controller }) {
       if ((d as { type: string }).type === 'open') {
         selectId('')
         setSection('maps')
+        setPlotExpanded(false)
         setFilter('')
         setComparison(undefined)
         setPlane(0)
@@ -410,20 +416,12 @@ export function App({ c }: { c: Controller }) {
       c.changed('Edit axis')
     close()
   }
-  function resize(e: PointerEvent, side: number) {
+  function resizeBrowser(e: PointerEvent) {
     const node = e.currentTarget as HTMLElement,
-      start = e.clientX,
-      initial = panes.slice(),
-      width = main.current!.clientWidth
+      start = e.clientX
     node.setPointerCapture(e.pointerId)
-    const move = (p: PointerEvent) => {
-      const dx = p.clientX - start
-      setPanes(
-        side === 0
-          ? [Math.min(400, Math.max(160, initial[0] + dx)), initial[1]]
-          : [initial[0], Math.min(45, Math.max(18, initial[1] - (dx / width) * 100))],
-      )
-    }
+    const move = (p: PointerEvent) =>
+      setListWidth(Math.min(400, Math.max(160, listWidth + p.clientX - start)))
     const done = () => {
       node.removeEventListener('pointermove', move)
       node.removeEventListener('pointerup', done)
@@ -444,7 +442,6 @@ export function App({ c }: { c: Controller }) {
           : 'yamaha') +
         (dragging ? ' dropping' : '')
       }
-      ref={main}
       onDragOver={(e) => {
         if (e.dataTransfer?.types.includes('Files')) {
           e.preventDefault()
@@ -629,7 +626,7 @@ export function App({ c }: { c: Controller }) {
           {section === 'maps' && (
             <div
               class={item && item.kind !== 'ascii' ? 'layout with-grid' : 'layout'}
-              style={{ '--list-width': panes[0] + 'px', '--plot-width': panes[1] + '%' }}
+              style={{ '--list-width': listWidth + 'px' }}
             >
               <button class="mobile-list" onClick={() => setDrawer(!drawer)}>
                 {drawer ? 'Close map list' : 'Browse maps'} · {items.length}
@@ -662,7 +659,7 @@ export function App({ c }: { c: Controller }) {
                   select={select}
                 />
               </aside>
-              <div class="resize left" onPointerDown={(e) => resize(e, 0)} />
+              <div class="resize left" onPointerDown={resizeBrowser} />
               <div class="map-work">
                 {item ? (
                   <>
@@ -759,8 +756,9 @@ export function App({ c }: { c: Controller }) {
                     {item.kind === 'ascii' ? (
                       <TextRecord c={c} item={item} />
                     ) : (
-                      <div class="data-layout">
+                      <div class="map-stage">
                         <Grid
+                          obscured={plotExpanded}
                           c={c}
                           m={item}
                           plane={plane}
@@ -771,8 +769,9 @@ export function App({ c }: { c: Controller }) {
                           otherDelta={comparison?.delta}
                           onAxis={selectedAxis}
                         />
-                        <div class="resize" onPointerDown={(e) => resize(e, 1)} />
                         <Plot
+                          expanded={plotExpanded}
+                          onExpand={setPlotExpanded}
                           c={c}
                           item={item}
                           family={family}
@@ -800,26 +799,14 @@ export function App({ c }: { c: Controller }) {
             <HexInspector
               c={c}
               item={item}
-              onSelect={(m) => {
-                select(m)
-                setSection('maps')
-              }}
+              onSelect={openTable}
               onMap={(offset, length) => {
                 setDefEdit({ offset, length })
                 setPop('form')
               }}
             />
           )}
-          {section === 'changes' && (
-            <Changes
-              c={c}
-              comparison={comparison}
-              onSelect={(m, r, k, p) => {
-                select(m, r, k, p)
-                setSection('maps')
-              }}
-            />
-          )}
+          {section === 'changes' && <Changes c={c} comparison={comparison} onSelect={openTable} />}
           <footer class="statusbar">
             <span>
               {c.pack.name} · {items.length} items
@@ -1168,8 +1155,7 @@ export function App({ c }: { c: Controller }) {
                     ? items.map((v) => (v.id === definitionEdit.item!.id ? m : v))
                     : [...items, m],
                 }
-                select(m)
-                setSection('maps')
+                openTable(m)
                 c.definitionEdited('Updated definition. Export it to keep the layout.')
                 close()
               }}
