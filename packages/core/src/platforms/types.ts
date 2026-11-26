@@ -7,7 +7,7 @@ export interface Detection {
   imageSize: number
   /** Memory address of byte zero in this file. */
   flashBase: number
-  /** Add to a built-in XDF's resolved address to get a file offset. */
+  /** Add to an application-relative XDF's resolved address to get a file offset. */
   definitionOffset: number
   confidence: 'identified' | 'structural'
   shape: string

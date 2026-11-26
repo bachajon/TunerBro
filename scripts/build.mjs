@@ -76,7 +76,6 @@ await build({
   minify: true,
   legalComments: 'eof',
 })
-await cp('packages/core/packs', editor + '/packs', { recursive: true })
 await copyFile(
   'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
   editor + '/inter.woff2',
@@ -139,6 +138,8 @@ for (const file of files
   .sort((a, b) => join(a.parentPath, a.name).localeCompare(join(b.parentPath, b.name)))) {
   const path = join(file.parentPath, file.name)
   const url = './' + relative(site, path).split('\\').join('/')
+  if (/\.(?:xdf|a2l|bin|hex|s19|cuw)$/i.test(url) || url.startsWith('./embed/packs/'))
+    throw Error('Vehicle files do not belong in the site distribution: ' + url)
   digest.update(url).update(await readFile(path))
   paths.push(url)
 }
@@ -149,7 +150,7 @@ await writeFile(
 const prefix='tunerbro:'+self.registration.scope+':',cacheName=prefix+'${version}'
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(cacheName);await c.addAll(${JSON.stringify(paths)});await self.skipWaiting()})()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheName)await caches.delete(key);await self.clients.claim()})()))
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;e.respondWith((async()=>{const c=await caches.open(cacheName);return (await c.match(e.request))||(e.request.mode==='navigate'&&await c.match(new URL('index.html',self.registration.scope)))||fetch(e.request)})())})
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;e.respondWith((async()=>{const c=await caches.open(cacheName);return (await c.match(e.request))||(e.request.mode==='navigate'&&new URL(e.request.url).pathname.endsWith('/')&&await c.match(new URL('index.html',self.registration.scope)))||fetch(e.request)})())})
 `,
 )
 let total = 0

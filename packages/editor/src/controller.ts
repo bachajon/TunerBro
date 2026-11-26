@@ -117,20 +117,20 @@ export class Controller {
       const bytes =
         input instanceof ArrayBuffer ? new Uint8Array(input.slice(0)) : new Uint8Array(input)
       if (!bytes.length) throw Error('The selected file is empty')
-      const result = await this.work<{ pack: DefinitionPack; found: MapItem[]; d?: Detection }>({
+      const result = await this.work<{ found: MapItem[]; d?: Detection }>({
         kind: 'open',
         bytes,
-        assets: this.assets,
       })
       if (token !== this.epoch) return
       const custom = this.options.platforms ? detectPlatform(bytes, this.options.platforms) : null
       const d = this.options.platforms ? custom?.detection : result.d
       let delta = d?.definitionOffset ?? 0
-      let selected =
-        initialPack ??
-        (this.options.platforms
-          ? { version: 1 as const, name: 'No definition', items: [] }
-          : result.pack)
+      const found = this.options.platforms ? [] : result.found
+      let selected: DefinitionPack = initialPack ?? {
+        version: 1,
+        name: found.length ? 'Structural scan' : 'No definition',
+        items: [],
+      }
       if (!initialPack)
         for (const candidate of this.options.definitionPacks ?? []) {
           if (!candidate.epk) continue
@@ -160,7 +160,7 @@ export class Controller {
       this.name = name
       this.d = d
       this.delta = delta
-      this.found = this.options.platforms ? [] : result.found
+      this.found = found
       this.pack = this.merge(selected)
       this.log([...(this.pack.diagnostics ?? []), 'Opened ' + name].join(' · '))
       this.emit('change', { type: 'open', name })
@@ -253,24 +253,6 @@ export class Controller {
         this.draw()
       }
     }
-  }
-  async applyBuiltin(file: string) {
-    const session = this.session
-    if (!session) throw Error('Open an image first')
-    const pack = await this.work<DefinitionPack>({
-      kind: 'builtin',
-      file,
-      bytes: session.original,
-      assets: this.assets,
-    })
-    if (this.session !== session) throw Error('Image was replaced')
-    const delta = this.d?.definitionOffset ?? 0
-    this.validate(pack, session.bytes.length, delta)
-    this.delta = delta
-    this.pack = this.merge({ ...pack, name: file })
-    this.log('Applied ' + file)
-    this.definitionExported()
-    this.emit('change', { type: 'definition' })
   }
   async scanBase() {
     const session = this.session

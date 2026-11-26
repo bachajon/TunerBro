@@ -15,7 +15,6 @@
     "lint": "biome lint packages/core/src packages/editor/src apps/site/src scripts tests",
     "e2e": "playwright test",
     "convert:xdf": "tsx scripts/convert.ts",
-    "convert:packs": "tsx scripts/convert.ts --builtin",
     "preview": "node scripts/serve.mjs"
   },
   "devDependencies": {

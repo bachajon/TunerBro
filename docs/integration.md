@@ -1,6 +1,6 @@
 # Embedding the calibration editor
 
-Build once with `npm ci && npm run build`. Copy the contents of `packages/editor/dist` into the host’s embedded static tree at `webui/static/tunerbro/`. Keep the directory structure. The classic script resolves the worker, stylesheet, fonts and pack files beside itself. The ESM build exports the same mount function. Install the entire distribution for an offline host.
+Build once with `npm ci && npm run build`. Copy the contents of `packages/editor/dist` into the host’s embedded static tree at `webui/static/tunerbro/`. Keep the directory structure. The classic script resolves the worker, stylesheet and fonts beside itself. The ESM build exports the same mount function. Install the entire distribution for an offline host.
 
 Replace the contents of `<main data-page="tune">` with a mount element. Retain the main element, hash routing and visibility handling. Load the integration code from a local file under the host's existing Content Security Policy.
 
@@ -73,8 +73,8 @@ document.getElementById('totune').addEventListener('click', async () => {
 ## YamaFlash
 
 1. Replace the Tune contents and remove the same four scripts plus `tunepatches.js`. Mount the classic bundle from the existing static handler. YamaFlash serves `/static/` as a subtree.
-2. Remove Tune's POST handlers for open, finalize, XDF import and XDF export along with its GET handlers for `/api/tune/xdf` and `/api/tune/patches`. The static registry supplies the definition and the editor recognizes supported reversible patches locally.
+2. Remove Tune's POST handlers for open, finalize, XDF import and XDF export along with its GET handlers for `/api/tune/xdf` and `/api/tune/patches`. Load the user’s definition through the picker or mount API. The editor recognizes supported reversible patches locally.
 3. The present YamaFlash web UI has no Read & Write handoff. Embed with no actions and keep **Download BIN**. Its CLI and any future flashing path own sum32 correction, device identification, transfer encoding and hardware access.
-4. Keep the Go packages and checks required elsewhere. The editor distinguishes full flash and plain application images before mapping the bundled definition.
+4. Keep the Go packages and checks required elsewhere. The editor distinguishes full flash and plain application images before mapping an imported definition.
 
 The checked-in projects have separate licenses. TunerBro currently uses GPL-3.0-or-later. The owner still needs to choose the distribution license for a host release that includes the editor. No host source changes are required to run this example.

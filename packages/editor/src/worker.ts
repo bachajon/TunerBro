@@ -6,11 +6,8 @@ import {
   parseA2lStream,
   exportA2l,
   detectPlatform,
-  builtinFor,
-  builtinNamed,
-  loadBuiltin,
   scan,
-  checkBuiltinLayout,
+  checkToyotaLayout,
 } from '../../core/src'
 import type { DefinitionPack, Detection } from '../../core/src'
 import { decodeA2lFile, prepareA2lIncludes, type DefinitionIncludes } from './a2l-file'
@@ -18,7 +15,7 @@ import { buildChanges, type ChangeRequest } from './changes-engine'
 
 type Request =
   | ChangeRequest
-  | { kind: 'open'; bytes: Uint8Array; assets: string }
+  | { kind: 'open'; bytes: Uint8Array }
   | {
       kind: 'parse'
       streamResult?: boolean
@@ -30,54 +27,16 @@ type Request =
       detection?: Detection
     }
   | { kind: 'scan'; bytes: Uint8Array; calibrationId?: string }
-  | { kind: 'builtin'; file: string; bytes: Uint8Array; assets: string }
   | { kind: 'write'; format: 'xdf' | 'a2l' | 'json'; pack: DefinitionPack; addressOffset: number }
 
 async function execute(req: Request) {
   if (req.kind === 'changes') return buildChanges(req)
   if (req.kind === 'scan') return scan(req.bytes, req.calibrationId)
-  if (req.kind === 'builtin') {
-    const entry = builtinNamed(req.file)
-    if (!entry) throw Error('Unknown built-in definition')
-    const match = detectPlatform(req.bytes)
-    if (!match || builtinFor(match.detection.calibrationId)?.file !== entry.file)
-      throw Error('This definition belongs to a different calibration')
-    return loadBuiltin(
-      entry,
-      async (name) => {
-        const r = await fetch(new URL('packs/' + encodeURIComponent(name), req.assets))
-        if (!r.ok) throw Error('Could not read ' + name)
-        return new Uint8Array(await r.arrayBuffer())
-      },
-      req.bytes,
-    )
-  }
   if (req.kind === 'open') {
     const match = detectPlatform(req.bytes),
       d = match?.detection
     const found = d?.platformId.startsWith('toyota') ? scan(req.bytes, d.calibrationId) : []
-    let pack: DefinitionPack = {
-      version: 1,
-      name: found.length ? 'Structural scan' : 'No definition',
-      items: [],
-    }
-    const entry = d && builtinFor(d.calibrationId)
-    if (entry)
-      try {
-        pack = await loadBuiltin(
-          entry,
-          async (file) => {
-            const r = await fetch(new URL('packs/' + encodeURIComponent(file), req.assets))
-            if (!r.ok) throw Error('Built-in pack could not load (' + r.status + ')')
-            return new Uint8Array(await r.arrayBuffer())
-          },
-          req.bytes,
-        )
-        pack.name = entry.file
-      } catch (e) {
-        pack.diagnostics = [(e as Error).message]
-      }
-    return { d, pack, found }
+    return { d, found }
   }
   if (req.kind === 'parse') {
     const isA2l = /\.a2l$/i.test(req.file.name)
@@ -99,7 +58,7 @@ async function execute(req: Request) {
     else {
       pack = parseXdf(new Uint8Array(await req.file.arrayBuffer()))
       if (req.detection?.platformId.startsWith('toyota')) {
-        const refusal = checkBuiltinLayout(pack, req.bytes)
+        const refusal = checkToyotaLayout(pack, req.bytes)
         if (refusal) (pack.diagnostics ??= []).push(refusal)
       }
     }

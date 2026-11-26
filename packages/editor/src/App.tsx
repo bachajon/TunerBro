@@ -19,7 +19,6 @@ import {
 import type { DefinitionPack, MapItem, Family, Detection } from '../../core/src'
 import { PRODUCT_NAME, type Controller, type Theme } from './controller'
 import { Landing } from './Landing'
-import { Library } from './Library'
 import { MapList, type MapRow } from './MapList'
 import { ComputedValues } from './ComputedValues'
 import { SaveSummary } from './SaveSummary'
@@ -44,7 +43,6 @@ import { demo } from '../../../fixtures/demo'
 const sections = { maps: 'Maps', constants: 'Constants', hex: 'Hex', changes: 'Diffs' } as const
 type Section = keyof typeof sections
 type Pop =
-  | 'library'
   | 'files'
   | 'copy'
   | 'definition'
@@ -559,11 +557,7 @@ export function App({ c }: { c: Controller }) {
           </div>
         )}
         <nav>
-          {s ? (
-            <button onClick={() => setPop('files')}>Files</button>
-          ) : (
-            <button onClick={() => setPop('library')}>Definitions</button>
-          )}
+          {s && <button onClick={() => setPop('files')}>Files</button>}
           <button aria-label="Theme and preferences" onClick={() => setPop('settings')}>
             {theme === 'dark' ? '☾' : '☀'} <span>Preferences</span>
           </button>
@@ -836,7 +830,6 @@ export function App({ c }: { c: Controller }) {
         <Dialog
           title={
             {
-              library: 'Definition library',
               files: 'Image files',
               definition: 'Definitions',
               copy: 'Copy across family',
@@ -851,7 +844,6 @@ export function App({ c }: { c: Controller }) {
           }
           close={close}
         >
-          {pop === 'library' && <Library c={c} onApply={close} />}
           {pop === 'files' && (
             <>
               <button onClick={() => handle(pick)}>Open BIN file</button>
@@ -1032,7 +1024,6 @@ export function App({ c }: { c: Controller }) {
               </button>
               <div class="buttons">
                 <button onClick={() => setPop('patches')}>Calibration patches</button>
-                <button onClick={() => setPop('library')}>Built-in library</button>
                 <button
                   onClick={() =>
                     handle(async () => {

@@ -9,13 +9,13 @@ Both hosts keep transport and writer-side checks. Tunerbro owns image editing, d
 | Source | Destination | Source symbols |
 | --- | --- | --- |
 | `webui/static/tune.js` | editor workspace, core values, history and families | `tuneRead`, `tuneWrite`, `tuneLimits`, `tuneCell`, `tunePlanes`, `tuneScale`, `tuneShown`, `tuneStored`, `tuneDiffers`, `tuneAxis`, `tuneFmt`, `tuneText`, `tuneUnit`, `tuneLabel`, `tuneHex`, `tuneType`, `tuneDims`, `tuneRegions`, `run`, `tuneFits`, `tuneIndex`, `tuneOpen`, `tuneSetMaps`, `tuneSetFamilies`, `tuneById`, `tuneMember`, `tuneFolded`, `tuneFamilyTarget`, `tuneRenderFamily`, `tuneOverlay`, `tuneOverlayData`, `tuneSetFlat`, `tunePickerOptions`, `tuneShowFamily`, `tuneRenderList`, `show`, `entry`, `item`, `family`, `group`, `tuneSelect`, `label`, `tuneFoldNote`, `tuneRange`, `tuneHeaderButton`, `tuneRenderTable`, `tunePaint`, `tuneRect`, `tuneSelected`, `tuneSetSelection`, `tuneDraw`, `value`, `tuneEdit`, `tuneSmooth`, `tuneRecount`, `tuneAfterEdit`, `tuneStep`, `tuneUpdateBar`, `tuneSetView`, `tuneNumber`, `tuneSetValue`, `tunePick`, `tuneSelectAll`, `at`, `tuneFinalize`, `tuneSave`, `tuneSend` |
-| `webui/static/tunedefs.js` | definition form, XDF/registry, patch controls | `tuneDefine`, `typeOf`, `group`, `field`, `text`, `number`, `choice`, `types`, `show`, `sync`, `fill`, `format`, `read`, `num`, `whole`, `address`, `shown`, `named`, `open`, `close`, `create`, `index`, `edit`, `save`, `remove`, `failure`, `download`, `apply`, `values`, `free`, `replacedNote`, `mismatch`, `size`, `before`, `load`, `applyBuiltin`, `downloadBuiltin`, `reset`, `tuneToggles`, `refresh`, `differs`, `write`, `change`, `row`, `render`, `order`, `edited`, `opened` |
+| `webui/static/tunedefs.js` | definition form, XDF import, patch controls | `tuneDefine`, `typeOf`, `group`, `field`, `text`, `number`, `choice`, `types`, `show`, `sync`, `fill`, `format`, `read`, `num`, `whole`, `address`, `shown`, `named`, `open`, `close`, `create`, `index`, `edit`, `save`, `remove`, `failure`, `download`, `apply`, `values`, `free`, `replacedNote`, `mismatch`, `size`, `before`, `load`, `applyBuiltin`, `downloadBuiltin`, `reset`, `tuneToggles`, `refresh`, `differs`, `write`, `change`, `row`, `render`, `order`, `edited`, `opened` |
 | `webui/static/tunehex.js` | editor virtual hex view | `tuneHexView`, `render`, `paint`, `selection`, `status`, `select`, `clamp`, `reveal`, `show`, `setDraft`, `reset` |
 | `webui/static/tuneplot.js` | editor canvas plot | `tunePlot`, `heat`, `theme`, `fit`, `range`, `ticks`, `markers`, `surface`, `project`, `U`, `V`, `T`, `label`, `beside`, `nice`, `curves`, `X`, `Y`, `colour`, `overlay`, `grid`, `color`, `corner`, `draw`, `pick` |
 | `webui/tune.go` | local editor open, definitions and patch controls, host-owned finalization | `serveTune`, `tuneOpenReply`, `finalized`, `serveBuiltinXDF` |
 | `webui/tune_test.go` | local editor open, definitions and patch controls, host-owned finalization regression suite | `openTune`, `TestTuneEditFinalizeWriteReadBack`, `TestTuneEndpointsAreOfflineAndGated`, `TestTuneXDFEndpoints`, `openTuneReply`, `headerImage`, `TestTuneOpenReportsTheBuiltinDefinition`, `TestTuneOpenReportsWhatSaveRefuses`, `TestTuneSavesEveryBuiltinCalibration`, `TestTuneBuiltinXDFDownload`, `TestIntegrationTuneStockImages`, `bank1`, `tunePackage`, `tuneToggles`, `tuneEdits`, `TestTuneToggleEndpoints`, `TestTuneAndWriteTrustSelfCheckedCalibrations` |
-| `internal/tune/builtin.go` | core/registry | `BuiltinFor`, `BuiltinNamed`, `Builtins`, `File`, `Calibrations`, `Original`, `parsed`, `Definition`, `Check`, `checkBuiltinLayout`, `builtinHeader`, `builtinInside`, `builtinSize` |
-| `internal/tune/builtin_test.go` | core/registry regression suite | `builtinImage`, `TestBuiltinIndex`, `TestBuiltinDefinitionIsShared`, `builtinPut`, `builtinLabels`, `builtinFixture`, `TestCheckBuiltinLayout`, `TestBuiltinsRefuseTheVirtualECUImage`, `builtinStockImages`, `TestBuiltinsOnStockImages`, `TestBuiltinsRefuseOtherBuilds`, `TestBuiltinsRefuseDisplacedImages`, `TestBuiltinsMatchTheTacomaRepo` |
+| `internal/tune/builtin.go` | layout validation for imported XDFs | `BuiltinFor`, `BuiltinNamed`, `Builtins`, `File`, `Calibrations`, `Original`, `parsed`, `Definition`, `Check`, `checkBuiltinLayout`, `builtinHeader`, `builtinInside`, `builtinSize` |
+| `internal/tune/builtin_test.go` | core/layout tests for imported definitions | `builtinImage`, `TestBuiltinIndex`, `TestBuiltinDefinitionIsShared`, `builtinPut`, `builtinLabels`, `builtinFixture`, `TestCheckBuiltinLayout`, `TestBuiltinsRefuseTheVirtualECUImage`, `builtinStockImages`, `TestBuiltinsOnStockImages`, `TestBuiltinsRefuseOtherBuilds`, `TestBuiltinsRefuseDisplacedImages`, `TestBuiltinsMatchTheTacomaRepo` |
 | `internal/tune/combined.go` | core/families | `shiftStyle`, `gearStyle`, `capital`, `Families` |
 | `internal/tune/combined_test.go` | core/families regression suite | `TestFamiliesResolveInEveryEngineXDF`, `TestFamilyRules` |
 | `internal/tune/defs.go` | core scanner profiles and synthetic fixtures | `Profiles`, `ProfileFor`, `axisValues`, `name`, `DemoMaps` |
@@ -38,12 +38,12 @@ Both hosts keep transport and writer-side checks. Tunerbro owns image editing, d
 | Source | Destination | Source symbols |
 | --- | --- | --- |
 | `webui/static/tune.js` | editor workspace, core values, history and families | `tuneRead`, `tuneWrite`, `tuneLimits`, `tuneCell`, `tunePlanes`, `tuneShown`, `tuneStored`, `tuneDiffers`, `tuneAxis`, `tuneFmt`, `tuneText`, `tuneUnit`, `tuneLabel`, `tuneHex`, `tuneType`, `tuneDims`, `tuneRegions`, `run`, `tuneFits`, `tuneIndex`, `tuneOpen`, `tuneSetMaps`, `tuneRenderList`, `show`, `group`, `inCat`, `tuneSelect`, `tuneRange`, `tuneHeaderButton`, `tuneRenderTable`, `tunePaint`, `tuneRect`, `tuneSelected`, `tuneSetSelection`, `tuneDraw`, `value`, `tuneEdit`, `tuneSmooth`, `tunePlaneName`, `tuneGrab`, `tuneTSV`, `tuneParseTSV`, `tunePasteData`, `tuneCopy`, `tunePaste`, `tuneRecount`, `tuneAfterEdit`, `tuneStep`, `tuneUpdateBar`, `tuneSetView`, `tuneNumber`, `tuneSetValue`, `tunePick`, `tuneSelectAll`, `at`, `tuneFinalize`, `tuneSave` |
-| `webui/static/tunedefs.js` | definition form, XDF/registry, patch controls | `tuneDefine`, `typeOf`, `group`, `field`, `text`, `number`, `choice`, `types`, `show`, `sync`, `fill`, `format`, `read`, `num`, `whole`, `address`, `shown`, `named`, `open`, `close`, `create`, `index`, `edit`, `save`, `remove`, `failure`, `download`, `load`, `values`, `free`, `reset` |
+| `webui/static/tunedefs.js` | definition form, XDF import, patch controls | `tuneDefine`, `typeOf`, `group`, `field`, `text`, `number`, `choice`, `types`, `show`, `sync`, `fill`, `format`, `read`, `num`, `whole`, `address`, `shown`, `named`, `open`, `close`, `create`, `index`, `edit`, `save`, `remove`, `failure`, `download`, `load`, `values`, `free`, `reset` |
 | `webui/static/tunehex.js` | editor virtual hex view | `tuneHexView`, `render`, `paint`, `selection`, `status`, `select`, `clamp`, `reveal`, `show`, `setDraft`, `reset` |
 | `webui/static/tunepatches.js` | core patches and editor controls | `esc`, `parseHex`, `eq`, `detect`, `apply`, `render`, `load` |
 | `webui/static/tuneplot.js` | editor canvas plot | `tunePlot`, `heat`, `theme`, `fit`, `range`, `ticks`, `markers`, `surface`, `project`, `U`, `V`, `T`, `label`, `beside`, `nice`, `curves`, `X`, `Y`, `colour`, `draw`, `pick` |
 | `webui/tune.go` | local editor open, definitions and patch controls, host-owned finalization | `tuneXDF`, `serveTune` |
-| `internal/tune/builtins.go` | core/registry Yamaha supplements | `BuiltinMaps` |
+| `internal/tune/builtins.go` | host-only built-ins | `BuiltinMaps` |
 | `internal/tune/combined.go` | core/families | `seq`, `CombinedMaps`, `Categorize`, `combineFamily`, `slug` |
 | `internal/tune/patches.go` | core/patches | `enabled`, `disabled`, `Patches`, `DetectAt`, `Detect`, `Apply`, `bytesEqual` |
 | `internal/tune/patches_test.go` | core/patches regression suite | `stockImage`, `TestPatchesWellFormed`, `TestDetectApplyRoundTrip`, `TestApplyRefusesWrongImage` |
@@ -56,12 +56,12 @@ Both hosts keep transport and writer-side checks. Tunerbro owns image editing, d
 
 | Host route | Local boundary |
 | --- | --- |
-| POST /api/tune/open | mount handle opens bytes, worker identifies platform, scans and checks the built-in pack |
+| POST /api/tune/open | mount handle opens bytes, worker identifies platform, scans supported headers and accepts a user-supplied definition |
 | POST /api/tune/finalize | retire from the editor, keep checksum correction in the flashing host |
 | POST /api/tune/xdf/import and /export | XDF reader and writer |
-| GET /api/tune/xdf (Yamaha) | static bundled definition |
+| GET /api/tune/xdf (Yamaha) | user-supplied definition |
 | GET /api/tune/patches (Yamaha) | local patch catalogue |
-| GET /api/tune/xdf/builtin | lazily load a static pack by manifest entry |
+| GET /api/tune/xdf/builtin | host-only route |
 | POST /api/tune/toggles, /apply and /revert | patch inspection and atomic application, owner-supplied CUW decoding deferred |
 
 The reference web editor provides UX comparisons only. No code from it is included.

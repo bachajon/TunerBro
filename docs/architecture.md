@@ -6,12 +6,12 @@ A BIN is a fixed-length byte array. An edit session retains the original, a work
 
 | Package | Responsibility |
 | --- | --- |
-| `@tunerbro/core` | DOM-free storage formats, expressions, native definitions, parsers, address translation, scanner, registry, edits, family matching, comparison primitives and verified patch targets |
+| `@tunerbro/core` | DOM-free storage formats, expressions, native definitions, parsers, address translation, scanner, layout validation, edits, family matching, comparison primitives and verified patch targets |
 | `@tunerbro/editor` | Shadow DOM mount, local worker, file and definition pickers, map list, table, canvas plot, hex view, comparisons and save review |
 | `apps/site` | Standalone entry point, install manifest, app icons and scoped service worker |
 | `fixtures` | Generated test inputs, neutral demo response surface, synthetic A2L cases and the optional loopback test driver |
 
-The browser needs a static HTTP origin. ESM and classic-script bundles resolve their worker, CSS, fonts and packs relative to their own URL. Hosts can override the asset directory at mount. The standalone site registers its own service worker. An embed loads its assets under the host's normal fetch and caching rules.
+The browser needs a static HTTP origin. ESM and classic-script bundles resolve their worker, CSS and fonts relative to their own URL. Hosts can override the asset directory at mount. The standalone site registers its own service worker. An embed loads its assets under the host's normal fetch and caching rules.
 
 ## Files and maps
 
@@ -19,7 +19,7 @@ XDF, A2L and native JSON share an item model. A cell's file offset combines the 
 
 The versioned native schema validates imported JSON in the parsing worker. Its precompiled validator runs without runtime code generation. After import, the editor checks unique IDs and address bounds against the open image. The format retains source-specific metadata, categories, conversions and import diagnostics. Regenerate the validator after changing the schema with `node scripts/compile-schema.mjs`. [Native JSON schema](../packages/core/schema/definition-v1.schema.json) · [Definition formats](definitions.md)
 
-An opening worker identifies the platform, reads the selected definition pack and scans supported Denso headers. The file parser accepts selected local sidecars for A2L includes. Expensive parsing, definition export and the Diffs index run in workers. Large parsed item lists cross the worker boundary in chunks. Cancelling an import terminates the worker. The editor replaces its session or definition only after the new result validates. Ordinary table and hex reads access the working byte array directly.
+An opening worker identifies the platform and scans supported Denso headers. The file parser accepts selected local sidecars for A2L includes. Expensive parsing, definition export and the Diffs index run in workers. Large parsed item lists cross the worker boundary in chunks. Cancelling an import terminates the worker. The editor replaces its session or definition only after the new result validates. Ordinary table and hex reads access the working byte array directly.
 
 ## UI and dependencies
 

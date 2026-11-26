@@ -7,7 +7,7 @@ import type { DefinitionPack, MapItem } from './model';
 import { applyPatch, describePatch, patchState, resolveTablePatch, yamahaPatches, type PatchImage, type TablePatchDefinition } from './patches';
 import { yamaha } from './platforms';
 import { EditSession } from './session';
-import { builtinFor, loadBuiltin } from './registry';
+import { hostCheckout } from '../../../fixtures/host';
 import { families, familyPairs, copyFamily } from './families';
 import { cellOffset } from './values';
 import { parseXdf } from './xdf';
@@ -205,9 +205,9 @@ describe('named-table package sources', () => {
 
 // Exercise the same table memberships and moved source layouts as the Go
 // toggles suite, with made-up values for every target and source byte.
-async function generatedBuiltin(calibration: string): Promise<PatchImage> {
-  const entry = builtinFor(calibration)!;
-  const pack = parseXdf(await readFile(new URL('../packs/' + entry.file, import.meta.url)));
+async function generatedPatchImage(calibration: string): Promise<PatchImage> {
+  const file = calibration === donorId ? '89663-04C21.xdf' : '89663-04B31-04B33.xdf';
+  const pack = parseXdf(await readFile(join(hostCheckout('toyota')!, 'internal/tune/xdfs', file)));
   const bytes = new Uint8Array(pack.regionSize!);
   bytes.set(Buffer.from(calibration.padEnd(17)), 0x100c);
   const view = new DataView(bytes.buffer);
@@ -231,7 +231,7 @@ function ownedBytes(m: MapItem) {
   return [...owned].sort((a,b) => a-b);
 }
 
-it('resolves the two Toyota update sets on their actual built-in XDFs using synthetic bytes', async () => {
+it.skipIf(!hostCheckout('toyota'))('resolves the two Toyota update sets on local XDFs using synthetic bytes', async () => {
   const tsb = [
     ...['1st','2nd','3rd','4th','5th','6th'].map(gear => 'Pedal response B normal: ' + gear),
     ...['0 normal D','2 cold/degraded','8 [dormant]','9 hot ATF'].map(bank => 'Bank ' + bank + ': 5-6 upshift'),
@@ -241,9 +241,9 @@ it('resolves the two Toyota update sets on their actual built-in XDFs using synt
   const power = ['1-2 upshift','2-3 upshift','3-4 upshift','4-5 upshift','5-6 upshift',
     '2-1 downshift','3-2 downshift','4-3 downshift','5-4 downshift','6-5 downshift'].map(line => 'Bank 1 ECT PWR: ' + line);
   for (const [names, useHashes] of [[tsb,true], [power,false]] as const) {
-    const opened = await generatedBuiltin(baseId);
-    const donor = await generatedBuiltin(useHashes ? stockId : donorId);
-    const stock = await generatedBuiltin(stockId);
+    const opened = await generatedPatchImage(baseId);
+    const donor = await generatedPatchImage(useHashes ? stockId : donorId);
+    const stock = await generatedPatchImage(stockId);
     const hashes: Record<string,string> = {};
     let changes = 0;
     for (const [i, title] of names.entries()) {
@@ -294,10 +294,9 @@ describe.skipIf(!root)('local Ténéré family copy', () => {
     if (!plain) throw new Error('Missing the local Yamaha application image');
     const full = new Uint8Array(0x200000);
     full.set(plain, 0x10000);
+    const pack = parseXdf(await readFile(join(root!, 'tenere', 'tenere.xdf')));
     for (const image of [plain, full]) {
       const detection = yamaha.detect(image)!;
-      const entry = builtinFor(detection.calibrationId)!;
-      const pack = await loadBuiltin(entry, file => readFile(new URL('../packs/' + file, import.meta.url)), image);
       const family = families(pack.items).find(f => f.name === 'Electronic throttle valve')!;
       expect(family.members).toHaveLength(28);
       const pairs = familyPairs(family, family.dims.indexOf('Mode'), 'Mode 3', 'Mode 1');

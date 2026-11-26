@@ -4,7 +4,7 @@ import type { DefinitionPack, MapItem } from './model'
 import { EditSession, type Span } from './session'
 import { toyotaCalibration } from './platforms/toyota'
 import { yamaha } from './platforms/yamaha'
-import { checkBuiltinLayout } from './registry'
+import { checkToyotaLayout } from './layout'
 
 export interface PatchRegion {
   offset: number
@@ -70,10 +70,7 @@ function validateTarget(image: Uint8Array, target: PatchSpec['target'], delta: n
   } else {
     if (toyotaCalibration(image) !== target.calibration)
       throw new Error('The patch requires ' + target.calibration + '.')
-    const refusal = checkBuiltinLayout(target.pack, image, {
-      platform: 'toyota',
-      definitionOffset: delta,
-    })
+    const refusal = checkToyotaLayout(target.pack, image, delta)
     if (refusal) throw new Error(refusal)
   }
 }
@@ -166,7 +163,7 @@ export interface TablePatchDefinition {
 function checkImage(source: PatchImage, expected: string) {
   if (toyotaCalibration(source.bytes) !== expected)
     throw new Error('The patch source must contain ' + expected + '.')
-  const refusal = checkBuiltinLayout(source.pack, source.bytes, { platform: 'toyota' })
+  const refusal = checkToyotaLayout(source.pack, source.bytes)
   if (refusal) throw new Error(refusal)
 }
 

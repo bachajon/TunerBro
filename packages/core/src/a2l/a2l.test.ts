@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { hostXdfs } from '../../../../fixtures/host'
 import { parseXdf } from '../xdf'
 import type { DefinitionPack } from '../model'
 import {
@@ -185,52 +186,47 @@ describe('A2L import', () => {
   })
 })
 
-const packs = fileURLToPath(new URL('../../packs/', import.meta.url))
 const syntheticImage = new Uint8Array(0x200000)
 for (let i = 0; i < syntheticImage.length; i++) syntheticImage[i] = (i * 37 + (i >>> 8) * 13) & 255
 const view = dataView(syntheticImage)
-describe('portable A2L from shipped definitions', () => {
-  for (const file of readdirSync(packs)
-    .filter((f) => f.endsWith('.xdf'))
-    .sort()) {
-    it(file, () => {
-      const source = parseXdf(readFileSync(packs + file))
-      const addressOffset = file === 'tenere.xdf' ? 0x10000 : 0
-      const { text } = exportA2l(source, { addressOffset })
-      const result = parseA2l(text, { addressOffset: -addressOffset })
-      expect(result.diagnostics).toEqual([])
-      expect(result.items).toHaveLength(source.items.length)
-      if (file === 'tenere.xdf') expect(text).toMatch(/0x1BDC64\b/)
-      for (let i = 0; i < source.items.length; i++) {
-        const a = source.items[i],
-          b = result.items[i]
-        expect([b.name, b.address, b.data.offset, b.kind, b.x.count, b.y.count]).toEqual([
-          a.name,
-          a.address,
-          a.data.offset,
-          a.kind,
-          a.x.count,
-          a.y.count,
-        ])
-        for (const key of ['x', 'y'] as const) {
-          for (let j = 0; j < a[key].count; j++) {
-            if (!Object.is(axisValue(view, a[key], j), axisValue(view, b[key], j)))
-              throw Error(a.name + ' ' + key + ' axis point ' + j)
-          }
+for (const { file, path } of [...hostXdfs('toyota'), ...hostXdfs('yamaha')]) {
+  it('round-trips a local XDF through A2L: ' + file, () => {
+    const source = parseXdf(readFileSync(path))
+    const addressOffset = file === 'tenere.xdf' ? 0x10000 : 0
+    const { text } = exportA2l(source, { addressOffset })
+    const result = parseA2l(text, { addressOffset: -addressOffset })
+    expect(result.diagnostics).toEqual([])
+    expect(result.items).toHaveLength(source.items.length)
+    if (file === 'tenere.xdf') expect(text).toMatch(/0x1BDC64\b/)
+    for (let i = 0; i < source.items.length; i++) {
+      const a = source.items[i],
+        b = result.items[i]
+      expect([b.name, b.address, b.data.offset, b.kind, b.x.count, b.y.count]).toEqual([
+        a.name,
+        a.address,
+        a.data.offset,
+        a.kind,
+        a.x.count,
+        a.y.count,
+      ])
+      for (const key of ['x', 'y'] as const) {
+        for (let j = 0; j < a[key].count; j++) {
+          if (!Object.is(axisValue(view, a[key], j), axisValue(view, b[key], j)))
+            throw Error(a.name + ' ' + key + ' axis point ' + j)
         }
-        for (let y = 0; y < a.y.count; y++)
-          for (let x = 0; x < a.x.count; x++) {
-            const off = cellOffset(a, y, x)
-            if (
-              off !== cellOffset(b, y, x) ||
-              !Object.is(readCell(view, a, off), readCell(view, b, off))
-            )
-              throw Error(a.name + ' cell ' + x + ',' + y)
-          }
       }
-    })
-  }
-})
+      for (let y = 0; y < a.y.count; y++)
+        for (let x = 0; x < a.x.count; x++) {
+          const off = cellOffset(a, y, x)
+          if (
+            off !== cellOffset(b, y, x) ||
+            !Object.is(readCell(view, a, off), readCell(view, b, off))
+          )
+            throw Error(a.name + ' cell ' + x + ',' + y)
+        }
+    }
+  })
+}
 
 it('reads alternating Y keys and rows in the order given by the layout positions', () => {
   const image = Uint8Array.of(100, 0, 7, 0, 8, 0, 200, 0, 10, 0, 12, 0, 232, 3, 11, 0, 13, 0)

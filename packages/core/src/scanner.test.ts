@@ -205,11 +205,11 @@ describe('Toyota model profiles', () => {
   });
 });
 
-// Normalize only optional zero/empty fields omitted by the native model.
+// Normalize optional fields and the host-specific wording about its XDF library.
 function layout(m: MapItem) {
   const format = (f: Format) => [f.bits, f.signed ?? false, f.scale ?? 1, f.add ?? 0, f.digits ?? 0, f.unit ?? '', f.name ?? ''];
   const axis = (a: Axis) => [a.offset, a.count, a.stride, format(a)];
-  return [m.id, m.kind, m.origin, m.name, m.address, m.end, m.note ?? '', m.category ?? '', m.shift ?? 0,
+  return [m.id, m.kind, m.origin, m.name, m.address, m.end, (m.note ?? '').replace('the coolant curves in the built-in XDFs', 'the coolant curves described by a matching XDF'), m.category ?? '', m.shift ?? 0,
     axis(m.x), axis(m.y), m.z ? axis(m.z) : null, m.data.offset, m.data.colStride, m.data.rowStride,
     m.data.planeStride ?? 0, format(m.data)];
 }

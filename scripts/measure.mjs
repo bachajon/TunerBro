@@ -5,26 +5,21 @@ import { readFile, readdir } from 'node:fs/promises'
 import { cpus } from 'node:os'
 import { chromium } from '@playwright/test'
 import { serve } from '../tests/e2e/serve.mjs'
-import { parseXdf } from '../packages/core/src/xdf/index.ts'
+import { writeXdf } from '../packages/core/src/xdf/index.ts'
+import { demo } from '../fixtures/demo.ts'
 
-const packFile = new URL('../packages/core/packs/89663-04B31-04B33.xdf', import.meta.url)
-const xdf = await readFile(packFile)
-const pack = parseXdf(xdf)
-const bytes = new Uint8Array(pack.regionSize)
-const view = new DataView(bytes.buffer)
-bytes.set(Buffer.from('89663-04B31-'.padEnd(17)), 0x100c)
-bytes.set(bytes.subarray(0x1000,0x1024), bytes.length-36)
-for (const m of pack.items) if (!m.x.labels && m.x.bits === 16) {
-  view.setUint16(m.x.offset-4, m.x.count,!m.x.big)
-  if (!m.y.labels) view.setUint16(m.x.offset-2,m.y.count,!m.x.big)
-}
+const sample = demo()
+const pack = sample.pack
+const bytes = new Uint8Array(0x200000)
+bytes.set(sample.bytes)
+const xdf = writeXdf({ ...pack, regionSize: bytes.length })
 const base = new URL('../apps/site/dist/embed/', import.meta.url)
 const bundles = {}
 for (const name of (await readdir(base)).filter(n => /\.(?:js|css)$/.test(n))) {
   const input = await readFile(new URL(name, base))
   bundles[name] = { bytes: input.length, gzip: gzipSync(input).length }
 }
-const report = { hardware: cpus()[0]?.model, inputBytes: bytes.length, xdfBytes: xdf.length, maps: pack.items.length, bundles, openMs: [], repaintMs: [], editMs: [], browser: '', a2l: undefined }
+const report = { hardware: cpus()[0]?.model, inputBytes: bytes.length, xdfBytes: Buffer.byteLength(xdf), maps: pack.items.length, bundles, openMs: [], repaintMs: [], editMs: [], browser: '', a2l: undefined }
 const server = await serve()
 const browser = await chromium.launch()
 report.browser = browser.version()
@@ -36,7 +31,7 @@ try {
     // Use a browser-local File and the normal file input change event. Read
     // the model's first drawn cell, then wait two RAFs to include layout/paint.
     const ms = await page.getByLabel('Open calibration image').evaluate(async (input, data) => {
-      const decoded = Uint8Array.from(atob(data), char => char.charCodeAt(0))
+      const decoded = Uint8Array.from(atob(data.bin), char => char.charCodeAt(0))
       const file = new File([decoded], 'synthetic-2m.bin')
       const dt = new DataTransfer()
       dt.items.add(file); input.files = dt.files
@@ -44,13 +39,22 @@ try {
       const start = performance.now()
       input.dispatchEvent(new Event('change', { bubbles: true }))
       const timeout = start + 5000
+      while (!shadow.querySelector('.work-actions')) {
+        if (performance.now() > timeout) throw Error('Timed out waiting for the BIN to open')
+        await new Promise(resolve => requestAnimationFrame(resolve))
+      }
+      const definitions = shadow.querySelector('input[aria-label="Load definition files"]')
+      const selected = new DataTransfer()
+      selected.items.add(new File([data.xdf], 'bench.xdf'))
+      definitions.files = selected.files
+      definitions.dispatchEvent(new Event('change', { bubbles: true }))
       while (!shadow.querySelector('td[role=gridcell]')) {
         if (performance.now() > timeout) throw Error('Timed out waiting for the first rendered cell')
         await new Promise(resolve => requestAnimationFrame(resolve))
       }
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       return performance.now() - start
-    }, Buffer.from(bytes).toString('base64'))
+    }, {bin: Buffer.from(bytes).toString('base64'), xdf})
     report.openMs.push(ms)
     if (i === 0) {
       // Import a 30×30 map with generated data into the same image.

@@ -210,7 +210,7 @@ function nameMaps(view: DataView, maps: MapItem[]) {
       'The code picks one of the three maps by two RAM values and keys the rows 0, 1180 and 2359 by a third; ' +
       'none is identified yet. The Tacoma XDFs leave it out as emissions-relevant. ' +
       'Traced in the 04B31 code and matched in the other calibrations by its axes; not confirmed on a vehicle. ' +
-      'It is not the idle target: that is the warm base byte table and the coolant curves in the built-in XDFs.'
+      'It is not the idle target: that is the warm base byte table and the coolant curves described by a matching XDF.'
     if (m.shift) m.note += ' Output = cell >> ' + m.shift + '.'
     Object.assign(m.x, { scale: 0.625, digits: 1, unit: '°C', name: 'Coolant temperature' })
     m.y.name = 'Row key'

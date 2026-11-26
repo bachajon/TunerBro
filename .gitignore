@@ -10,6 +10,11 @@
 *.zv
 *.ZV
 
+# User-supplied definitions stay local. The A2L parser fixtures are synthetic.
+*.[xX][dD][fF]
+*.[aA]2[lL]
+!fixtures/a2l/*.a2l
+
 node_modules/
 dist/
 coverage/

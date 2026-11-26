@@ -120,6 +120,13 @@ test('downloads the same bytes from an unknown platform through the standard ima
 })
 
 test('keeps the subpath app available offline and opens the synthetic demo after reload', async ({ page, context }) => {
+  // Simulate a previous version that cached a definition during installation.
+  await page.goto('/examples/plain-host/')
+  await page.evaluate(async () => {
+    const scope = new URL('/pages/tunerbro/', location.href)
+    const old = await caches.open('tunerbro:' + scope.href + ':previous-release')
+    await old.put(new URL('embed/packs/tenere.xdf', scope), new Response('old pack'))
+  })
   await page.goto('/pages/tunerbro/')
   await expect(page.getByRole('button', { name: 'Open demo' })).toBeVisible()
   await page.evaluate(async () => {
@@ -129,6 +136,15 @@ test('keeps the subpath app available offline and opens the synthetic demo after
       await new Promise<void>(resolve => navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true }))
     }
   })
+  const cacheState = await page.evaluate(async () => {
+    const prefix = 'tunerbro:' + (await navigator.serviceWorker.ready).scope + ':'
+    const names = (await caches.keys()).filter(name => name.startsWith(prefix))
+    const files = (await Promise.all(names.map(async name => (await caches.open(name)).keys()))).flat()
+    return {names, vehicles: files.map(file => file.url).filter(url => /\/packs\/|\.(?:xdf|a2l|bin)$/i.test(url))}
+  })
+  expect(cacheState.names).toHaveLength(1)
+  expect(cacheState.names[0]).not.toContain('previous-release')
+  expect(cacheState.vehicles).toEqual([])
   await context.setOffline(true)
   await page.reload()
   await page.getByRole('button', { name: 'Open demo' }).click()

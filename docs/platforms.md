@@ -1,12 +1,12 @@
 # Platform recognition and address mapping
 
-The editor identifies calibration images to select definitions and translate addresses. A BIN can still be opened and edited when its platform is unknown. Downloading a BIN returns the opened image plus the user's edits, preserving every byte outside the edits.
+The editor identifies calibration images to translate definition addresses and identify supported scan layouts. A BIN can still be opened and edited when its platform is unknown. Downloading a BIN returns the opened image plus the user's edits, preserving every byte outside the edits.
 
 ## Yamaha Denso RH850
 
-The full image is 2 MiB. A plain application BIN holds the last `0x1F0000` bytes of the full image. Both contain the little-endian start and end address markers `0x10000` and `0x1FFEF7` at memory address `0x1FFEF0`. Matching these markers establishes the geometry. The Ténéré definition additionally requires the adjacent calibration and model identifiers at memory address `0x1FFD08` and the definition’s layout checks.
+The full image is 2 MiB. A plain application BIN holds the last `0x1F0000` bytes of the full image. Both contain the little-endian start and end address markers `0x10000` and `0x1FFEF7` at memory address `0x1FFEF0`. Matching these markers establishes the geometry. Ténéré identification additionally uses the adjacent calibration and model identifiers at memory address `0x1FFD08`.
 
-| Image shape | Memory address of file byte 0 | Offset added to an address in the bundled XDF |
+| Image shape | Memory address of file byte 0 | Offset added to an application-relative XDF address |
 | --- | ---: | ---: |
 | Full | 0 | 0x10000 |
 | Plain application | 0x10000 | 0 |
@@ -15,9 +15,9 @@ For example, the first throttle-response table at XDF offset `0x1ADC64` is at me
 
 ## Toyota Denso Gen-2
 
-The reference 2019 Tacoma 3.5 L Gen-2 ECM is also identified as RH850 in YotaFlash. Its calibration tables use a different layout from the Yamaha tables. The Toyota scanner reads Toyota record headers. The Yamaha platform selects a matching definition for known software. [Map-discovery research](rh850-map-discovery.md)
+The reference 2019 Tacoma 3.5 L Gen-2 ECM is also identified as RH850 in YotaFlash. Its calibration tables use a different layout from the Yamaha tables. The Toyota scanner reads Toyota record headers. The Yamaha detector supplies the flash base for an imported definition. [Map-discovery research](rh850-map-discovery.md)
 
-The module’s 17-byte, space-padded calibration field begins at `0x100C`. The platform recognizes 13 engine and five gearbox calibrations by their exact ID and size. An unlisted calibration with a valid module ID and size provides structural context for scanning. The registry requires the correct calibration and checks the structure of the selected definition against the opened bytes.
+The module’s 17-byte, space-padded calibration field begins at `0x100C`. The platform recognizes 13 engine and five gearbox calibrations by their exact ID and size. An unlisted calibration with a valid module ID and size provides structural context for scanning. Importing a Toyota XDF checks its structure against the opened bytes.
 
 | Module | ID prefix | Image size | Address of file byte 0 |
 | --- | --- | --- | ---: |

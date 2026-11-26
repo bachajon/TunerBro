@@ -30,15 +30,13 @@ packages/core/src/scanner.ts                YotaFlash internal/tune/tune.go and 
 packages/core/src/patches.ts                YamaFlash internal/tune/patches.go and YotaFlash internal/tune/toggles.go
 packages/core/src/platforms/                YotaFlash internal/firmware/checksum.go and YamaFlash internal/yamaha/yamaha.go
 packages/core/src/xdf/                      internal/tune/xdf.go in both hosts
-packages/core/src/registry/                 YotaFlash internal/tune/builtin.go and YamaFlash internal/tune/builtins.go
-packages/core/packs/                        YotaFlash internal/tune/xdfs and YamaFlash internal/tune/tenere.xdf
+packages/core/src/layout.ts                 YotaFlash internal/tune/builtin.go (layout checks)
 examples/plain-host/style.css               YamaFlash webui/static/style.css
 
 packages/editor/src/Grid.tsx                both hosts webui/static/tune.js
 packages/editor/src/Plot.tsx                both hosts webui/static/tuneplot.js
 packages/editor/src/{Inspector,Changes}.tsx both hosts webui/static/tunehex.js and tunedefs.js
 packages/editor/src/editor.css              both hosts webui/src/style.css (palette)
-packages/core/packs/a2l/                    generated from the owner-authored XDF assets listed in packs/README.md
 
 The GitHub mark in packages/editor/src/Landing.tsx is from Primer Octicons
 (https://github.com/primer/octicons), under the MIT license above.

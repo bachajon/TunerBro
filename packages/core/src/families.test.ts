@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { expect, it } from 'vitest'
 import { families, familyPairs } from './families'
 import type { MapItem } from './model'
-import { builtinPacks } from './registry'
+import { hostXdfs } from '../../../fixtures/host'
 import { parseXdf } from './xdf'
 
 const engine = {
@@ -40,54 +40,55 @@ function combinations(options: string[][]): string[][] {
   )
 }
 
-it.each(builtinPacks)(
-  'resolves the exact family dimensions, members and sparse coordinates in $file',
-  async (entry) => {
-    const { items } = parseXdf(await readFile(new URL('../packs/' + entry.file, import.meta.url)))
-    const expected =
-      entry.platform === 'yamaha'
-        ? yamaha
-        : entry.file.startsWith('89665-')
-          ? {}
-          : items.length < 100
-            ? manual
-            : {
-                ...automatic,
-                ...(['89663-04B81-04B82-04B83.xdf', '89663-04C21.xdf'].includes(entry.file)
-                  ? { 'Cruise upshift hold': [5] }
-                  : {}),
-              }
-    const resolved = families(items)
-    expect(
-      Object.fromEntries(resolved.map((f) => [f.name, f.options.map((o) => o.length)])),
-    ).toEqual(expected)
-    const used = new Set<string>()
-    const byId = new Map(items.map((item) => [item.id, item]))
-    for (const f of resolved) {
-      const occupied = new Set(f.members.map((m) => m.coords.join(' · ')))
-      const missing = combinations(f.options)
-        .map((c) => c.join(' · '))
-        .filter((c) => !occupied.has(c))
-      expect(missing, f.name).toEqual(holes[f.name] ?? [])
-      expect(f.members.length + missing.length).toBe(f.options.reduce((n, o) => n * o.length, 1))
-      for (const m of f.members) {
-        expect(byId.get(m.item.id)).toBe(m.item)
-        expect(used.has(m.item.id)).toBe(false)
-        used.add(m.item.id)
-        if (f.overlay) {
-          expect(m.item.kind).toBe('table')
-          expect(m.item.y.count).toBe(1)
-          expect(m.item.z).toBeUndefined()
+for (const entry of [...hostXdfs('toyota'), ...hostXdfs('yamaha')])
+  it(
+    'resolves the exact family dimensions, members and sparse coordinates in ' + entry.file,
+    async () => {
+      const { items } = parseXdf(await readFile(entry.path))
+      const expected =
+        entry.platform === 'yamaha'
+          ? yamaha
+          : entry.file.startsWith('89665-')
+            ? {}
+            : items.length < 100
+              ? manual
+              : {
+                  ...automatic,
+                  ...(['89663-04B81-04B82-04B83.xdf', '89663-04C21.xdf'].includes(entry.file)
+                    ? { 'Cruise upshift hold': [5] }
+                    : {}),
+                }
+      const resolved = families(items)
+      expect(
+        Object.fromEntries(resolved.map((f) => [f.name, f.options.map((o) => o.length)])),
+      ).toEqual(expected)
+      const used = new Set<string>()
+      const byId = new Map(items.map((item) => [item.id, item]))
+      for (const f of resolved) {
+        const occupied = new Set(f.members.map((m) => m.coords.join(' · ')))
+        const missing = combinations(f.options)
+          .map((c) => c.join(' · '))
+          .filter((c) => !occupied.has(c))
+        expect(missing, f.name).toEqual(holes[f.name] ?? [])
+        expect(f.members.length + missing.length).toBe(f.options.reduce((n, o) => n * o.length, 1))
+        for (const m of f.members) {
+          expect(byId.get(m.item.id)).toBe(m.item)
+          expect(used.has(m.item.id)).toBe(false)
+          used.add(m.item.id)
+          if (f.overlay) {
+            expect(m.item.kind).toBe('table')
+            expect(m.item.y.count).toBe(1)
+            expect(m.item.z).toBeUndefined()
+          }
+        }
+        if (missing.length) {
+          const destination = missing[0].split(' · ')[0]
+          const fullSource = f.options[0].find((set) => set !== destination)!
+          expect(() => familyPairs(f, 0, fullSource, destination)).toThrow('Missing destination')
         }
       }
-      if (missing.length) {
-        const destination = missing[0].split(' · ')[0]
-        const fullSource = f.options[0].find((set) => set !== destination)!
-        expect(() => familyPairs(f, 0, fullSource, destination)).toThrow('Missing destination')
-      }
-    }
-  },
-)
+    },
+  )
 
 it('keeps shift pairs together and excludes values, singleton families and duplicate coordinates', () => {
   const table = (id: string, name: string, kind: MapItem['kind'] = 'table'): MapItem => ({

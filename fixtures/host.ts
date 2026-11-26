@@ -3,6 +3,7 @@
 // exchange in-memory requests with its Tune page. No opened images go to disk.
 import { execFile, spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { readdirSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -15,6 +16,17 @@ export type HostPost = (path: string, body: Uint8Array) => Promise<Response>;
 
 export function hostCheckout(kind: HostKind): string | undefined {
   return kind === 'toyota' ? process.env.TUNERBRO_YOTAFLASH : process.env.TUNERBRO_YAMAFLASH;
+}
+
+// Optional parity fixtures are read directly from a supplied host checkout.
+export function hostXdfs(platform: HostKind) {
+  const root = hostCheckout(platform)
+  if (!root) return []
+  const dir = join(root, 'internal/tune', platform === 'toyota' ? 'xdfs' : '')
+  return readdirSync(dir)
+    .filter(file => platform === 'yamaha' ? file === 'tenere.xdf' : file.endsWith('.xdf'))
+    .sort()
+    .map(file => ({ platform, file, path: join(dir, file) }))
 }
 
 export async function withHost<T>(kind: HostKind, fn: (post: HostPost, base: string) => Promise<T>): Promise<T> {

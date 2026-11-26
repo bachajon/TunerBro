@@ -95,7 +95,7 @@ export function Landing({ onOpen, onDemo }: { onOpen: () => void; onDemo: () => 
             <br />
             workbench<span>.</span>
           </h1>
-          <p>Open a BIN, edit its maps and save your changes on this device.</p>
+          <p>Open your BIN and its definition, edit the maps and save your changes on this device.</p>
           <div class="hero-actions">
             <button class="primary" onClick={onOpen}>
               <svg
@@ -194,7 +194,7 @@ export function Landing({ onOpen, onDemo }: { onOpen: () => void; onDemo: () => 
         <div class="format-row">
           <article>
             <h3>XDF</h3>
-            <p>Open TunerPro definitions or use a matching built-in pack.</p>
+            <p>Load a TunerPro definition from your device.</p>
           </article>
           <article>
             <h3>A2L</h3>

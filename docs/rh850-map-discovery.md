@@ -19,7 +19,7 @@ TunerBro has two reference vehicles in this investigation. YotaFlash identifies 
 | --- | --- | --- |
 | DensoToXDF, automatic offset | No descriptor table found | No descriptor table found |
 | TunerBro’s Toyota header scanner, calibration ID withheld | 311 candidates. Four had the exact data offset and dimensions of a table in the supplied XDF. | Zero candidates in the Toyota search window. The known response family is outside that window. |
-| Shipped XDF as a reference | 307 tables, including curves, and 23 constants | 119 tables, including curves, and one scalar |
+| Local XDF as a reference | 307 tables, including curves, and 23 constants | 119 tables, including curves, and one scalar |
 
 The upstream DensoToXDF program also recovered all five descriptors from a synthetic positive control in its documented format. The Toyota scanner looks for a narrower set of records than the XDF covers, and the XDF describes a subset of the image. Consequently 311 is a candidate count, and the four exact matches do not establish scanner precision. These are two individual builds. [Toyota scanner](../packages/core/src/scanner.ts)
 

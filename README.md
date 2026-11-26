@@ -13,19 +13,18 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed in the terminal. `npm run build` creates the standalone site in `apps/site/dist` and the embeddable bundle in `packages/editor/dist`. `npm run preview` serves an existing build. The static site works at a domain root or a nested path. A first visit on localhost or HTTPS caches the app, fonts and built-in definitions for offline use.
+Open the local URL printed in the terminal. `npm run build` creates the standalone site in `apps/site/dist` and the embeddable bundle in `packages/editor/dist`. `npm run preview` serves an existing build. The static site works at a domain root or a nested path. A first visit on localhost or HTTPS caches the app, fonts and synthetic demo for offline use.
 
 ## Definitions
 
-The library has 14 Toyota XDFs and one Yamaha XDF, with an A2L conversion for every pack. The converter checks the resulting A2L by importing it again and comparing the native models. The optional address offset translates source addresses into ECU memory addresses.
+The synthetic demo is the only included calibration. For your own BIN, open **Definitions** and select a matching XDF, A2L or native JSON file from your device. The converter checks the resulting A2L by importing it again and comparing the native models. The optional address offset translates source addresses into ECU memory addresses.
 
 ```sh
-npm run convert:packs
 npm run convert:xdf -- input.xdf output.a2l
 npm run convert:xdf -- input.xdf output.a2l --address-offset 0x10000
 ```
 
-[Converted A2L files](packages/core/packs/a2l/) · [Source pack provenance](packages/core/packs/README.md) · [Converter research](docs/converter-research.md) · [A2L compatibility](docs/a2l.md) · [Matching sample BINs and definitions](docs/sample-files.md)
+[Converter research](docs/converter-research.md) · [A2L compatibility](docs/a2l.md) · [Matching sample BINs and definitions](docs/sample-files.md)
 
 ## Checks
 

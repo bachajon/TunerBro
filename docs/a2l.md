@@ -52,13 +52,13 @@ const { text, diagnostics } = exportA2l(pack, { addressOffset: 0x10000 })
 
 ```sh
 npx vitest run packages/core/src/a2l packages/editor/src/a2l-file.test.ts
-npm run convert:packs
-a2ltool --strict --check packages/core/packs/a2l/tenere.a2l
+npm run convert:xdf -- input.xdf output.a2l
+a2ltool --strict --check output.a2l
 ```
 
-The portable tests compare cell addresses, formats, physical values and axis points across all bundled XDFs. With `TUNERBRO_IMAGES` pointing to the local validation directory, the same checks run against actual image bytes. The parser tests exercise includes and incremental reads at single-character boundaries, mask-preserving writes, endian and alignment rules, named values, status strings, higher dimensions and derived axes.
+The portable tests exercise generated inputs. With local host checkouts configured, the suite also compares cell addresses, formats, physical values and axis points across their XDFs. With `TUNERBRO_IMAGES` pointing to the local validation directory, the same checks run against actual image bytes. The parser tests exercise includes and incremental reads at single-character boundaries, mask-preserving writes, endian and alignment rules, named values, status strings, higher dimensions and derived axes.
 
-All 15 generated pack A2Ls passed independent strict parsing and consistency checks using a2ltool 3.4.2. In the separate rescaling fixture, its consistency checker requires an `AXIS_PTS_X` field even when the referenced layout uses `AXIS_RESCALE_X`. The fixture follows the latter layout and has numerical assertions for its interpolated points. [a2ltool](https://github.com/DanielT/a2ltool) · [ASAM MCD-2 MC keyword reference](https://www.asam.net/standards/detail/mcd-2-mc/wiki/)
+Conversions of the 15 local reference definitions previously passed independent strict parsing and consistency checks using a2ltool 3.4.2. In the separate rescaling fixture, its consistency checker requires an `AXIS_PTS_X` field even when the referenced layout uses `AXIS_RESCALE_X`. The fixture follows the latter layout and has numerical assertions for its interpolated points. [a2ltool](https://github.com/DanielT/a2ltool) · [ASAM MCD-2 MC keyword reference](https://www.asam.net/standards/detail/mcd-2-mc/wiki/)
 
 ASAP2 1.60 changed the formula operator `^` from exponentiation to bitwise XOR. The importer selects the newer convention from `ASAP2_VERSION` and applies the legacy interpretation when a file omits its version. For a modern file, `log` is the natural logarithm and `log10` is base 10. The writer emits modern `pow` for exponentiation. Unsupported expressions retain their diagnostic and display the stored number. [ASAM release notes on formula compatibility](https://www.asam.net/fileadmin/Standards/MCD-2_MC/ASAM_MCD-2_MC_what_is_new_in_V16.pdf)
 

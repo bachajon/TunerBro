@@ -2,23 +2,15 @@
 import { createHash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { basename, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import type { Axis, DefinitionPack, MapItem } from '../model'
-import { parseXdf, writeXdf } from '../xdf/index'
-import {
-  builtinFor,
-  builtinNamed,
-  builtinPacks,
-  checkBuiltinLayout,
-  itemFits,
-  loadBuiltin,
-} from './index'
-import { families } from '../families'
-import { toyotaCalibration } from '../platforms/toyota'
-import { axisValue, cellOffset, dataView, formatValue, readCell, readRaw } from '../values'
+import type { Axis, DefinitionPack, MapItem } from './model'
+import { parseXdf, writeXdf } from './xdf/index'
+import { checkToyotaLayout, itemFits } from './layout'
+import { families } from './families'
+import { yamaha } from './platforms/yamaha'
+import { axisValue, cellOffset, dataView, formatValue, readCell, readRaw } from './values'
 
-import { hostCheckout, withHost } from '../../../../fixtures/host'
+import { hostCheckout, hostXdfs, withHost } from '../../../fixtures/host'
 
 // These classic-script globals belong to the original host page. Playwright
 // evaluates the parity probe on its own loopback origin.
@@ -30,53 +22,15 @@ declare function tuneFmt(value: number, format: Axis): string
 declare function tuneShown(item: MapItem, view: DataView, offset: number): number
 declare function tuneText(item: MapItem, value: number): string
 
-const directory = fileURLToPath(new URL('../../packs/', import.meta.url))
-const fromPacks = (name: string) => readFile(join(directory, name))
-const sizes = [
-  [0x200000, 330],
-  [0x200000, 330],
-  [0x180000, 331],
-  [0x200000, 334],
-  [0x200000, 334],
-  [0x200000, 71],
-  [0x200000, 71],
-  [0x200000, 71],
-  [0x180000, 72],
-  [0x140000, 113],
-  [0x140000, 113],
-  [0x140000, 113],
-  [0x140000, 113],
-  [0x140000, 117],
-  [0x1f0000, 120],
-]
-
-it('indexes every shipped XDF and each exact calibration ID once', async () => {
-  expect((await readdir(directory)).filter((f) => f.endsWith('.xdf')).sort()).toEqual(
-    builtinPacks.map((e) => e.file).sort(),
-  )
-  expect(new Set(builtinPacks.flatMap((e) => e.calibrations)).size).toBe(19)
-  for (const entry of builtinPacks) {
-    expect(builtinNamed(entry.file)).toBe(entry)
-    for (const id of entry.calibrations) expect(builtinFor(id)).toBe(entry)
-  }
-  for (const id of ['', '89663-04B31', '89663-04b31-', '89665-04070-'])
-    expect(builtinFor(id)).toBeUndefined()
-  for (const file of ['../tenere.xdf', 'TENERE.XDF', 'foo'])
-    expect(builtinNamed(file)).toBeUndefined()
-})
-
-it.each(builtinPacks.map((entry, i) => ({ entry, size: sizes[i][0], count: sizes[i][1] })))(
-  'imports every item in $entry.file and round-trips its encodings and geometry',
-  async ({ entry, size, count }) => {
-    const pack = parseXdf(await fromPacks(entry.file))
+for (const entry of [...hostXdfs('toyota'), ...hostXdfs('yamaha')]) {
+  it('imports and round-trips the encodings and geometry in ' + entry.file, async () => {
+    const pack = parseXdf(await readFile(entry.path))
     expect(pack.diagnostics).toEqual([])
-    expect(pack.regionSize).toBe(size)
-    expect(pack.items).toHaveLength(count)
-    expect(pack.items.every((item) => itemFits(item, size))).toBe(true)
+    expect(pack.items.length).toBeGreaterThan(0)
+    expect(pack.items.every((item) => itemFits(item, pack.regionSize!))).toBe(true)
     expect(parseXdf(writeXdf(pack)).items).toEqual(pack.items)
-    expect(checkBuiltinLayout(pack, new Uint8Array(size), entry)).not.toBeNull()
-  },
-)
+  })
+}
 
 function stampHeaders(pack: DefinitionPack, bytes: Uint8Array) {
   const view = dataView(bytes)
@@ -94,41 +48,6 @@ function imageWithIdentity(pack: DefinitionPack, calibration: string) {
   return bytes
 }
 
-it.each(builtinPacks.filter((e) => e.platform === 'toyota'))(
-  'checks every registered ID against real definition headers in a synthetic $file image',
-  async (entry) => {
-    const pack = parseXdf(await fromPacks(entry.file))
-    for (const calibration of entry.calibrations) {
-      const bytes = imageWithIdentity(pack, calibration)
-      expect(builtinFor(toyotaCalibration(bytes))).toBe(entry)
-      expect(checkBuiltinLayout(pack, bytes)).toMatch(/table headers differ/)
-      stampHeaders(pack, bytes)
-      expect(checkBuiltinLayout(pack, bytes)).toBeNull()
-      expect((await loadBuiltin(entry, fromPacks, bytes)).items).toHaveLength(pack.items.length)
-    }
-  },
-)
-
-for (const kind of ['toyota', 'yamaha'] as const) {
-  it.skipIf(!hostCheckout(kind))(
-    'matches every shipped XDF byte for byte with the ' + kind + ' host asset',
-    async () => {
-      for (const entry of builtinPacks.filter((e) => e.platform === kind)) {
-        const source = join(
-          hostCheckout(kind)!,
-          'internal/tune',
-          kind === 'toyota' ? 'xdfs' : '',
-          entry.file,
-        )
-        expect(
-          Buffer.compare(await fromPacks(entry.file), await readFile(source)),
-          entry.file,
-        ).toBe(0)
-      }
-    },
-  )
-}
-
 it.skipIf(!hostCheckout('toyota'))(
   'matches every Toyota family member, selector and overlay style against Go',
   async () => {
@@ -139,9 +58,12 @@ it.skipIf(!hostCheckout('toyota'))(
       members: { id: string; values: number[]; group: number; dashed?: boolean }[]
     }
     await withHost('toyota', async (post) => {
-      for (const entry of builtinPacks.filter((e) => e.platform === 'toyota')) {
-        const pack = parseXdf(await fromPacks(entry.file))
-        const bytes = imageWithIdentity(pack, entry.calibrations[0])
+      for (const entry of hostXdfs('toyota')) {
+        const pack = parseXdf(await readFile(entry.path))
+        const bytes = imageWithIdentity(
+          pack,
+          entry.file === '89665-04070.xdf' ? '89665-04070-A' : entry.file.slice(0, 11) + '-',
+        )
         stampHeaders(pack, bytes)
         const { builtin } = (await (await post('/api/tune/open', bytes)).json()) as {
           builtin: {
@@ -222,7 +144,7 @@ function fixture() {
 
 it('checks all four Toyota header layouts including shifted data and big-endian curves', () => {
   const { image, pack } = fixture()
-  expect(checkBuiltinLayout(pack, image)).toBeNull()
+  expect(checkToyotaLayout(pack, image)).toBeNull()
   for (const [n, mismatch] of [
     [2, 2],
     [-2, 2],
@@ -234,89 +156,60 @@ it('checks all four Toyota header layouts including shifted data and big-endian 
     const moved = new Uint8Array(image.length)
     if (n > 0) moved.set(image.subarray(0, -n), n)
     else moved.set(image.subarray(-n))
-    expect(checkBuiltinLayout(pack, moved)).toMatch(`${mismatch} of 4 table headers differ`)
+    expect(checkToyotaLayout(pack, moved)).toMatch(`${mismatch} of 4 table headers differ`)
   }
   pack.items[0].x.big = true
-  expect(checkBuiltinLayout(pack, image)).toMatch('1 of 4')
+  expect(checkToyotaLayout(pack, image)).toMatch('1 of 4')
   dataView(image).setUint16(0x1000, 5, false)
-  expect(checkBuiltinLayout(pack, image)).toBeNull()
-  expect(checkBuiltinLayout(pack, image.subarray(1))).toMatch('131071 bytes')
+  expect(checkToyotaLayout(pack, image)).toBeNull()
+  expect(checkToyotaLayout(pack, image.subarray(1))).toMatch('131071 bytes')
   pack.items[0].data.offset = image.length - 1
-  expect(checkBuiltinLayout(pack, image)).toMatch('1 of 4 items')
+  expect(checkToyotaLayout(pack, image)).toMatch('1 of 4 items')
   pack.items = []
-  expect(checkBuiltinLayout(pack, image)).toMatch('no table header')
+  expect(checkToyotaLayout(pack, image)).toMatch('no table header')
   delete pack.regionSize
-  expect(checkBuiltinLayout(pack, image)).toMatch('no image size')
-})
-
-it('shares concurrent asset reads, retries failed reads and isolates editable copies', async () => {
-  const { image, pack } = fixture()
-  const entry = builtinPacks[0]
-  const xml = writeXdf(pack)
-  let reads = 0
-  const read = async () => {
-    if (++reads === 1) throw new Error('Temporary read error')
-    return xml
-  }
-  await expect(loadBuiltin(entry, read, image)).rejects.toThrow('Temporary read error')
-  const [a, b] = await Promise.all([
-    loadBuiltin(entry, read, image),
-    loadBuiltin(entry, read, image),
-  ])
-  expect(reads).toBe(2)
-  a.items[0].data.offset++
-  expect(a.items[0].data.offset).not.toBe(b.items[0].data.offset)
-  await expect(loadBuiltin(entry, read, new Uint8Array(image.length))).rejects.toThrow(
-    'headers differ',
-  )
+  expect(checkToyotaLayout(pack, image)).toMatch('no image size')
 })
 
 const local = process.env.TUNERBRO_IMAGES
-async function imageByDefinition(file: string) {
+async function referencePair(file: string) {
   const files = await readdir(local!, { recursive: true })
   const xdf = files.find((p) => basename(p) === file)
   if (!xdf) throw new Error(`Missing local definition ${file}`)
   const folder = join(local!, xdf, '..')
   const bin = (await readdir(folder)).find((n) => n.endsWith('.bin'))
   if (!bin) throw new Error(`Missing image paired with ${file}`)
-  return readFile(join(folder, bin))
+  return {
+    bytes: await readFile(join(folder, bin)),
+    pack: parseXdf(await readFile(join(local!, xdf))),
+  }
 }
 
 describe.skipIf(!local)('local reference applicability', () => {
-  it('accepts only the correct Toyota definition and refuses shifted headers', async () => {
-    const file = '89663-04B31-04B33.xdf'
-    const image = await imageByDefinition(file)
-    for (const entry of builtinPacks) {
-      if (entry.file === file) {
-        const loaded = await loadBuiltin(entry, fromPacks, image)
-        expect(loaded.items).toHaveLength(330)
-        expect(loaded.items.every((item) => item.origin === 'builtin')).toBe(true)
-        for (const distance of [-8, -6, -4, -2, 2, 4, 6, 8]) {
-          const moved = Uint8Array.from(image)
-          moved.copyWithin(0x4000 + Math.max(distance, 0), 0x4000 + Math.max(-distance, 0))
-          expect(checkBuiltinLayout(loaded, moved)).toMatch(/headers differ/)
-        }
-      } else await expect(loadBuiltin(entry, fromPacks, image)).rejects.toThrow()
+  it('accepts a local Toyota definition and refuses shifted headers', async () => {
+    const { bytes, pack } = await referencePair('89663-04B31-04B33.xdf')
+    expect(checkToyotaLayout(pack, bytes)).toBeNull()
+    for (const distance of [-8, -6, -4, -2, 2, 4, 6, 8]) {
+      const moved = Uint8Array.from(bytes)
+      moved.copyWithin(0x4000 + Math.max(distance, 0), 0x4000 + Math.max(-distance, 0))
+      expect(checkToyotaLayout(pack, moved)).toMatch(/headers differ/)
     }
   })
-  it('addresses the same Yamaha map and fan thresholds in plain and full flash shapes', async () => {
-    const entry = builtinFor('BRL-8591A-10')!
-    const plain = await imageByDefinition(entry.file)
+  it('addresses the same imported Yamaha map in plain and full flash shapes', async () => {
+    const { bytes: plain, pack } = await referencePair('tenere.xdf')
     const full = new Uint8Array(0x200000)
     full.set(plain, 0x10000)
     for (const [bytes, delta] of [
       [plain, 0],
       [full, 0x10000],
     ] as const) {
-      const pack = await loadBuiltin(entry, fromPacks, bytes)
+      expect(yamaha.detect(bytes)?.definitionOffset).toBe(delta)
       const etv = pack.items.find((m) => m.name === 'ETV / Mode 1 / Gear 0')!
-      expect(pack.items).toHaveLength(122)
-      expect(pack.items.slice(-2).map((m) => m.category)).toEqual(['Cooling', 'Cooling'])
+      expect(pack.items).toHaveLength(120)
       expect(etv).toMatchObject({
         address: 0x1adc64,
         x: { count: 30 },
         y: { count: 30 },
-        category: 'Other Maps',
       })
       const v = dataView(bytes)
       const points = Array.from({ length: 12 }, (_, i) =>
@@ -329,9 +222,6 @@ describe.skipIf(!local)('local reference applicability', () => {
         )
         expect(values.every((n, i) => i === 0 || n >= values[i - 1])).toBe(true)
       }
-      const wrong = Uint8Array.from(bytes)
-      wrong[delta + 0x1efd08] ^= 1
-      expect(checkBuiltinLayout(pack, wrong, { platform: 'yamaha' })).toMatch(/marker/)
     }
   })
 })
@@ -342,9 +232,9 @@ for (const kind of ['toyota', 'yamaha'] as const) {
   it.skipIf(!local || !hostCheckout(kind))(
     `matches every displayed axis and cell on the original ${kind} Tune page`,
     async () => {
-      const entry = builtinFor(kind === 'toyota' ? '89663-04B31-' : 'BRL-8591A-10')!
-      const bytes = await imageByDefinition(entry.file)
-      const pack = await loadBuiltin(entry, fromPacks, bytes)
+      const { bytes, pack } = await referencePair(
+        kind === 'toyota' ? '89663-04B31-04B33.xdf' : 'tenere.xdf',
+      )
       const view = dataView(bytes)
       const expected = new Map<string, string>()
       for (const m of pack.items) {
