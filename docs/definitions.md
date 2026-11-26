@@ -25,11 +25,13 @@ The hex view and definition form show **file offsets**. To define a table, selec
 | A2L | Addresses refer to ECU memory. The importer uses the detected platform's flash base or an explicit mapping. For a manual import on an unidentified image, a single matching memory segment can identify the file region. |
 | Native JSON | Numeric offsets use the definition space in which the pack was authored. The editor applies the selected file mapping when reading or writing a value. |
 
+The **Definition-to-file offset** accepts signed decimal or hexadecimal byte displacements. For the independent ECU Studio sample, enter `-0x800000` to map ECU address `0x801000` to file offset `0x1000`. [Sample files](sample-files.md)
+
 For instance, the bundled Ténéré definition's offset zero corresponds to flash address `0x10000`. Its file displacement is zero for an application-region BIN and `0x10000` for a full dump. The same element at definition offset `0x100` lands at file offsets `0x100` and `0x10100` respectively. [Platform addressing](platforms.md)
 
 ## XDF
 
-The importer handles tables, constants and bit flags with 8-, 16- or 32-bit integer storage and 32-bit floats. Row-major and column-major layouts can include padding between elements or between runs. An axis can point into the file or carry fixed numeric and text labels. The reader accepts UTF-8 and falls back to Latin-1 for legacy files. XML document type declarations are refused.
+The importer handles tables, constants and bit flags with 8-, 16- or 32-bit integer storage and 32-bit floats. Row-major and column-major layouts can include padding between elements or between runs. An axis can point into the file or carry fixed numeric and text labels. The reader accepts storage widths in bits (`mmedelementsizebits`) or bytes (`mmedelementsize`). A checksum declaration produces an import notice and is omitted from definition exports. The reader accepts UTF-8 and falls back to Latin-1 for legacy files. XML document type declarations are refused.
 
 The host generators use two byte-order conventions. The Toyota convention assigns little-endian storage to type flag `0x02`. The original Ténéré generator and YamaFlash exports assign big-endian storage to this flag. The registry selects the appropriate dialect for each asset. A manual import recognizes the original Ténéré generator comment or the YamaFlash author. A tool importing a derivative that lost its provenance can pass `{ dialect: 'yamaflash' }` to `parseXdf`. The writer emits one standard dialect with the resolved byte order recorded for each stored element.
 

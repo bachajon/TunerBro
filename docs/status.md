@@ -37,9 +37,11 @@ TunerBro opens, edits and saves local calibration images. The owner narrowed the
 
 ## Validation
 
-A clean checkout passed install, type checking, lint, the production build and reproducible generation of all 15 A2Ls. The public suite passed 168 tests and skipped 14 tests that require local fixtures or host checkouts. Enabling the private tests passed all 182. All 54 browser cases passed across Chromium, Firefox and WebKit.
+A clean checkout passed install, type checking, lint, the production build and reproducible generation of all 15 A2Ls. The public suite passed 173 tests and skipped 14 tests that require local fixtures or host checkouts. Enabling the private tests passed all 187. All 57 browser cases passed across Chromium, Firefox and WebKit.
 
 The public tests use synthetic inputs. Gated tests also compare with the original Go hosts over loopback. The two local reference images cover all stored cells and breakpoints in their shipped definitions, including XDF → A2L → model round trips. Tests check the Go scanner and Tune page displays, host pack provenance, family membership and exact image bytes after edits. The original test inventory records where a Go test targets the host or a feature outside this build. [Test-parity report](test-parity.md)
+
+Two independently published sample pairs were also opened, edited, exported and reopened in all three browser engines. Every displayed cell matched the expected value, and each downloaded BIN matched the independently calculated edit. Separate browser runs on the two stock references verified edited downloads through the same open and save controls. [Sample files, offsets and reproduction steps](sample-files.md)
 
 All 15 generated A2Ls passed a2ltool 3.4.2 strict parsing and consistency checking. The browser suite runs on Chromium, Firefox and WebKit. Screenshots show six synthetic views at three viewport widths in both themes. Performance measurements report cold map open, column selection, all-cell editing, 50 MiB import, main-thread delays and compressed distribution size. [Performance](performance.md) · [Screenshots](screenshots/) · [Converter research](converter-research.md)
 

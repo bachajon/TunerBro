@@ -25,7 +25,7 @@ npm run convert:xdf -- input.xdf output.a2l
 npm run convert:xdf -- input.xdf output.a2l --address-offset 0x10000
 ```
 
-[Converted A2L files](packages/core/packs/a2l/) · [Source pack provenance](packages/core/packs/README.md) · [Converter research](docs/converter-research.md) · [A2L compatibility](docs/a2l.md)
+[Converted A2L files](packages/core/packs/a2l/) · [Source pack provenance](packages/core/packs/README.md) · [Converter research](docs/converter-research.md) · [A2L compatibility](docs/a2l.md) · [Matching sample BINs and definitions](docs/sample-files.md)
 
 ## Checks
 
