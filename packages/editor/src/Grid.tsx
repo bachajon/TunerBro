@@ -323,6 +323,19 @@ export function Grid({
           aria-rowcount={rows + 1}
           aria-colcount={cols + 1}
           onKeyDown={key}
+          onDblClick={(e) => {
+            const cell = (e.target as HTMLElement).closest<HTMLTableCellElement>('td[data-r]')
+            if (!cell) return
+            if (m.kind === 'flag') return apply('Toggle flag', (v) => +!v)
+            const field = input.current
+            if (!field) return
+            const current = String(read(Number(cell.dataset.r), Number(cell.dataset.c)))
+            setEntry(current)
+            // Populate the input before selecting, so the first typed digit replaces its value.
+            field.value = current
+            field.focus()
+            field.select()
+          }}
           onCopy={(e) => {
             const t = copy()
             if (t) {
@@ -339,7 +352,8 @@ export function Grid({
             if (!el) return
             e.preventDefault()
             table.current?.focus({ preventScroll: true })
-            e.currentTarget.setPointerCapture(e.pointerId)
+            // Keep the cell as the click target while its pointer events bubble to the grid.
+            el.setPointerCapture(e.pointerId)
             drag.current = true
             selection(+el.dataset.r!, +el.dataset.c!, e.shiftKey, e.metaKey || e.ctrlKey)
           }}
@@ -356,6 +370,9 @@ export function Grid({
             drag.current = false
           }}
           onPointerCancel={() => {
+            drag.current = false
+          }}
+          onLostPointerCapture={() => {
             drag.current = false
           }}
         >
@@ -419,7 +436,6 @@ export function Grid({
                     const { offset, title } = originalCells[r - first][k - left],
                       v = readCell(s.view, m, offset),
                       edited = s.cellChanged(m, offset)
-                    const ch = heat((v - bounds[0]) / (bounds[1] - bounds[0] || 1), palette)
                     const valid =
                       compare &&
                       other &&
@@ -429,13 +445,13 @@ export function Grid({
                     const diff = valid
                       ? v - readCell(compare!, other, cellOffset(other, r, k, plane, otherDelta))
                       : NaN
-                    const fill = valid
-                      ? diff > 0
-                        ? '#f0b065'
-                        : diff < 0
-                          ? '#84b9d5'
-                          : 'var(--panel)'
-                      : ch.color
+                    const style = valid
+                      ? {
+                          backgroundColor:
+                            diff > 0 ? '#f0b065' : diff < 0 ? '#84b9d5' : 'var(--panel)',
+                          color: diff ? '#142432' : 'var(--muted)',
+                        }
+                      : heat((v - bounds[0]) / (bounds[1] - bounds[0] || 1), palette)
                     const value =
                       m.kind === 'flag'
                         ? v
@@ -456,20 +472,8 @@ export function Grid({
                         role="gridcell"
                         aria-selected={sel.has(r * cols + k)}
                         class={edited ? 'edited' : ''}
-                        style={{
-                          backgroundColor: fill,
-                          color: valid ? (diff ? '#142432' : 'var(--muted)') : ch.ink,
-                        }}
+                        style={style}
                         title={title}
-                        onDblClick={() => {
-                          if (m.kind === 'flag') {
-                            apply('Toggle flag', (v) => +!v)
-                            return
-                          }
-                          setEntry(String(v))
-                          input.current?.focus()
-                          input.current?.select()
-                        }}
                       >
                         {value}
                       </td>
@@ -500,7 +504,7 @@ export function Grid({
             style={{
               backgroundImage:
                 'linear-gradient(90deg,' +
-                [0, 0.25, 0.5, 0.75, 1].map((t) => heat(t, palette).color).join(',') +
+                [0, 0.25, 0.5, 0.75, 1].map((t) => heat(t, palette).backgroundColor).join(',') +
                 ')',
             }}
           />{' '}

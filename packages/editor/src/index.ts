@@ -25,7 +25,8 @@ function loadFonts(base: string) {
               weight,
               display: 'swap',
             })
-            document.fonts.add(await face.load())
+            document.fonts.add(face)
+            await face.load()
           } catch {
             /* The system font stack is usable offline while a font loads. */
           }

@@ -56,7 +56,7 @@ export function SurfaceStudy() {
             pts.map(([a, b]) => xy(a, b, value(a, b))),
             'rgba(16,22,37,.5)',
             0.6,
-            heat(value(x + step / 2, y + step / 2), 2).color,
+            heat(value(x + step / 2, y + step / 2), 2).backgroundColor,
           )
         }
       ctx.fillStyle = '#b1bed1'
@@ -68,8 +68,12 @@ export function SurfaceStudy() {
     }
     const obs = new ResizeObserver(draw)
     obs.observe(canvas)
+    document.fonts.addEventListener('loadingdone', draw)
     draw()
-    return () => obs.disconnect()
+    return () => {
+      document.fonts.removeEventListener('loadingdone', draw)
+      obs.disconnect()
+    }
   }, [])
   return (
     <canvas
@@ -159,7 +163,7 @@ export function Landing({ onOpen, onDemo }: { onOpen: () => void; onDemo: () => 
           </article>
           <article>
             <h3>A2L</h3>
-            <p>Import ASAP2 maps, axes and conversions. Export a definition for other tools.</p>
+            <p>Import ASAP2 maps and axes, or convert an XDF to A2L.</p>
           </article>
           <article>
             <h3>Native JSON</h3>

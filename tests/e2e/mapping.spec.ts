@@ -2,6 +2,40 @@
 import { expect, test } from '@playwright/test'
 import { demo } from '../../fixtures/demo'
 
+test('double-clicks the pointed cell to enter its value or toggle its flag', async ({ page }) => {
+  const xdf = `<XDFFORMAT><XDFTABLE><title>Pair</title>
+    <XDFAXIS id="z"><EMBEDDEDDATA mmedaddress="0" mmedcolcount="2"/></XDFAXIS>
+    </XDFTABLE><XDFFLAG><title>Marker</title><EMBEDDEDDATA mmedaddress="2"/>
+    <mask>4</mask></XDFFLAG></XDFFORMAT>`
+  await page.goto('/')
+  await page.getByLabel('Open calibration image').setInputFiles({
+    name: 'bench.bin',
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from([17, 29, 3]),
+  })
+  await expect(page.getByRole('heading', { name: 'bench.bin' })).toBeVisible()
+  await page.getByLabel('Load definition files').setInputFiles({
+    name: 'bench.xdf',
+    mimeType: 'text/xml',
+    buffer: Buffer.from(xdf),
+  })
+  const second = page.getByRole('gridcell').nth(1)
+  await second.dblclick()
+  const input = page.getByLabel('Cell value')
+  await expect(input).toBeFocused()
+  await expect(input).toHaveValue('29')
+  await input.pressSequentially('43')
+  await input.press('Enter')
+  await expect(second).toHaveText('43')
+  await page.locator('.map-list').getByTitle('Marker', { exact: true }).click()
+  const flag = page.getByRole('gridcell')
+  await expect(flag).toHaveText('Off')
+  await flag.dblclick()
+  await expect(flag).toHaveText('On')
+  await page.getByRole('button', { name: /Undo/ }).click()
+  await expect(flag).toHaveText('Off')
+})
+
 test('advertises editing and keeps the checksum and ECU handoff on the landing page', async ({
   page,
 }) => {

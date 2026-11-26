@@ -20,7 +20,7 @@ const palettes = [
     [223, 237, 226],
   ],
 ]
-const heatCache = new Map<number, { color: string; ink: string }>()
+const heatCache = new Map<number, { backgroundColor: string; color: string }>()
 export function heat(t: number, palette = 0) {
   const bucket = Math.round(Math.max(0, Math.min(1, Number.isFinite(t) ? t : 0)) * 255)
   const id = palette * 256 + bucket,
@@ -44,8 +44,8 @@ export function heat(t: number, palette = 0) {
     .map((v) => v / 255)
     .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
   const color = {
-    color: 'rgb(' + rgb.join(',') + ')',
-    ink:
+    backgroundColor: 'rgb(' + rgb.join(',') + ')',
+    color:
       0.2126 * lum[0] + 0.7152 * lum[1] + 0.0722 * lum[2] > Math.sqrt(0.0525) - 0.05
         ? '#000'
         : '#fff',
@@ -177,7 +177,7 @@ export function Plot({ c, item, plane, family, palette, onPick }: PlotProps) {
             })
           }
         for (const face of strips.sort((a, b) => a.depth - b.depth))
-          line(face.pts, 'rgba(16,22,37,.42)', 0.7, heat(face.v, palette).color)
+          line(face.pts, 'rgba(16,22,37,.42)', 0.7, heat(face.v, palette).backgroundColor)
         ctx.textAlign = 'left'
         ctx.fillStyle = ink
         ctx.fillText(
@@ -221,7 +221,7 @@ export function Plot({ c, item, plane, family, palette, onPick }: PlotProps) {
             const style = overlayStyles.get(m.id)
             ctx.setLineDash(style?.dashed ? [5, 3] : [])
             const tone = style ? style.group / maxGroup : idx / Math.max(1, m.y.count - 1)
-            line(pts, heat(tone * 0.75 + 0.15, palette).color, m === item ? 2 : 1.5)
+            line(pts, heat(tone * 0.75 + 0.15, palette).backgroundColor, m === item ? 2 : 1.5)
           }
         }
       }
