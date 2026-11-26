@@ -11,18 +11,32 @@ export interface Format {
   unit?: string
   name?: string
   math?: string
+  /** Parser diagnostic when physical conversion is unavailable and only stored values can be displayed. */
+  unsupportedEquation?: string
+  inverseMath?: string
+  statusRanges?: [number, number, string][]
   conversion?: Conversion
 }
 export type Conversion =
   | { kind: 'rational'; coefficients: number[] }
-  | { kind: 'table'; pairs: [number, number][]; interpolate: boolean }
-  | { kind: 'verbal'; ranges: [number, number, string][] }
+  | { kind: 'table'; pairs: [number, number][]; interpolate: boolean; defaultValue?: number | string }
+  | { kind: 'verbal'; ranges: [number, number, string][]; defaultValue?: string }
 export interface Axis extends Format {
+  readOnly?: string
   offset: number
   stride: number
   count: number
   labels?: number[]
   labelText?: (string | null)[]
+  /** An increasing logical index addresses decreasing byte positions. */
+  descending?: boolean
+  /** Explicit decoding convention for a difference-deposited distribution. */
+  deposit?: 'first-plus-deltas' | 'maximum-minus-deltas'
+  /** Physical dimensions behind the flattened higher-dimensional plane selector. */
+  components?: Axis[]
+  derived?:
+    | {kind:'normalization'; source:MapItem}
+    | {kind:'rescale'; pairs:Axis}
 }
 export interface Cells extends Format {
   offset: number

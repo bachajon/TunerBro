@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/begin COMPU_METHOD Ident "" IDENTICAL "%8.0" "" /end COMPU_METHOD
+/begin COMPU_METHOD Linear "" LINEAR "%8.1" "kPa" COEFFS_LINEAR 2 -1 /end COMPU_METHOD
+/begin COMPU_METHOD Rational "" RAT_FUNC "%8.2" "" COEFFS 0 4 2 0 0 1 /end COMPU_METHOD
+/begin COMPU_METHOD Verbal "" TAB_VERB "%3.0" "" COMPU_TAB_REF Bands /end COMPU_METHOD
+/begin COMPU_VTAB_RANGE Bands "" 2 0 2 "Low" 3 9 "High" /end COMPU_VTAB_RANGE
+/begin COMPU_METHOD Labels "" TAB_VERB "%3.0" "" COMPU_TAB_REF Names /end COMPU_METHOD
+/begin COMPU_VTAB Names "" TAB_VERB 3 0 "Idle" 1 "Rise" 3 "Hold" /end COMPU_VTAB
+/begin COMPU_METHOD Interpolated "" TAB_INTP "%4.1" "" COMPU_TAB_REF Scale /end COMPU_METHOD
+/begin COMPU_METHOD Discrete "" TAB_NOINTP "%4.1" "" COMPU_TAB_REF Steps /end COMPU_METHOD
+/begin COMPU_TAB Scale "" TAB_INTP 3 0 0 2 20 10 25 /end COMPU_TAB
+/begin COMPU_TAB Steps "" TAB_NOINTP 3 0 0 2 15 10 70 /end COMPU_TAB
+/begin COMPU_METHOD Formula "" FORM "%4.1" "" /begin FORMULA "X1 * 3 - 5" /end FORMULA /end COMPU_METHOD

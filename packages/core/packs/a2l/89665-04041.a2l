@@ -1,0 +1,3937 @@
+﻿ASAP2_VERSION 1 71
+/begin PROJECT Calibration "2018 Tacoma AC60 TCM 89665-04041 - line pressure, shift execution, torque-down, flex lock-up"
+/begin MODULE ECU "2018 Tacoma AC60 TCM 89665-04041 - line pressure, shift execution, torque-down, flex lock-up"
+/begin MOD_COMMON ""
+BYTE_ORDER MSB_LAST
+DEPOSIT ABSOLUTE
+ALIGNMENT_BYTE 1
+ALIGNMENT_WORD 1
+ALIGNMENT_LONG 1
+ALIGNMENT_FLOAT32_IEEE 1
+ALIGNMENT_FLOAT64_IEEE 1
+/end MOD_COMMON
+/begin MOD_PAR ""
+/begin MEMORY_SEGMENT Calibration "Image region" DATA FLASH INTERN 0x0 0x140000 -1 -1 -1 -1 -1
+/end MEMORY_SEGMENT
+/end MOD_PAR
+/begin RECORD_LAYOUT RL_1
+AXIS_PTS_X 1 UBYTE INDEX_INCR DIRECT
+/end RECORD_LAYOUT
+/begin COMPU_METHOD CM_1 "" IDENTICAL "%12.0" "%, INFERRED"
+
+/end COMPU_METHOD
+/begin AXIS_PTS AP_1 "" 0x1C1E1 NO_INPUT_QUANTITY RL_1 0 CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin COMPU_VTAB_RANGE CM_2_TAB "" 1
+0 0 "line"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_2 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_2_TAB
+/end COMPU_METHOD
+/begin RECORD_LAYOUT RL_2
+FNC_VALUES 1 UBYTE ROW_DIR DIRECT
+/end RECORD_LAYOUT
+/begin COMPU_METHOD CM_3 "" LINEAR "%12.0" "kPa, 10 kPa/count INFERRED"
+COEFFS_LINEAR 10 0
+/end COMPU_METHOD
+/begin CHARACTERISTIC Base_line_pressure_1st "T02 base line pressure vs throttle, 1st (U8_1D 0x1C1E0; SLT channel 0 slot 0, max'ed with the input-torque capacity curves 0x1C140 and NE/NT maps, then rate limited). X = throttle % (INFERRED), Z = kPa (10 kPa/count INFERRED). Part-throttle firmness lever: +/-5 counts (50 kPa) first step. Never go below the capacity curves 0x1C140 and never lower the 160 caps. This 2018 build has the lower pre-2019 1st-3rd/R values at 5-15 % throttle (2019 raised them). Element pressure follows line pressure only at full apply, so this does not firm the overlap. Reset TCM learning after edits. VERIFIED (code), unit INFERRED." MAP 0x1C1EA RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Base_line_pressure_1st
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Base line pressure: 1st"
+"0x1C1EA"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_1
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_2 "" 0x1C1F4 NO_INPUT_QUANTITY RL_1 0 CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Base_line_pressure_2nd "T02 base line pressure vs throttle, 2nd (U8_1D 0x1C1F3; SLT channel 0 slot 0, max'ed with the input-torque capacity curves 0x1C140 and NE/NT maps, then rate limited). X = throttle % (INFERRED), Z = kPa (10 kPa/count INFERRED). Part-throttle firmness lever: +/-5 counts (50 kPa) first step. Never go below the capacity curves 0x1C140 and never lower the 160 caps. This 2018 build has the lower pre-2019 1st-3rd/R values at 5-15 % throttle (2019 raised them). Element pressure follows line pressure only at full apply, so this does not firm the overlap. Reset TCM learning after edits. VERIFIED (code), unit INFERRED." MAP 0x1C1FD RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Base_line_pressure_2nd
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Base line pressure: 2nd"
+"0x1C1FD"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_2
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_3 "" 0x1C207 NO_INPUT_QUANTITY RL_1 0 CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Base_line_pressure_3rd "T02 base line pressure vs throttle, 3rd (U8_1D 0x1C206; SLT channel 0 slot 0, max'ed with the input-torque capacity curves 0x1C140 and NE/NT maps, then rate limited). X = throttle % (INFERRED), Z = kPa (10 kPa/count INFERRED). Part-throttle firmness lever: +/-5 counts (50 kPa) first step. Never go below the capacity curves 0x1C140 and never lower the 160 caps. This 2018 build has the lower pre-2019 1st-3rd/R values at 5-15 % throttle (2019 raised them). Element pressure follows line pressure only at full apply, so this does not firm the overlap. Reset TCM learning after edits. VERIFIED (code), unit INFERRED." MAP 0x1C210 RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Base_line_pressure_3rd
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Base line pressure: 3rd"
+"0x1C210"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_3
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_4 "" 0x1C21A NO_INPUT_QUANTITY RL_1 0 CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Base_line_pressure_4th "T02 base line pressure vs throttle, 4th (U8_1D 0x1C219; SLT channel 0 slot 0, max'ed with the input-torque capacity curves 0x1C140 and NE/NT maps, then rate limited). X = throttle % (INFERRED), Z = kPa (10 kPa/count INFERRED). Part-throttle firmness lever: +/-5 counts (50 kPa) first step. Never go below the capacity curves 0x1C140 and never lower the 160 caps. This 2018 build has the lower pre-2019 1st-3rd/R values at 5-15 % throttle (2019 raised them). Element pressure follows line pressure only at full apply, so this does not firm the overlap. Reset TCM learning after edits. VERIFIED (code), unit INFERRED." MAP 0x1C223 RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Base_line_pressure_4th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Base line pressure: 4th"
+"0x1C223"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_4
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_5 "" 0x1C22D NO_INPUT_QUANTITY RL_1 0 CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Base_line_pressure_5th "T02 base line pressure vs throttle, 5th (U8_1D 0x1C22C; SLT channel 0 slot 0, max'ed with the input-torque capacity curves 0x1C140 and NE/NT maps, then rate limited). X = throttle % (INFERRED), Z = kPa (10 kPa/count INFERRED). Part-throttle firmness lever: +/-5 counts (50 kPa) first step. Never go below the capacity curves 0x1C140 and never lower the 160 caps. This 2018 build has the lower pre-2019 1st-3rd/R values at 5-15 % throttle (2019 raised them). Element pressure follows line pressure only at full apply, so this does not firm the overlap. Reset TCM learning after edits. VERIFIED (code), unit INFERRED." MAP 0x1C236 RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Base_line_pressure_5th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Base line pressure: 5th"
+"0x1C236"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_5
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_6 "" 0x1C240 NO_INPUT_QUANTITY RL_1 0 CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Base_line_pressure_6th "T02 base line pressure vs throttle, 6th (U8_1D 0x1C23F; SLT channel 0 slot 0, max'ed with the input-torque capacity curves 0x1C140 and NE/NT maps, then rate limited). X = throttle % (INFERRED), Z = kPa (10 kPa/count INFERRED). Part-throttle firmness lever: +/-5 counts (50 kPa) first step. Never go below the capacity curves 0x1C140 and never lower the 160 caps. This 2018 build has the lower pre-2019 1st-3rd/R values at 5-15 % throttle (2019 raised them). Element pressure follows line pressure only at full apply, so this does not firm the overlap. Reset TCM learning after edits. VERIFIED (code), unit INFERRED." MAP 0x1C249 RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Base_line_pressure_6th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Base line pressure: 6th"
+"0x1C249"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_6
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_7 "" 0x1C253 NO_INPUT_QUANTITY RL_1 0 CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Base_line_pressure_R "T02 base line pressure vs throttle, R (U8_1D 0x1C252; SLT channel 0 slot 0, max'ed with the input-torque capacity curves 0x1C140 and NE/NT maps, then rate limited). X = throttle % (INFERRED), Z = kPa (10 kPa/count INFERRED). Part-throttle firmness lever: +/-5 counts (50 kPa) first step. Never go below the capacity curves 0x1C140 and never lower the 160 caps. This 2018 build has the lower pre-2019 1st-3rd/R values at 5-15 % throttle (2019 raised them). Element pressure follows line pressure only at full apply, so this does not firm the overlap. Reset TCM learning after edits. VERIFIED (code), unit INFERRED." MAP 0x1C25C RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Base_line_pressure_R
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Base line pressure: R"
+"0x1C25C"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_7
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_8 "" 0x1AD0F NO_INPUT_QUANTITY RL_1 0 CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Shift_time_line_pressure_1_2_upshift "T05 shift-time line pressure, 1-2 upshift (U8_1D 0x1AD0E; SLT slot 3 overrides the base while the shift runs, max'ed with the capacity curve 0x1C140 of the new gear). X = throttle % (INFERRED), Z = kPa (10 kPa/count INFERRED). This 2018 build has the lower pre-2019 4-5/5-6 values (2019 raised them). Element pressure follows line pressure only at full apply, so this alone does not firm the overlap. Keep at or above stock. Reset TCM learning after edits. VERIFIED (code), unit INFERRED." MAP 0x1AD18 RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Shift_time_line_pressure_1_2_upshift
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Shift-time line pressure: 1-2 upshift"
+"0x1AD18"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_8
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_9 "" 0x1AD22 NO_INPUT_QUANTITY RL_1 0 CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Shift_time_line_pressure_2_3_upshift "T05 shift-time line pressure, 2-3 upshift (U8_1D 0x1AD21; SLT slot 3 overrides the base while the shift runs, max'ed with the capacity curve 0x1C140 of the new gear). X = throttle % (INFERRED), Z = kPa (10 kPa/count INFERRED). This 2018 build has the lower pre-2019 4-5/5-6 values (2019 raised them). Element pressure follows line pressure only at full apply, so this alone does not firm the overlap. Keep at or above stock. Reset TCM learning after edits. VERIFIED (code), unit INFERRED." MAP 0x1AD2B RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Shift_time_line_pressure_2_3_upshift
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Shift-time line pressure: 2-3 upshift"
+"0x1AD2B"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_9
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_10 "" 0x1AD35 NO_INPUT_QUANTITY RL_1 0 CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Shift_time_line_pressure_3_4_upshift "T05 shift-time line pressure, 3-4 upshift (U8_1D 0x1AD34; SLT slot 3 overrides the base while the shift runs, max'ed with the capacity curve 0x1C140 of the new gear). X = throttle % (INFERRED), Z = kPa (10 kPa/count INFERRED). This 2018 build has the lower pre-2019 4-5/5-6 values (2019 raised them). Element pressure follows line pressure only at full apply, so this alone does not firm the overlap. Keep at or above stock. Reset TCM learning after edits. VERIFIED (code), unit INFERRED." MAP 0x1AD3E RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Shift_time_line_pressure_3_4_upshift
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Shift-time line pressure: 3-4 upshift"
+"0x1AD3E"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_10
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_11 "" 0x1AD48 NO_INPUT_QUANTITY RL_1 0 CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Shift_time_line_pressure_4_5_upshift "T05 shift-time line pressure, 4-5 upshift (U8_1D 0x1AD47; SLT slot 3 overrides the base while the shift runs, max'ed with the capacity curve 0x1C140 of the new gear). X = throttle % (INFERRED), Z = kPa (10 kPa/count INFERRED). This 2018 build has the lower pre-2019 4-5/5-6 values (2019 raised them). Element pressure follows line pressure only at full apply, so this alone does not firm the overlap. Keep at or above stock. Reset TCM learning after edits. VERIFIED (code), unit INFERRED." MAP 0x1AD51 RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Shift_time_line_pressure_4_5_upshift
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Shift-time line pressure: 4-5 upshift"
+"0x1AD51"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_11
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_12 "" 0x1AD5B NO_INPUT_QUANTITY RL_1 0 CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Shift_time_line_pressure_5_6_upshift "T05 shift-time line pressure, 5-6 upshift (U8_1D 0x1AD5A; SLT slot 3 overrides the base while the shift runs, max'ed with the capacity curve 0x1C140 of the new gear). X = throttle % (INFERRED), Z = kPa (10 kPa/count INFERRED). This 2018 build has the lower pre-2019 4-5/5-6 values (2019 raised them). Element pressure follows line pressure only at full apply, so this alone does not firm the overlap. Keep at or above stock. Reset TCM learning after edits. VERIFIED (code), unit INFERRED." MAP 0x1AD64 RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Shift_time_line_pressure_5_6_upshift
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Shift-time line pressure: 5-6 upshift"
+"0x1AD64"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_1 9 0 255
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_12
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin COMPU_METHOD CM_4 "" LINEAR "%12.0" "C"
+COEFFS_LINEAR 1 -40
+/end COMPU_METHOD
+/begin AXIS_PTS AP_13 "" 0x18883 NO_INPUT_QUANTITY RL_1 0 CM_4 6 -40 215
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin COMPU_METHOD CM_5 "" IDENTICAL "%12.0" "ticks, period unknown"
+
+/end COMPU_METHOD
+/begin CHARACTERISTIC Upshift_fast_fill_time_1_2_B1 "T08 upshift fast-fill time, 1-2 (B1) (U8_1D 0x18882): duration of the 600 kPa fast fill (0x186AE) of the apply element at the start of the upshift (UP-APPLY state s3; skipped if 0). X = ATF at shift start (C), Z = ticks (period unknown). Same-element tables are stored separately: edit per shift. Bump/flare at shift start: +/-1-2 ticks first step, mainly cold. Reset TCM learning after edits. VERIFIED (code), tick unknown." MAP 0x18889 RL_2 0 CM_5 0 255
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_fast_fill_time_1_2_B1
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift fast-fill time: 1-2 (B1)"
+"0x18889"
+"table"
+"Time"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_4 6 -40 215
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"ATF at shift start"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_13
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_14 "" 0x18890 NO_INPUT_QUANTITY RL_1 0 CM_4 6 -40 215
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_fast_fill_time_2_3_B3 "T08 upshift fast-fill time, 2-3 (B3) (U8_1D 0x1888F): duration of the 600 kPa fast fill (0x186AE) of the apply element at the start of the upshift (UP-APPLY state s3; skipped if 0). X = ATF at shift start (C), Z = ticks (period unknown). Same-element tables are stored separately: edit per shift. Bump/flare at shift start: +/-1-2 ticks first step, mainly cold. Reset TCM learning after edits. VERIFIED (code), tick unknown." MAP 0x18896 RL_2 0 CM_5 0 255
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_fast_fill_time_2_3_B3
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift fast-fill time: 2-3 (B3)"
+"0x18896"
+"table"
+"Time"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_4 6 -40 215
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"ATF at shift start"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_14
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_15 "" 0x1889D NO_INPUT_QUANTITY RL_1 0 CM_4 6 -40 215
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_fast_fill_time_3_4_C2 "T08 upshift fast-fill time, 3-4 (C2) (U8_1D 0x1889C): duration of the 600 kPa fast fill (0x186AE) of the apply element at the start of the upshift (UP-APPLY state s3; skipped if 0). X = ATF at shift start (C), Z = ticks (period unknown). Same-element tables are stored separately: edit per shift. Bump/flare at shift start: +/-1-2 ticks first step, mainly cold. Reset TCM learning after edits. VERIFIED (code), tick unknown." MAP 0x188A3 RL_2 0 CM_5 0 255
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_fast_fill_time_3_4_C2
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift fast-fill time: 3-4 (C2)"
+"0x188A3"
+"table"
+"Time"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_4 6 -40 215
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"ATF at shift start"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_15
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_16 "" 0x188AA NO_INPUT_QUANTITY RL_1 0 CM_4 6 -40 215
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_fast_fill_time_4_5_B3 "T08 upshift fast-fill time, 4-5 (B3) (U8_1D 0x188A9): duration of the 600 kPa fast fill (0x186AE) of the apply element at the start of the upshift (UP-APPLY state s3; skipped if 0). X = ATF at shift start (C), Z = ticks (period unknown). Same-element tables are stored separately: edit per shift. Bump/flare at shift start: +/-1-2 ticks first step, mainly cold. Reset TCM learning after edits. VERIFIED (code), tick unknown." MAP 0x188B0 RL_2 0 CM_5 0 255
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_fast_fill_time_4_5_B3
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift fast-fill time: 4-5 (B3)"
+"0x188B0"
+"table"
+"Time"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_4 6 -40 215
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"ATF at shift start"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_16
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_17 "" 0x188B7 NO_INPUT_QUANTITY RL_1 0 CM_4 6 -40 215
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_fast_fill_time_5_6_B1 "T08 upshift fast-fill time, 5-6 (B1) (U8_1D 0x188B6): duration of the 600 kPa fast fill (0x186AE) of the apply element at the start of the upshift (UP-APPLY state s3; skipped if 0). X = ATF at shift start (C), Z = ticks (period unknown). Same-element tables are stored separately: edit per shift. Bump/flare at shift start: +/-1-2 ticks first step, mainly cold. Reset TCM learning after edits. VERIFIED (code), tick unknown." MAP 0x188BD RL_2 0 CM_5 0 255
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_fast_fill_time_5_6_B1
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift fast-fill time: 5-6 (B1)"
+"0x188BD"
+"table"
+"Time"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_4 6 -40 215
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"ATF at shift start"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_17
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin COMPU_VTAB_RANGE CM_6_TAB "" 5
+0 0 "1-2"
+1 1 "2-3"
+2 2 "3-4"
+3 3 "4-5"
+4 4 "5-6"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_6 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_6_TAB
+/end COMPU_METHOD
+/begin COMPU_VTAB_RANGE CM_7_TAB "" 1
+0 0 "fill"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_7 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_7_TAB
+/end COMPU_METHOD
+/begin RECORD_LAYOUT RL_3
+FNC_VALUES 1 UWORD ROW_DIR DIRECT
+/end RECORD_LAYOUT
+/begin COMPU_METHOD CM_8 "" LINEAR "%12.1" "kPa, raw/25.6 INFERRED"
+COEFFS_LINEAR 0.0390625 0
+/end COMPU_METHOD
+/begin CHARACTERISTIC Upshift_fast_fill_pressure_1_2_5_6 "T08 upshift fast-fill pressure u16 0x186AE[k], k = to-gear - 1: stock 15360 raw = 600 kPa (raw/25.6, INFERRED) for every upshift. Leave stock unless fill-time edits are not enough. Reset TCM learning after edits. VERIFIED (code), unit INFERRED." MAP 0x186AE RL_3 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_fast_fill_pressure_1_2_5_6
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift fast-fill pressure (1-2..5-6)"
+"0x186AE"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_6 5 0 4
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_7 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin RECORD_LAYOUT RL_4
+AXIS_PTS_X 1 UWORD INDEX_INCR DIRECT
+/end RECORD_LAYOUT
+/begin COMPU_METHOD CM_9 "" LINEAR "%12.1" "Nm"
+COEFFS_LINEAR 0.03125 -200
+/end COMPU_METHOD
+/begin AXIS_PTS AP_18 "" 0x18AB6 NO_INPUT_QUANTITY RL_4 0 CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin COMPU_METHOD CM_10 "" LINEAR "%12.0" "rpm"
+COEFFS_LINEAR 0.1953125 0
+/end COMPU_METHOD
+/begin RECORD_LAYOUT RL_5
+AXIS_PTS_Y 1 UWORD INDEX_INCR DIRECT
+FNC_VALUES 2 UWORD ALTERNATE_WITH_Y DIRECT
+/end RECORD_LAYOUT
+/begin CHARACTERISTIC Upshift_apply_P0_standby_1_2_B1 "T09 upshift apply P0, standby / torque-phase start, 1-2 (B1) (U16_2D 0x18AB2): feeds min(P0,P1) in standby, then ramps to P1; learned offsets (x64) and ATF trim 0x1934A are added. X = held input torque Nm, Y = turbine speed rpm, Z = kPa (raw/25.6, INFERRED). Stock 1-2 = 5-6 190-210 kPa, 2-3 = 4-5 140-160, 3-4 225-245 (rows identical). +/-2-5 % steps. 4-5/5-6 do not learn on their own but get 50 % of the 2-3/1-2 P0 learning, so 1-2/2-3 edits propagate. Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x18ACA RL_5 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_apply_P0_standby_1_2_B1
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift apply P0 standby: 1-2 (B1)"
+"0x18ACC"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Held input torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_18
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_10 6 0 12799.8046875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Turbine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_19 "" 0x18B52 NO_INPUT_QUANTITY RL_4 0 CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_apply_P0_standby_2_3_B3 "T09 upshift apply P0, standby / torque-phase start, 2-3 (B3) (U16_2D 0x18B4E): feeds min(P0,P1) in standby, then ramps to P1; learned offsets (x64) and ATF trim 0x1934A are added. X = held input torque Nm, Y = turbine speed rpm, Z = kPa (raw/25.6, INFERRED). Stock 1-2 = 5-6 190-210 kPa, 2-3 = 4-5 140-160, 3-4 225-245 (rows identical). +/-2-5 % steps. 4-5/5-6 do not learn on their own but get 50 % of the 2-3/1-2 P0 learning, so 1-2/2-3 edits propagate. Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x18B66 RL_5 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_apply_P0_standby_2_3_B3
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift apply P0 standby: 2-3 (B3)"
+"0x18B68"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Held input torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_19
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_10 6 0 12799.8046875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Turbine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_20 "" 0x18BEE NO_INPUT_QUANTITY RL_4 0 CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_apply_P0_standby_3_4_C2 "T09 upshift apply P0, standby / torque-phase start, 3-4 (C2) (U16_2D 0x18BEA): feeds min(P0,P1) in standby, then ramps to P1; learned offsets (x64) and ATF trim 0x1934A are added. X = held input torque Nm, Y = turbine speed rpm, Z = kPa (raw/25.6, INFERRED). Stock 1-2 = 5-6 190-210 kPa, 2-3 = 4-5 140-160, 3-4 225-245 (rows identical). +/-2-5 % steps. 4-5/5-6 do not learn on their own but get 50 % of the 2-3/1-2 P0 learning, so 1-2/2-3 edits propagate. Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x18C02 RL_5 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_apply_P0_standby_3_4_C2
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift apply P0 standby: 3-4 (C2)"
+"0x18C04"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Held input torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_20
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_10 6 0 12799.8046875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Turbine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_21 "" 0x18C8A NO_INPUT_QUANTITY RL_4 0 CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_apply_P0_standby_4_5_B3 "T09 upshift apply P0, standby / torque-phase start, 4-5 (B3) (U16_2D 0x18C86): feeds min(P0,P1) in standby, then ramps to P1; learned offsets (x64) and ATF trim 0x1934A are added. X = held input torque Nm, Y = turbine speed rpm, Z = kPa (raw/25.6, INFERRED). Stock 1-2 = 5-6 190-210 kPa, 2-3 = 4-5 140-160, 3-4 225-245 (rows identical). +/-2-5 % steps. 4-5/5-6 do not learn on their own but get 50 % of the 2-3/1-2 P0 learning, so 1-2/2-3 edits propagate. Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x18C9E RL_5 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_apply_P0_standby_4_5_B3
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift apply P0 standby: 4-5 (B3)"
+"0x18CA0"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Held input torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_21
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_10 6 0 12799.8046875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Turbine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_22 "" 0x18D26 NO_INPUT_QUANTITY RL_4 0 CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_apply_P0_standby_5_6_B1 "T09 upshift apply P0, standby / torque-phase start, 5-6 (B1) (U16_2D 0x18D22): feeds min(P0,P1) in standby, then ramps to P1; learned offsets (x64) and ATF trim 0x1934A are added. X = held input torque Nm, Y = turbine speed rpm, Z = kPa (raw/25.6, INFERRED). Stock 1-2 = 5-6 190-210 kPa, 2-3 = 4-5 140-160, 3-4 225-245 (rows identical). +/-2-5 % steps. 4-5/5-6 do not learn on their own but get 50 % of the 2-3/1-2 P0 learning, so 1-2/2-3 edits propagate. Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x18D3A RL_5 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_apply_P0_standby_5_6_B1
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift apply P0 standby: 5-6 (B1)"
+"0x18D3C"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Held input torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_22
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_10 6 0 12799.8046875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Turbine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_23 "" 0x18DC2 NO_INPUT_QUANTITY RL_4 0 CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_apply_P1_inertia_1_2_B1 "T09 upshift apply P1, inertia phase, 1-2 (B1) (U16_2D 0x18DBE): main shift-feel lever, P1 sets the inertia-phase length (too high = harsh/short, too low = long/slip). Learned offsets and ATF trim 0x193CE are added; the slope table 0x194D6 ramps it. X = held input torque Nm, Y = turbine rpm, Z = kPa (INFERRED). 1-2 about 355 kPa at 300 Nm / 2000 rpm. Harsh 1-2: -3 % in the affected cells, or more T2303 torque-down (they act together). +/-2-5 % steps. Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x18DD6 RL_5 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_apply_P1_inertia_1_2_B1
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift apply P1 inertia: 1-2 (B1)"
+"0x18DD8"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Held input torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_23
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_10 6 0 12799.8046875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Turbine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_24 "" 0x18E5E NO_INPUT_QUANTITY RL_4 0 CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_apply_P1_inertia_2_3_B3 "T09 upshift apply P1, inertia phase, 2-3 (B3) (U16_2D 0x18E5A): main shift-feel lever, P1 sets the inertia-phase length (too high = harsh/short, too low = long/slip). Learned offsets and ATF trim 0x193CE are added; the slope table 0x194D6 ramps it. X = held input torque Nm, Y = turbine rpm, Z = kPa (INFERRED). 1-2 about 355 kPa at 300 Nm / 2000 rpm. Harsh 1-2: -3 % in the affected cells, or more T2303 torque-down (they act together). +/-2-5 % steps. Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x18E72 RL_5 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_apply_P1_inertia_2_3_B3
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift apply P1 inertia: 2-3 (B3)"
+"0x18E74"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Held input torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_24
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_10 6 0 12799.8046875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Turbine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_25 "" 0x18EFA NO_INPUT_QUANTITY RL_4 0 CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_apply_P1_inertia_3_4_C2 "T09 upshift apply P1, inertia phase, 3-4 (C2) (U16_2D 0x18EF6): main shift-feel lever, P1 sets the inertia-phase length (too high = harsh/short, too low = long/slip). Learned offsets and ATF trim 0x193CE are added; the slope table 0x194D6 ramps it. X = held input torque Nm, Y = turbine rpm, Z = kPa (INFERRED). 1-2 about 355 kPa at 300 Nm / 2000 rpm. Harsh 1-2: -3 % in the affected cells, or more T2303 torque-down (they act together). +/-2-5 % steps. Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x18F0E RL_5 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_apply_P1_inertia_3_4_C2
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift apply P1 inertia: 3-4 (C2)"
+"0x18F10"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Held input torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_25
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_10 6 0 12799.8046875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Turbine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_26 "" 0x18F96 NO_INPUT_QUANTITY RL_4 0 CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_apply_P1_inertia_4_5_B3 "T09 upshift apply P1, inertia phase, 4-5 (B3) (U16_2D 0x18F92): main shift-feel lever, P1 sets the inertia-phase length (too high = harsh/short, too low = long/slip). Learned offsets and ATF trim 0x193CE are added; the slope table 0x194D6 ramps it. X = held input torque Nm, Y = turbine rpm, Z = kPa (INFERRED). 1-2 about 355 kPa at 300 Nm / 2000 rpm. Harsh 1-2: -3 % in the affected cells, or more T2303 torque-down (they act together). +/-2-5 % steps. Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x18FAA RL_5 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_apply_P1_inertia_4_5_B3
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift apply P1 inertia: 4-5 (B3)"
+"0x18FAC"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Held input torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_26
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_10 6 0 12799.8046875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Turbine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_27 "" 0x19032 NO_INPUT_QUANTITY RL_4 0 CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_apply_P1_inertia_5_6_B1 "T09 upshift apply P1, inertia phase, 5-6 (B1) (U16_2D 0x1902E): main shift-feel lever, P1 sets the inertia-phase length (too high = harsh/short, too low = long/slip). Learned offsets and ATF trim 0x193CE are added; the slope table 0x194D6 ramps it. X = held input torque Nm, Y = turbine rpm, Z = kPa (INFERRED). 1-2 about 355 kPa at 300 Nm / 2000 rpm. Harsh 1-2: -3 % in the affected cells, or more T2303 torque-down (they act together). +/-2-5 % steps. Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x19046 RL_5 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_apply_P1_inertia_5_6_B1
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift apply P1 inertia: 5-6 (B1)"
+"0x19048"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Held input torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_27
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_10 6 0 12799.8046875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Turbine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin COMPU_VTAB_RANGE CM_11_TAB "" 7
+0 0 "band 0"
+1 1 "band 1"
+2 2 "band 2"
+3 3 "band 3"
+4 4 "band 4"
+5 5 "band 5"
+6 6 "band 6"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_11 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_11_TAB
+/end COMPU_METHOD
+/begin COMPU_VTAB_RANGE CM_12_TAB "" 6
+0 0 "NT class 0"
+1 1 "NT class 1"
+2 2 "NT class 2"
+3 3 "NT class 3"
+4 4 "NT class 4"
+5 5 "NT class 5"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_12 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_12_TAB
+/end COMPU_METHOD
+/begin COMPU_METHOD CM_13 "" LINEAR "%12.3" "kPa per tick, INFERRED"
+COEFFS_LINEAR 0.078125 0
+/end COMPU_METHOD
+/begin CHARACTERISTIC Upshift_inertia_ramp_slope_1_2_B1 "T10 upshift inertia ramp slope, 1-2 (B1) (u8 0x194D6[(k*6+NT class)*7+torque band] -> 6x7 block 0x194D6): per-tick increase of the apply pressure in the inertia phase (P1 += 2 x value raw). Rows = turbine-speed class 0x16A9 (0-5, thresholds 0x10B0C), columns = input-torque band 0x15FB (0-6). Z = kPa per tick (raw x2/25.6, INFERRED). Inertia slope = shift-time feel: higher = shorter, firmer inertia phase. Small steps (1-2 counts). Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x194D6 RL_2 0 CM_13 0 19.921875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_inertia_ramp_slope_1_2_B1
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift inertia ramp slope: 1-2 (B1)"
+"0x194D6"
+"table"
+"Ramp"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_11 7 0 6
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 5 6 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_12 6 0 5
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 5 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Upshift_inertia_ramp_slope_2_3_B3 "T10 upshift inertia ramp slope, 2-3 (B3) (u8 0x194D6[(k*6+NT class)*7+torque band] -> 6x7 block 0x19500): per-tick increase of the apply pressure in the inertia phase (P1 += 2 x value raw). Rows = turbine-speed class 0x16A9 (0-5, thresholds 0x10B0C), columns = input-torque band 0x15FB (0-6). Z = kPa per tick (raw x2/25.6, INFERRED). Inertia slope = shift-time feel: higher = shorter, firmer inertia phase. Small steps (1-2 counts). Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x19500 RL_2 0 CM_13 0 19.921875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_inertia_ramp_slope_2_3_B3
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift inertia ramp slope: 2-3 (B3)"
+"0x19500"
+"table"
+"Ramp"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_11 7 0 6
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 5 6 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_12 6 0 5
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 5 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Upshift_inertia_ramp_slope_3_4_C2 "T10 upshift inertia ramp slope, 3-4 (C2) (u8 0x194D6[(k*6+NT class)*7+torque band] -> 6x7 block 0x1952A): per-tick increase of the apply pressure in the inertia phase (P1 += 2 x value raw). Rows = turbine-speed class 0x16A9 (0-5, thresholds 0x10B0C), columns = input-torque band 0x15FB (0-6). Z = kPa per tick (raw x2/25.6, INFERRED). Inertia slope = shift-time feel: higher = shorter, firmer inertia phase. Small steps (1-2 counts). Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x1952A RL_2 0 CM_13 0 19.921875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_inertia_ramp_slope_3_4_C2
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift inertia ramp slope: 3-4 (C2)"
+"0x1952A"
+"table"
+"Ramp"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_11 7 0 6
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 5 6 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_12 6 0 5
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 5 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Upshift_inertia_ramp_slope_4_5_B3 "T10 upshift inertia ramp slope, 4-5 (B3) (u8 0x194D6[(k*6+NT class)*7+torque band] -> 6x7 block 0x19554): per-tick increase of the apply pressure in the inertia phase (P1 += 2 x value raw). Rows = turbine-speed class 0x16A9 (0-5, thresholds 0x10B0C), columns = input-torque band 0x15FB (0-6). Z = kPa per tick (raw x2/25.6, INFERRED). Inertia slope = shift-time feel: higher = shorter, firmer inertia phase. Small steps (1-2 counts). Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x19554 RL_2 0 CM_13 0 19.921875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_inertia_ramp_slope_4_5_B3
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift inertia ramp slope: 4-5 (B3)"
+"0x19554"
+"table"
+"Ramp"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_11 7 0 6
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 5 6 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_12 6 0 5
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 5 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Upshift_inertia_ramp_slope_5_6_B1 "T10 upshift inertia ramp slope, 5-6 (B1) (u8 0x194D6[(k*6+NT class)*7+torque band] -> 6x7 block 0x1957E): per-tick increase of the apply pressure in the inertia phase (P1 += 2 x value raw). Rows = turbine-speed class 0x16A9 (0-5, thresholds 0x10B0C), columns = input-torque band 0x15FB (0-6). Z = kPa per tick (raw x2/25.6, INFERRED). Inertia slope = shift-time feel: higher = shorter, firmer inertia phase. Small steps (1-2 counts). Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x1957E RL_2 0 CM_13 0 19.921875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_inertia_ramp_slope_5_6_B1
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift inertia ramp slope: 5-6 (B1)"
+"0x1957E"
+"table"
+"Ramp"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_11 7 0 6
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 5 6 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_12 6 0 5
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 5 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_28 "" 0x1A746 NO_INPUT_QUANTITY RL_4 0 CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin COMPU_METHOD CM_14 "" IDENTICAL "%12.0" ""
+
+/end COMPU_METHOD
+/begin CHARACTERISTIC Upshift_release_initial_drop_2_3_B1_off "T11 upshift release initial drop, 2-3 (B1 off) (U16_2D 0x1A742): off-going element pressure after the hold (UP-RELEASE state s4) while the apply element fills; ATF trim 0x19FFA (0 in stock). X = held input torque Nm, Y = NT class (rows identical), Z = kPa (raw/25.6, INFERRED). Stock 143/758/1065 kPa at 0/300/450 Nm. Too low/early = flare, too high = tie-up. Small steps (no catalog step for release; start at the apply maps' 2 %). Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x1A75A RL_5 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_release_initial_drop_2_3_B1_off
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift release initial drop: 2-3 (B1 off)"
+"0x1A75C"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Held input torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_28
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 6 0 65535
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_29 "" 0x1A7E2 NO_INPUT_QUANTITY RL_4 0 CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_release_initial_drop_3_4_B3_off "T11 upshift release initial drop, 3-4 (B3 off) (U16_2D 0x1A7DE): off-going element pressure after the hold (UP-RELEASE state s4) while the apply element fills; ATF trim 0x19FFA (0 in stock). X = held input torque Nm, Y = NT class (rows identical), Z = kPa (raw/25.6, INFERRED). Stock 116/349/466 kPa at 0/300/450 Nm. Too low/early = flare, too high = tie-up. Small steps (no catalog step for release; start at the apply maps' 2 %). Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x1A7F6 RL_5 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_release_initial_drop_3_4_B3_off
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift release initial drop: 3-4 (B3 off)"
+"0x1A7F8"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Held input torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_29
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 6 0 65535
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_30 "" 0x1A87E NO_INPUT_QUANTITY RL_4 0 CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_release_initial_drop_4_5_C1_off "T11 upshift release initial drop, 4-5 (C1 off) (U16_2D 0x1A87A): off-going element pressure after the hold (UP-RELEASE state s4) while the apply element fills; ATF trim 0x19FFA (0 in stock). X = held input torque Nm, Y = NT class (rows identical), Z = kPa (raw/25.6, INFERRED). Stock 149/339/433 kPa at 0/300/450 Nm. Too low/early = flare, too high = tie-up. Small steps (no catalog step for release; start at the apply maps' 2 %). Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x1A892 RL_5 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_release_initial_drop_4_5_C1_off
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift release initial drop: 4-5 (C1 off)"
+"0x1A894"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Held input torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_30
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 6 0 65535
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_31 "" 0x1A91A NO_INPUT_QUANTITY RL_4 0 CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_release_initial_drop_5_6_B3_off "T11 upshift release initial drop, 5-6 (B3 off) (U16_2D 0x1A916): off-going element pressure after the hold (UP-RELEASE state s4) while the apply element fills; ATF trim 0x19FFA (0 in stock). X = held input torque Nm, Y = NT class (rows identical), Z = kPa (raw/25.6, INFERRED). Stock 125/341/449 kPa at 0/300/450 Nm. Too low/early = flare, too high = tie-up. Small steps (no catalog step for release; start at the apply maps' 2 %). Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x1A92E RL_5 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_release_initial_drop_5_6_B3_off
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift release initial drop: 5-6 (B3 off)"
+"0x1A930"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Held input torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_31
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 6 0 65535
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_32 "" 0x1A9B6 NO_INPUT_QUANTITY RL_4 0 CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_release_torque_phase_2_3_B1_off "T11 upshift release torque-phase start, 2-3 (B1 off) (U16_2D 0x1A9B2; state s6 ramp start). The code subtracts 7680 and adds the ATF trim 0x1A062 (120 counts = 0, flat in stock), so the value shown is the effective pressure. X = held input torque Nm, Y = NT class, Z = kPa (INFERRED). This 2018 build lowered this map by 29-42 kPa at 50-450 Nm vs 04014 (2019 kept it); the 2019 change was to the 4-5 map 0x1AAEA only: leave this one stock. Too low = flare, too high = tie-up. Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x1A9CA RL_5 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_release_torque_phase_2_3_B1_off
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift release torque phase: 2-3 (B1 off)"
+"0x1A9CC"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Held input torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_32
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 6 0 65535
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_33 "" 0x1AA52 NO_INPUT_QUANTITY RL_4 0 CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_release_torque_phase_3_4_B3_off "T11 upshift release torque-phase start, 3-4 (B3 off) (U16_2D 0x1AA4E; state s6 ramp start). The code subtracts 7680 and adds the ATF trim 0x1A062 (120 counts = 0, flat in stock), so the value shown is the effective pressure. X = held input torque Nm, Y = NT class, Z = kPa (INFERRED). Equals the 3-4 initial-drop map 0x1A7DE in stock. The 2019 change was to the 4-5 map 0x1AAEA only: leave this one stock. Too low = flare, too high = tie-up. Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x1AA66 RL_5 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_release_torque_phase_3_4_B3_off
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift release torque phase: 3-4 (B3 off)"
+"0x1AA68"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Held input torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_33
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 6 0 65535
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_34 "" 0x1AAEE NO_INPUT_QUANTITY RL_4 0 CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_release_torque_phase_4_5_C1_off "T11 upshift release torque-phase start, 4-5 (C1 off) (U16_2D 0x1AAEA; state s6 ramp start). The code subtracts 7680 and adds the ATF trim 0x1A062 (120 counts = 0, flat in stock), so the value shown is the effective pressure. X = held input torque Nm, Y = NT class, Z = kPa (INFERRED). This 2018 build has the pre-2019 map, row 3809,4619,5429,6239,7049,7858 raw at 0-250 Nm and byte-identical to the 4-5 initial-drop map 0x1A87A; 2019 lowered it by 12-25 kPa at 50-250 Nm. Too low = flare, too high = tie-up. Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x1AB02 RL_5 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_release_torque_phase_4_5_C1_off
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift release torque phase: 4-5 (C1 off)"
+"0x1AB04"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Held input torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_34
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 6 0 65535
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_35 "" 0x1AB8A NO_INPUT_QUANTITY RL_4 0 CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_release_torque_phase_5_6_B3_off "T11 upshift release torque-phase start, 5-6 (B3 off) (U16_2D 0x1AB86; state s6 ramp start). The code subtracts 7680 and adds the ATF trim 0x1A062 (120 counts = 0, flat in stock), so the value shown is the effective pressure. X = held input torque Nm, Y = NT class, Z = kPa (INFERRED). Equals the 5-6 initial-drop map 0x1A916 in stock. The 2019 change was to the 4-5 map 0x1AAEA only: leave this one stock. Too low = flare, too high = tie-up. Reset TCM learning after edits. VERIFIED (code), scales INFERRED." MAP 0x1AB9E RL_5 0 CM_8 0 2559.9609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_release_torque_phase_5_6_B3_off
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift release torque phase: 5-6 (B3 off)"
+"0x1ABA0"
+"table"
+"Pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_9 10 -200 1847.96875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Held input torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_35
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 6 0 65535
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin COMPU_VTAB_RANGE CM_15_TAB "" 2
+0 0 "not shifting"
+1 1 "shifting"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_15 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_15_TAB
+/end COMPU_METHOD
+/begin COMPU_VTAB_RANGE CM_16_TAB "" 5
+0 0 "from 2nd"
+1 1 "from 3rd"
+2 2 "from 4th"
+3 3 "from 5th"
+4 4 "from 6th"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_16 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_16_TAB
+/end COMPU_METHOD
+/begin CHARACTERISTIC Power_on_downshift_delay_kickdown "T14 hook0 shift-execution delay after the engine's requested gear drops during a power-on downshift (0x15B9 b3): u8 0x1C000[(gear-1)*2 + shifting]. Stock from 3rd 0 ticks (2019 added 18), from 4th/5th 6, from 6th 12, 0 while shifting. This 0 is the value the 2019 lazy-kickdown A/B test reverts to; tick period unknown, effect uncertain. Reset TCM learning after edits. VERIFIED." MAP 0x1C000 RL_2 0 CM_5 0 255
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Power_on_downshift_delay_kickdown
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Power-on downshift delay (kickdown)"
+"0x1C000"
+"table"
+"Time"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_15 2 0 1
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_16 5 0 4
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin COMPU_VTAB_RANGE CM_17_TAB "" 2
+0 0 "lo"
+1 1 "hi"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_17 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_17_TAB
+/end COMPU_METHOD
+/begin COMPU_VTAB_RANGE CM_18_TAB "" 6
+0 0 "to 1st"
+1 1 "to 2nd"
+2 2 "to 3rd"
+3 3 "to 4th"
+4 4 "to 5th"
+5 5 "to 6th"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_18 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_18_TAB
+/end COMPU_METHOD
+/begin CHARACTERISTIC To_gear_output_speed_windows_lo_hi_TSB "T18 per-target-gear output-speed window u16 [to-gear][lo,hi] 0x12118 (NO x2 = rpm x5.12; Z = output rpm): consumer 0x56C72 sets a context bit when NO is outside [lo, hi) next to learned-value reads; role uncertain (learning/condition window rather than a shift window). This build has the pre-TSB values; T-SB-0092-20 (04072) raised to-5th 1580-2125 -> 1942-2487 and to-6th 1580-2125 -> 1942-2231 out rpm. Leave stock unless the 2019 engine TSB 5-6 line is ported too. VERIFIED (code/bytes), role LEAD." MAP 0x12118 RL_3 0 CM_10 0 12799.8046875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER To_gear_output_speed_windows_lo_hi_TSB
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"To-gear output-speed windows lo/hi (TSB)"
+"0x12118"
+"table"
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_17 2 0 1
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_18 6 0 5
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 5 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin COMPU_VTAB_RANGE CM_19_TAB "" 3
+0 0 "lo a"
+1 1 "lo b"
+2 2 "hi"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_19 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_19_TAB
+/end COMPU_METHOD
+/begin COMPU_VTAB_RANGE CM_20_TAB "" 4
+0 0 "idx 0 (to 1st-3rd)"
+1 1 "idx 1 (to 4th)"
+2 2 "idx 2 (to 5th)"
+3 3 "idx 3 (to 6th)"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_20 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_20_TAB
+/end COMPU_METHOD
+/begin CHARACTERISTIC To_gear_windows_triplets_TSB "T18 window triplets u16 [max(to-gear-2,0)][lo_a, lo_b, hi] 0x12100, same unit (Z = output rpm, raw/5.12) and consumer family as 0x12118. This build has the pre-TSB values; T-SB-0092-20 (04072) changed idx 2 (to 5th) 7294/8360/10016 -> 9574/10214/11868 raw. Leave stock unless the 2019 engine TSB 5-6 line is ported too. VERIFIED (bytes), role LEAD." MAP 0x12100 RL_3 0 CM_10 0 12799.8046875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER To_gear_windows_triplets_TSB
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"To-gear windows triplets (TSB)"
+"0x12100"
+"table"
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_19 3 0 2
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_20 4 0 3
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC To_gear_windows_variant_TSB "T18 window variant 0x153BA read by 0x4BBF2 (same layout and unit as 0x12100; Z = output rpm). This build has the pre-TSB values; T-SB-0092-20 (04072) changed idx 2 lo_b 8360 -> 10214, hi 10016 -> 11868 raw. Leave stock unless the 2019 engine TSB 5-6 line is ported too. VERIFIED (bytes), role LEAD." MAP 0x153BA RL_3 0 CM_10 0 12799.8046875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER To_gear_windows_variant_TSB
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"To-gear windows variant (TSB)"
+"0x153BA"
+"table"
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_19 3 0 2
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_20 4 0 3
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin COMPU_METHOD CM_21 "" LINEAR "%12.0" "Nm"
+COEFFS_LINEAR 8 -200
+/end COMPU_METHOD
+/begin AXIS_PTS AP_36 "" 0x1CDB2 NO_INPUT_QUANTITY RL_1 0 CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin RECORD_LAYOUT RL_6
+AXIS_PTS_Y 1 UBYTE INDEX_INCR DIRECT
+FNC_VALUES 2 UBYTE ALTERNATE_WITH_Y DIRECT
+/end RECORD_LAYOUT
+/begin COMPU_METHOD CM_22 "" LINEAR "%12.0" "Nm"
+COEFFS_LINEAR 4 0
+/end COMPU_METHOD
+/begin CHARACTERISTIC Upshift_torque_down_T2303_1_2 "T20 power-on upshift inertia-phase torque-down depth T2303, 1-2 (U8_2D 0x1CDB0): request = clamp(potential torque - delta) -> 6-slot arbiter -> CAN 0x05B -> engine ceiling. X = held input (turbine) torque Nm, Y = NT band 0x16A9 (0-5), Z = delta Nm (raw x4). 1-2/2-3/3-4 8..204 Nm (bands 0-3), up to 276-300 Nm (bands 4-5) at 400 Nm; 4-5/5-6 8..136 Nm. Primary knob for harsh power-on upshifts: more delta softens the inertia phase; first step +2 counts (8 Nm) in the 200-400 Nm columns. Keep matched to P1, keep the 0 Nm column at 0, stay inside the 500/-200 Nm clamps. Same in all five TCM builds. Reset TCM learning after edits. VERIFIED." MAP 0x1CDB8 RL_6 0 CM_22 0 1020
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_torque_down_T2303_1_2
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift torque-down T2303: 1-2"
+"0x1CDB9"
+"table"
+"Torque-down delta"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_36
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 6 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_37 "" 0x1CDE4 NO_INPUT_QUANTITY RL_1 0 CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_torque_down_T2303_2_3 "T20 power-on upshift inertia-phase torque-down depth T2303, 2-3 (U8_2D 0x1CDE2): request = clamp(potential torque - delta) -> 6-slot arbiter -> CAN 0x05B -> engine ceiling. X = held input (turbine) torque Nm, Y = NT band 0x16A9 (0-5), Z = delta Nm (raw x4). 1-2/2-3/3-4 8..204 Nm (bands 0-3), up to 276-300 Nm (bands 4-5) at 400 Nm; 4-5/5-6 8..136 Nm. Primary knob for harsh power-on upshifts: more delta softens the inertia phase; first step +2 counts (8 Nm) in the 200-400 Nm columns. Keep matched to P1, keep the 0 Nm column at 0, stay inside the 500/-200 Nm clamps. Same in all five TCM builds. Reset TCM learning after edits. VERIFIED." MAP 0x1CDEA RL_6 0 CM_22 0 1020
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_torque_down_T2303_2_3
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift torque-down T2303: 2-3"
+"0x1CDEB"
+"table"
+"Torque-down delta"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_37
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 6 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_38 "" 0x1CE16 NO_INPUT_QUANTITY RL_1 0 CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_torque_down_T2303_3_4 "T20 power-on upshift inertia-phase torque-down depth T2303, 3-4 (U8_2D 0x1CE14): request = clamp(potential torque - delta) -> 6-slot arbiter -> CAN 0x05B -> engine ceiling. X = held input (turbine) torque Nm, Y = NT band 0x16A9 (0-5), Z = delta Nm (raw x4). 1-2/2-3/3-4 8..204 Nm (bands 0-3), up to 276-300 Nm (bands 4-5) at 400 Nm; 4-5/5-6 8..136 Nm. Primary knob for harsh power-on upshifts: more delta softens the inertia phase; first step +2 counts (8 Nm) in the 200-400 Nm columns. Keep matched to P1, keep the 0 Nm column at 0, stay inside the 500/-200 Nm clamps. Same in all five TCM builds. Reset TCM learning after edits. VERIFIED." MAP 0x1CE1C RL_6 0 CM_22 0 1020
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_torque_down_T2303_3_4
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift torque-down T2303: 3-4"
+"0x1CE1D"
+"table"
+"Torque-down delta"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_38
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 6 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_39 "" 0x1CE48 NO_INPUT_QUANTITY RL_1 0 CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_torque_down_T2303_4_5 "T20 power-on upshift inertia-phase torque-down depth T2303, 4-5 (U8_2D 0x1CE46): request = clamp(potential torque - delta) -> 6-slot arbiter -> CAN 0x05B -> engine ceiling. X = held input (turbine) torque Nm, Y = NT band 0x16A9 (0-5), Z = delta Nm (raw x4). 1-2/2-3/3-4 8..204 Nm (bands 0-3), up to 276-300 Nm (bands 4-5) at 400 Nm; 4-5/5-6 8..136 Nm. Primary knob for harsh power-on upshifts: more delta softens the inertia phase; first step +2 counts (8 Nm) in the 200-400 Nm columns. Keep matched to P1, keep the 0 Nm column at 0, stay inside the 500/-200 Nm clamps. Same in all five TCM builds. Reset TCM learning after edits. VERIFIED." MAP 0x1CE4E RL_6 0 CM_22 0 1020
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_torque_down_T2303_4_5
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift torque-down T2303: 4-5"
+"0x1CE4F"
+"table"
+"Torque-down delta"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_39
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 6 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_40 "" 0x1CE7A NO_INPUT_QUANTITY RL_1 0 CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_torque_down_T2303_5_6 "T20 power-on upshift inertia-phase torque-down depth T2303, 5-6 (U8_2D 0x1CE78): request = clamp(potential torque - delta) -> 6-slot arbiter -> CAN 0x05B -> engine ceiling. X = held input (turbine) torque Nm, Y = NT band 0x16A9 (0-5), Z = delta Nm (raw x4). 1-2/2-3/3-4 8..204 Nm (bands 0-3), up to 276-300 Nm (bands 4-5) at 400 Nm; 4-5/5-6 8..136 Nm. Primary knob for harsh power-on upshifts: more delta softens the inertia phase; first step +2 counts (8 Nm) in the 200-400 Nm columns. Keep matched to P1, keep the 0 Nm column at 0, stay inside the 500/-200 Nm clamps. Same in all five TCM builds. Reset TCM learning after edits. VERIFIED." MAP 0x1CE80 RL_6 0 CM_22 0 1020
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_torque_down_T2303_5_6
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift torque-down T2303: 5-6"
+"0x1CE81"
+"table"
+"Torque-down delta"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_40
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 6 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_41 "" 0x1C93A NO_INPUT_QUANTITY RL_1 0 CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Downshift_torque_down_T2245_2_1 "T21 power-on downshift / kickdown sync torque-down T2245, 2-1 (k0, U8_2D 0x1C938): requested at the end of the downshift (0x15B9 b1), ramped out over 0x1C6AC. X = input torque Nm, Y = downshift class 0x16A7 (0-4), Z = delta Nm (raw x4). Stock to-1st 88..192 Nm, 3-2 12..64, 4-3 16..56 (classes 3-4), 5-4/6-4 none, 6-5 4..16. This 2018 build has the larger pre-2019 k1, k2, k6, k9 and k10 (2019 reduced them). Harsh kickdown engagement or clunk at sync: add delta; lazy feel after the shift: reduce it (the ramp-out 0x1C6AC also sets it; not defined, leave stock). First step +/-1 count (4 Nm) in the driven class/torque cells. 5-4 and 6-4 are empty in stock: fill them only if a clunk on that shift is logged. Reset TCM learning after edits. VERIFIED." MAP 0x1C940 RL_6 0 CM_22 0 1020
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Downshift_torque_down_T2245_2_1
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Downshift torque-down T2245: 2-1"
+"0x1C941"
+"table"
+"Torque-down delta"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_41
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 5 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_42 "" 0x1C965 NO_INPUT_QUANTITY RL_1 0 CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Downshift_torque_down_T2245_3_2 "T21 power-on downshift / kickdown sync torque-down T2245, 3-2 (k1, U8_2D 0x1C963): requested at the end of the downshift (0x15B9 b1), ramped out over 0x1C6AC. X = input torque Nm, Y = downshift class 0x16A7 (0-4), Z = delta Nm (raw x4). Stock to-1st 88..192 Nm, 3-2 12..64, 4-3 16..56 (classes 3-4), 5-4/6-4 none, 6-5 4..16. This 2018 build has the larger pre-2019 k1, k2, k6, k9 and k10 (2019 reduced them). Harsh kickdown engagement or clunk at sync: add delta; lazy feel after the shift: reduce it (the ramp-out 0x1C6AC also sets it; not defined, leave stock). First step +/-1 count (4 Nm) in the driven class/torque cells. 5-4 and 6-4 are empty in stock: fill them only if a clunk on that shift is logged. Reset TCM learning after edits. VERIFIED." MAP 0x1C96B RL_6 0 CM_22 0 1020
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Downshift_torque_down_T2245_3_2
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Downshift torque-down T2245: 3-2"
+"0x1C96C"
+"table"
+"Torque-down delta"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_42
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 5 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_43 "" 0x1C990 NO_INPUT_QUANTITY RL_1 0 CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Downshift_torque_down_T2245_4_3 "T21 power-on downshift / kickdown sync torque-down T2245, 4-3 (k2, U8_2D 0x1C98E): requested at the end of the downshift (0x15B9 b1), ramped out over 0x1C6AC. X = input torque Nm, Y = downshift class 0x16A7 (0-4), Z = delta Nm (raw x4). Stock to-1st 88..192 Nm, 3-2 12..64, 4-3 16..56 (classes 3-4), 5-4/6-4 none, 6-5 4..16. This 2018 build has the larger pre-2019 k1, k2, k6, k9 and k10 (2019 reduced them). Harsh kickdown engagement or clunk at sync: add delta; lazy feel after the shift: reduce it (the ramp-out 0x1C6AC also sets it; not defined, leave stock). First step +/-1 count (4 Nm) in the driven class/torque cells. 5-4 and 6-4 are empty in stock: fill them only if a clunk on that shift is logged. Reset TCM learning after edits. VERIFIED." MAP 0x1C996 RL_6 0 CM_22 0 1020
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Downshift_torque_down_T2245_4_3
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Downshift torque-down T2245: 4-3"
+"0x1C997"
+"table"
+"Torque-down delta"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_43
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 5 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_44 "" 0x1C9BB NO_INPUT_QUANTITY RL_1 0 CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Downshift_torque_down_T2245_5_4 "T21 power-on downshift / kickdown sync torque-down T2245, 5-4 (k3, U8_2D 0x1C9B9): requested at the end of the downshift (0x15B9 b1), ramped out over 0x1C6AC. X = input torque Nm, Y = downshift class 0x16A7 (0-4), Z = delta Nm (raw x4). Stock to-1st 88..192 Nm, 3-2 12..64, 4-3 16..56 (classes 3-4), 5-4/6-4 none, 6-5 4..16. This 2018 build has the larger pre-2019 k1, k2, k6, k9 and k10 (2019 reduced them). Harsh kickdown engagement or clunk at sync: add delta; lazy feel after the shift: reduce it (the ramp-out 0x1C6AC also sets it; not defined, leave stock). First step +/-1 count (4 Nm) in the driven class/torque cells. 5-4 and 6-4 are empty in stock: fill them only if a clunk on that shift is logged. Reset TCM learning after edits. VERIFIED." MAP 0x1C9C1 RL_6 0 CM_22 0 1020
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Downshift_torque_down_T2245_5_4
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Downshift torque-down T2245: 5-4"
+"0x1C9C2"
+"table"
+"Torque-down delta"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_44
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 5 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_45 "" 0x1C9E6 NO_INPUT_QUANTITY RL_1 0 CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Downshift_torque_down_T2245_6_5 "T21 power-on downshift / kickdown sync torque-down T2245, 6-5 (k4, U8_2D 0x1C9E4): requested at the end of the downshift (0x15B9 b1), ramped out over 0x1C6AC. X = input torque Nm, Y = downshift class 0x16A7 (0-4), Z = delta Nm (raw x4). Stock to-1st 88..192 Nm, 3-2 12..64, 4-3 16..56 (classes 3-4), 5-4/6-4 none, 6-5 4..16. This 2018 build has the larger pre-2019 k1, k2, k6, k9 and k10 (2019 reduced them). Harsh kickdown engagement or clunk at sync: add delta; lazy feel after the shift: reduce it (the ramp-out 0x1C6AC also sets it; not defined, leave stock). First step +/-1 count (4 Nm) in the driven class/torque cells. 5-4 and 6-4 are empty in stock: fill them only if a clunk on that shift is logged. Reset TCM learning after edits. VERIFIED." MAP 0x1C9EC RL_6 0 CM_22 0 1020
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Downshift_torque_down_T2245_6_5
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Downshift torque-down T2245: 6-5"
+"0x1C9ED"
+"table"
+"Torque-down delta"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_45
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 5 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_46 "" 0x1CA11 NO_INPUT_QUANTITY RL_1 0 CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Downshift_torque_down_T2245_6_4 "T21 power-on downshift / kickdown sync torque-down T2245, 6-4 (k5, U8_2D 0x1CA0F): requested at the end of the downshift (0x15B9 b1), ramped out over 0x1C6AC. X = input torque Nm, Y = downshift class 0x16A7 (0-4), Z = delta Nm (raw x4). Stock to-1st 88..192 Nm, 3-2 12..64, 4-3 16..56 (classes 3-4), 5-4/6-4 none, 6-5 4..16. This 2018 build has the larger pre-2019 k1, k2, k6, k9 and k10 (2019 reduced them). Harsh kickdown engagement or clunk at sync: add delta; lazy feel after the shift: reduce it (the ramp-out 0x1C6AC also sets it; not defined, leave stock). First step +/-1 count (4 Nm) in the driven class/torque cells. 5-4 and 6-4 are empty in stock: fill them only if a clunk on that shift is logged. Reset TCM learning after edits. VERIFIED." MAP 0x1CA17 RL_6 0 CM_22 0 1020
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Downshift_torque_down_T2245_6_4
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Downshift torque-down T2245: 6-4"
+"0x1CA18"
+"table"
+"Torque-down delta"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_46
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 5 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_47 "" 0x1CA3C NO_INPUT_QUANTITY RL_1 0 CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Downshift_torque_down_T2245_5_3 "T21 power-on downshift / kickdown sync torque-down T2245, 5-3 (k6, U8_2D 0x1CA3A): requested at the end of the downshift (0x15B9 b1), ramped out over 0x1C6AC. X = input torque Nm, Y = downshift class 0x16A7 (0-4), Z = delta Nm (raw x4). Stock to-1st 88..192 Nm, 3-2 12..64, 4-3 16..56 (classes 3-4), 5-4/6-4 none, 6-5 4..16. This 2018 build has the larger pre-2019 k1, k2, k6, k9 and k10 (2019 reduced them). Harsh kickdown engagement or clunk at sync: add delta; lazy feel after the shift: reduce it (the ramp-out 0x1C6AC also sets it; not defined, leave stock). First step +/-1 count (4 Nm) in the driven class/torque cells. 5-4 and 6-4 are empty in stock: fill them only if a clunk on that shift is logged. Reset TCM learning after edits. VERIFIED." MAP 0x1CA42 RL_6 0 CM_22 0 1020
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Downshift_torque_down_T2245_5_3
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Downshift torque-down T2245: 5-3"
+"0x1CA43"
+"table"
+"Torque-down delta"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_47
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 5 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_48 "" 0x1CA67 NO_INPUT_QUANTITY RL_1 0 CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Downshift_torque_down_T2245_3_1 "T21 power-on downshift / kickdown sync torque-down T2245, 3-1 (k7, U8_2D 0x1CA65): requested at the end of the downshift (0x15B9 b1), ramped out over 0x1C6AC. X = input torque Nm, Y = downshift class 0x16A7 (0-4), Z = delta Nm (raw x4). Stock to-1st 88..192 Nm, 3-2 12..64, 4-3 16..56 (classes 3-4), 5-4/6-4 none, 6-5 4..16. This 2018 build has the larger pre-2019 k1, k2, k6, k9 and k10 (2019 reduced them). Harsh kickdown engagement or clunk at sync: add delta; lazy feel after the shift: reduce it (the ramp-out 0x1C6AC also sets it; not defined, leave stock). First step +/-1 count (4 Nm) in the driven class/torque cells. 5-4 and 6-4 are empty in stock: fill them only if a clunk on that shift is logged. Reset TCM learning after edits. VERIFIED." MAP 0x1CA6D RL_6 0 CM_22 0 1020
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Downshift_torque_down_T2245_3_1
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Downshift torque-down T2245: 3-1"
+"0x1CA6E"
+"table"
+"Torque-down delta"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_48
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 5 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_49 "" 0x1CA92 NO_INPUT_QUANTITY RL_1 0 CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Downshift_torque_down_T2245_4_1 "T21 power-on downshift / kickdown sync torque-down T2245, 4-1 (k8, U8_2D 0x1CA90): requested at the end of the downshift (0x15B9 b1), ramped out over 0x1C6AC. X = input torque Nm, Y = downshift class 0x16A7 (0-4), Z = delta Nm (raw x4). Stock to-1st 88..192 Nm, 3-2 12..64, 4-3 16..56 (classes 3-4), 5-4/6-4 none, 6-5 4..16. This 2018 build has the larger pre-2019 k1, k2, k6, k9 and k10 (2019 reduced them). Harsh kickdown engagement or clunk at sync: add delta; lazy feel after the shift: reduce it (the ramp-out 0x1C6AC also sets it; not defined, leave stock). First step +/-1 count (4 Nm) in the driven class/torque cells. 5-4 and 6-4 are empty in stock: fill them only if a clunk on that shift is logged. Reset TCM learning after edits. VERIFIED." MAP 0x1CA98 RL_6 0 CM_22 0 1020
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Downshift_torque_down_T2245_4_1
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Downshift torque-down T2245: 4-1"
+"0x1CA99"
+"table"
+"Torque-down delta"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_49
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 5 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_50 "" 0x1CABD NO_INPUT_QUANTITY RL_1 0 CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Downshift_torque_down_T2245_4_2 "T21 power-on downshift / kickdown sync torque-down T2245, 4-2 (k9, U8_2D 0x1CABB): requested at the end of the downshift (0x15B9 b1), ramped out over 0x1C6AC. X = input torque Nm, Y = downshift class 0x16A7 (0-4), Z = delta Nm (raw x4). Stock to-1st 88..192 Nm, 3-2 12..64, 4-3 16..56 (classes 3-4), 5-4/6-4 none, 6-5 4..16. This 2018 build has the larger pre-2019 k1, k2, k6, k9 and k10 (2019 reduced them). Harsh kickdown engagement or clunk at sync: add delta; lazy feel after the shift: reduce it (the ramp-out 0x1C6AC also sets it; not defined, leave stock). First step +/-1 count (4 Nm) in the driven class/torque cells. 5-4 and 6-4 are empty in stock: fill them only if a clunk on that shift is logged. Reset TCM learning after edits. VERIFIED." MAP 0x1CAC3 RL_6 0 CM_22 0 1020
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Downshift_torque_down_T2245_4_2
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Downshift torque-down T2245: 4-2"
+"0x1CAC4"
+"table"
+"Torque-down delta"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_50
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 5 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_51 "" 0x1CAE8 NO_INPUT_QUANTITY RL_1 0 CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Downshift_torque_down_T2245_6_2 "T21 power-on downshift / kickdown sync torque-down T2245, 6-2 (k10, U8_2D 0x1CAE6): requested at the end of the downshift (0x15B9 b1), ramped out over 0x1C6AC. X = input torque Nm, Y = downshift class 0x16A7 (0-4), Z = delta Nm (raw x4). Stock to-1st 88..192 Nm, 3-2 12..64, 4-3 16..56 (classes 3-4), 5-4/6-4 none, 6-5 4..16. This 2018 build has the larger pre-2019 k1, k2, k6, k9 and k10 (2019 reduced them). Harsh kickdown engagement or clunk at sync: add delta; lazy feel after the shift: reduce it (the ramp-out 0x1C6AC also sets it; not defined, leave stock). First step +/-1 count (4 Nm) in the driven class/torque cells. 5-4 and 6-4 are empty in stock: fill them only if a clunk on that shift is logged. Reset TCM learning after edits. VERIFIED." MAP 0x1CAEE RL_6 0 CM_22 0 1020
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Downshift_torque_down_T2245_6_2
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Downshift torque-down T2245: 6-2"
+"0x1CAEF"
+"table"
+"Torque-down delta"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 6 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_51
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_14 5 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin COMPU_METHOD CM_23 "" LINEAR "%12.0" "rpm"
+COEFFS_LINEAR 0.09765625 0
+/end COMPU_METHOD
+/begin AXIS_PTS AP_52 "" 0x1D0D8 NO_INPUT_QUANTITY RL_4 0 CM_23 6 0 6399.90234375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_torque_up_floor_TSB_to_5th "T19 upshift torque-UP floor T2331, to 5th (U16_1D 0x1D0D4; module 0x9628 -> 16-slot arbiter slot 7 -> CAN 0x059 -> engine torque floor, paired 04A61 engine RAM 0xFEDEA790). X = output rpm (raw/10.24), Z = engine torque floor Nm ((raw-6400)/32). This build has the pre-TSB values; T-SB-0092-20 (04072) moved the NO start 2125 -> 2487 out rpm and y0 0 -> -50 Nm. Physical role INFERRED. Leave stock unless the 2019 engine TSB 5-6 line is ported too. VERIFIED (code/bytes)." MAP 0x1D0E4 RL_3 0 CM_9 -200 1847.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_torque_up_floor_TSB_to_5th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift torque-up floor (TSB): to 5th"
+"0x1D0E4"
+"table"
+"Engine torque floor"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_23 6 0 6399.90234375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_52
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_53 "" 0x1D0F4 NO_INPUT_QUANTITY RL_4 0 CM_23 6 0 6399.90234375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Upshift_torque_up_floor_TSB_to_6th "T19 upshift torque-UP floor T2332, to 6th (U16_1D 0x1D0F0; module 0x9628 -> 16-slot arbiter slot 7 -> CAN 0x059 -> engine torque floor, paired 04A61 engine RAM 0xFEDEA790). X = output rpm (raw/10.24), Z = engine torque floor Nm ((raw-6400)/32). This build has the pre-TSB values; T-SB-0092-20 (04072) moved the NO start 1850 -> 2231 out rpm and y1 40 -> 46 Nm. Physical role INFERRED. Leave stock unless the 2019 engine TSB 5-6 line is ported too. VERIFIED (code/bytes)." MAP 0x1D100 RL_3 0 CM_9 -200 1847.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_torque_up_floor_TSB_to_6th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift torque-up floor (TSB): to 6th"
+"0x1D100"
+"table"
+"Engine torque floor"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_23 6 0 6399.90234375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_53
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin COMPU_METHOD CM_24 "" LINEAR "%12.0" "rpm"
+COEFFS_LINEAR 25 0
+/end COMPU_METHOD
+/begin AXIS_PTS AP_54 "" 0x1D00E NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin COMPU_METHOD CM_25 "" IDENTICAL "%12.0" "raw"
+
+/end COMPU_METHOD
+/begin CHARACTERISTIC Torque_up_timing_A_TSB_to_5th "T19 module 0x9628 timing table T2324 (array A 0x1CF98 + 0x1D*k), to 5th (U8_2D 0x1D00C). X = output rpm (raw x25), rows = key (raw, LEAD), Z = raw (LEAD). This build has the pre-TSB values; T-SB-0092-20 (04072) moved the NO start 85 -> 99 (2125 -> 2475 out rpm). Units LEAD: leave stock unless the 2019 engine TSB 5-6 line is ported too. VERIFIED (bytes)." MAP 0x1D014 RL_6 0 CM_25 0 255
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Torque_up_timing_A_TSB_to_5th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Torque-up timing A (TSB): to 5th"
+"0x1D015"
+"table"
+""
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_54
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_25 3 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_55 "" 0x1D02B NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Torque_up_timing_A_TSB_to_6th "T19 module 0x9628 timing table T2325 (array A 0x1CF98 + 0x1D*k), to 6th (U8_2D 0x1D029). X = output rpm (raw x25), rows = key (raw, LEAD), Z = raw (LEAD). This build has the pre-TSB values; T-SB-0092-20 (04072) moved the NO start 74 -> 89 (1850 -> 2225 out rpm) and raised column 2. Units LEAD: leave stock unless the 2019 engine TSB 5-6 line is ported too. VERIFIED (bytes)." MAP 0x1D031 RL_6 0 CM_25 0 255
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Torque_up_timing_A_TSB_to_6th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Torque-up timing A (TSB): to 6th"
+"0x1D032"
+"table"
+""
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_55
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_25 3 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_56 "" 0x1D22A NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Torque_up_timing_B_TSB_to_5th "T19 module 0x9628 timing table T2345 (array B 0x1D1B4 + 0x1D*k), to 5th (U8_2D 0x1D228). X = output rpm (raw x25), rows = key (raw, LEAD), Z = raw (LEAD). This build has the pre-TSB values; T-SB-0092-20 (04072) moved the NO start 85 -> 99 (2125 -> 2475 out rpm). Units LEAD: leave stock unless the 2019 engine TSB 5-6 line is ported too. VERIFIED (bytes)." MAP 0x1D230 RL_6 0 CM_25 0 255
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Torque_up_timing_B_TSB_to_5th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Torque-up timing B (TSB): to 5th"
+"0x1D231"
+"table"
+""
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_56
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_25 3 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_57 "" 0x1D247 NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Torque_up_timing_B_TSB_to_6th "T19 module 0x9628 timing table T2346 (array B 0x1D1B4 + 0x1D*k), to 6th (U8_2D 0x1D245). X = output rpm (raw x25), rows = key (raw, LEAD), Z = raw (LEAD). This build has the pre-TSB values; T-SB-0092-20 (04072) moved the NO start 74 -> 89 (1850 -> 2225 out rpm) and raised column 2. Units LEAD: leave stock unless the 2019 engine TSB 5-6 line is ported too. VERIFIED (bytes)." MAP 0x1D24D RL_6 0 CM_25 0 255
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Torque_up_timing_B_TSB_to_6th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Torque-up timing B (TSB): to 6th"
+"0x1D24E"
+"table"
+""
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_57
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_25 3 0 255
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_58 "" 0x1B17B NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin COMPU_METHOD CM_26 "" LINEAR "%12.1" "%, 126 = blocked"
+COEFFS_LINEAR 0.5 0
+/end COMPU_METHOD
+/begin CHARACTERISTIC Flex_window_enter_low_1st "T23 flex window enter-low, 1st (U8_1D 0x1B17A): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B181 RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_enter_low_1st
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window enter-low: 1st"
+"0x1B181"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_58
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_59 "" 0x1B188 NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_enter_low_2nd "T23 flex window enter-low, 2nd (U8_1D 0x1B187): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B18E RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_enter_low_2nd
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window enter-low: 2nd"
+"0x1B18E"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_59
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_60 "" 0x1B195 NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_enter_low_3rd "T23 flex window enter-low, 3rd (U8_1D 0x1B194): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B19B RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_enter_low_3rd
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window enter-low: 3rd"
+"0x1B19B"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_60
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_61 "" 0x1B1A2 NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_enter_low_4th "T23 flex window enter-low, 4th (U8_1D 0x1B1A1): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B1A8 RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_enter_low_4th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window enter-low: 4th"
+"0x1B1A8"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_61
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_62 "" 0x1B1AF NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_enter_low_5th "T23 flex window enter-low, 5th (U8_1D 0x1B1AE): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B1B5 RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_enter_low_5th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window enter-low: 5th"
+"0x1B1B5"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_62
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_63 "" 0x1B1BC NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_enter_low_6th "T23 flex window enter-low, 6th (U8_1D 0x1B1BB): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B1C2 RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_enter_low_6th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window enter-low: 6th"
+"0x1B1C2"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_63
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_64 "" 0x1B1CB NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_enter_high_1st "T23 flex window enter-high, 1st (U8_1D 0x1B1CA): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B1D1 RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_enter_high_1st
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window enter-high: 1st"
+"0x1B1D1"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_64
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_65 "" 0x1B1D8 NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_enter_high_2nd "T23 flex window enter-high, 2nd (U8_1D 0x1B1D7): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B1DE RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_enter_high_2nd
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window enter-high: 2nd"
+"0x1B1DE"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_65
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_66 "" 0x1B1E5 NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_enter_high_3rd "T23 flex window enter-high, 3rd (U8_1D 0x1B1E4): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B1EB RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_enter_high_3rd
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window enter-high: 3rd"
+"0x1B1EB"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_66
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_67 "" 0x1B1F2 NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_enter_high_4th "T23 flex window enter-high, 4th (U8_1D 0x1B1F1): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B1F8 RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_enter_high_4th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window enter-high: 4th"
+"0x1B1F8"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_67
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_68 "" 0x1B1FF NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_enter_high_5th "T23 flex window enter-high, 5th (U8_1D 0x1B1FE): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B205 RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_enter_high_5th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window enter-high: 5th"
+"0x1B205"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_68
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_69 "" 0x1B20C NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_enter_high_6th "T23 flex window enter-high, 6th (U8_1D 0x1B20B): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B212 RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_enter_high_6th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window enter-high: 6th"
+"0x1B212"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_69
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_70 "" 0x1B21B NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_stay_low_1st "T23 flex window stay-low, 1st (U8_1D 0x1B21A): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B221 RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_stay_low_1st
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window stay-low: 1st"
+"0x1B221"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_70
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_71 "" 0x1B228 NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_stay_low_2nd "T23 flex window stay-low, 2nd (U8_1D 0x1B227): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B22E RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_stay_low_2nd
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window stay-low: 2nd"
+"0x1B22E"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_71
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_72 "" 0x1B235 NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_stay_low_3rd "T23 flex window stay-low, 3rd (U8_1D 0x1B234): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B23B RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_stay_low_3rd
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window stay-low: 3rd"
+"0x1B23B"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_72
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_73 "" 0x1B242 NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_stay_low_4th "T23 flex window stay-low, 4th (U8_1D 0x1B241): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B248 RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_stay_low_4th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window stay-low: 4th"
+"0x1B248"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_73
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_74 "" 0x1B24F NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_stay_low_5th "T23 flex window stay-low, 5th (U8_1D 0x1B24E): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B255 RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_stay_low_5th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window stay-low: 5th"
+"0x1B255"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_74
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_75 "" 0x1B25C NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_stay_low_6th "T23 flex window stay-low, 6th (U8_1D 0x1B25B): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B262 RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_stay_low_6th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window stay-low: 6th"
+"0x1B262"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_75
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_76 "" 0x1B26B NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_stay_high_1st "T23 flex window stay-high, 1st (U8_1D 0x1B26A): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B271 RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_stay_high_1st
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window stay-high: 1st"
+"0x1B271"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_76
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_77 "" 0x1B278 NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_stay_high_2nd "T23 flex window stay-high, 2nd (U8_1D 0x1B277): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B27E RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_stay_high_2nd
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window stay-high: 2nd"
+"0x1B27E"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_77
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_78 "" 0x1B285 NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_stay_high_3rd "T23 flex window stay-high, 3rd (U8_1D 0x1B284): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B28B RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_stay_high_3rd
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window stay-high: 3rd"
+"0x1B28B"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_78
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_79 "" 0x1B292 NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_stay_high_4th "T23 flex window stay-high, 4th (U8_1D 0x1B291): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B298 RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_stay_high_4th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window stay-high: 4th"
+"0x1B298"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_79
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_80 "" 0x1B29F NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_stay_high_5th "T23 flex window stay-high, 5th (U8_1D 0x1B29E): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B2A5 RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_stay_high_5th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window stay-high: 5th"
+"0x1B2A5"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_80
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_81 "" 0x1B2AC NO_INPUT_QUANTITY RL_1 0 CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Flex_window_stay_high_6th "T23 flex window stay-high, 6th (U8_1D 0x1B2AB): type-4 lock-up (kept in slip through a power-on downshift) is entered while demand is between enter-low and enter-high at the current output speed (slip up to 150 rpm 0x1B10A, ATF 17-120 C, coolant 60 C+) and kept between the stay curves. Gear = shift-context gear 0x1857. X = output rpm (raw x25), Z = demand % (raw x0.5, 126 = blocked). Stock 1st-3rd blocked; 4th enter-low blocked below 825 out rpm then 13-20 %; 5th/6th 0-100 %. Decides whether lock-up survives a 4th-6th kickdown: leave stock until logged. VERIFIED (code), demand unit INFERRED." MAP 0x1B2B2 RL_2 0 CM_26 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_stay_high_6th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window stay-high: 6th"
+"0x1B2B2"
+"table"
+"Demand"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 6 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_81
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_82 "" 0x1C141 NO_INPUT_QUANTITY RL_1 0 CM_21 3 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Line_pressure_vs_input_torque_reference_1st "REFERENCE - do not edit. T03 line pressure vs input torque (clutch-capacity floor), 1st (U8_1D 0x1C140; enabled by 0x1C13A = 1): max'ed with the throttle curves in the base and shift-time line pressure. X = input (turbine) torque Nm (raw x8 - 200), Z = kPa (10 kPa/count INFERRED). Never lower: never reduce Z and never move the X breakpoints to higher torque (that lowers pressure at every torque). The curve follows measured input torque by itself; if peak engine torque is raised, keep Z at or above stock across the new torque range. VERIFIED (code), units INFERRED." MAP 0x1C144 RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Line_pressure_vs_input_torque_reference_1st
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Line pressure vs input torque [reference]: 1st"
+"0x1C144"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 3 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_82
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_83 "" 0x1C148 NO_INPUT_QUANTITY RL_1 0 CM_21 3 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Line_pressure_vs_input_torque_reference_2nd "REFERENCE - do not edit. T03 line pressure vs input torque (clutch-capacity floor), 2nd (U8_1D 0x1C147; enabled by 0x1C13A = 1): max'ed with the throttle curves in the base and shift-time line pressure. X = input (turbine) torque Nm (raw x8 - 200), Z = kPa (10 kPa/count INFERRED). Never lower: never reduce Z and never move the X breakpoints to higher torque (that lowers pressure at every torque). The curve follows measured input torque by itself; if peak engine torque is raised, keep Z at or above stock across the new torque range. VERIFIED (code), units INFERRED." MAP 0x1C14B RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Line_pressure_vs_input_torque_reference_2nd
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Line pressure vs input torque [reference]: 2nd"
+"0x1C14B"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 3 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_83
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_84 "" 0x1C14F NO_INPUT_QUANTITY RL_1 0 CM_21 3 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Line_pressure_vs_input_torque_reference_3rd "REFERENCE - do not edit. T03 line pressure vs input torque (clutch-capacity floor), 3rd (U8_1D 0x1C14E; enabled by 0x1C13A = 1): max'ed with the throttle curves in the base and shift-time line pressure. X = input (turbine) torque Nm (raw x8 - 200), Z = kPa (10 kPa/count INFERRED). Never lower: never reduce Z and never move the X breakpoints to higher torque (that lowers pressure at every torque). The curve follows measured input torque by itself; if peak engine torque is raised, keep Z at or above stock across the new torque range. VERIFIED (code), units INFERRED." MAP 0x1C152 RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Line_pressure_vs_input_torque_reference_3rd
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Line pressure vs input torque [reference]: 3rd"
+"0x1C152"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 3 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_84
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_85 "" 0x1C156 NO_INPUT_QUANTITY RL_1 0 CM_21 3 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Line_pressure_vs_input_torque_reference_4th "REFERENCE - do not edit. T03 line pressure vs input torque (clutch-capacity floor), 4th (U8_1D 0x1C155; enabled by 0x1C13A = 1): max'ed with the throttle curves in the base and shift-time line pressure. X = input (turbine) torque Nm (raw x8 - 200), Z = kPa (10 kPa/count INFERRED). Never lower: never reduce Z and never move the X breakpoints to higher torque (that lowers pressure at every torque). The curve follows measured input torque by itself; if peak engine torque is raised, keep Z at or above stock across the new torque range. VERIFIED (code), units INFERRED." MAP 0x1C159 RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Line_pressure_vs_input_torque_reference_4th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Line pressure vs input torque [reference]: 4th"
+"0x1C159"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 3 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_85
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_86 "" 0x1C15D NO_INPUT_QUANTITY RL_1 0 CM_21 3 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Line_pressure_vs_input_torque_reference_5th "REFERENCE - do not edit. T03 line pressure vs input torque (clutch-capacity floor), 5th (U8_1D 0x1C15C; enabled by 0x1C13A = 1): max'ed with the throttle curves in the base and shift-time line pressure. X = input (turbine) torque Nm (raw x8 - 200), Z = kPa (10 kPa/count INFERRED). Never lower: never reduce Z and never move the X breakpoints to higher torque (that lowers pressure at every torque). The curve follows measured input torque by itself; if peak engine torque is raised, keep Z at or above stock across the new torque range. VERIFIED (code), units INFERRED." MAP 0x1C160 RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Line_pressure_vs_input_torque_reference_5th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Line pressure vs input torque [reference]: 5th"
+"0x1C160"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 3 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_86
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_87 "" 0x1C164 NO_INPUT_QUANTITY RL_1 0 CM_21 3 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Line_pressure_vs_input_torque_reference_6th "REFERENCE - do not edit. T03 line pressure vs input torque (clutch-capacity floor), 6th (U8_1D 0x1C163; enabled by 0x1C13A = 1): max'ed with the throttle curves in the base and shift-time line pressure. X = input (turbine) torque Nm (raw x8 - 200), Z = kPa (10 kPa/count INFERRED). Never lower: never reduce Z and never move the X breakpoints to higher torque (that lowers pressure at every torque). The curve follows measured input torque by itself; if peak engine torque is raised, keep Z at or above stock across the new torque range. VERIFIED (code), units INFERRED." MAP 0x1C167 RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Line_pressure_vs_input_torque_reference_6th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Line pressure vs input torque [reference]: 6th"
+"0x1C167"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 3 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_87
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_88 "" 0x1C16B NO_INPUT_QUANTITY RL_1 0 CM_21 3 -200 1840
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Line_pressure_vs_input_torque_reference_R "REFERENCE - do not edit. T03 line pressure vs input torque (clutch-capacity floor), R (U8_1D 0x1C16A; enabled by 0x1C13A = 1): max'ed with the throttle curves in the base and shift-time line pressure. X = input (turbine) torque Nm (raw x8 - 200), Z = kPa (10 kPa/count INFERRED). Never lower: never reduce Z and never move the X breakpoints to higher torque (that lowers pressure at every torque). The curve follows measured input torque by itself; if peak engine torque is raised, keep Z at or above stock across the new torque range. VERIFIED (code), units INFERRED." MAP 0x1C16E RL_2 0 CM_3 0 2550
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Line_pressure_vs_input_torque_reference_R
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Line pressure vs input torque [reference]: R"
+"0x1C16E"
+"table"
+"Line pressure"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_21 3 -200 1840
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Input (turbine) torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_88
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin COMPU_VTAB_RANGE CM_27_TAB "" 5
+0 0 "gear idx 0"
+1 1 "gear idx 1"
+2 2 "gear idx 2"
+3 3 "gear idx 3"
+4 4 "gear idx 4"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_27 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_27_TAB
+/end COMPU_METHOD
+/begin COMPU_VTAB_RANGE CM_28_TAB "" 1
+0 0 "power-on"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_28 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_28_TAB
+/end COMPU_METHOD
+/begin CHARACTERISTIC Post_shift_inhibit_power_on_reference "REFERENCE - do not edit. T15 hook4 post-shift inhibit after a completed power-on shift (u8 0x1BF1C[g], g = gear index, 0 = 1st per catalog): the TCM's own minimum time between shifts (anti-hunt). Stock 6/14/18/18/18 ticks. Tick period unknown: a future hunting lever (e.g. 4th/5th 18 -> 22) only once the tick is known. VERIFIED." MAP 0x1BF1C RL_2 0 CM_5 0 255
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Post_shift_inhibit_power_on_reference
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Post-shift inhibit power-on [reference]"
+"0x1BF1C"
+"table"
+"Time"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_27 5 0 4
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_28 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin COMPU_VTAB_RANGE CM_29_TAB "" 1
+0 0 "coast"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_29 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_29_TAB
+/end COMPU_METHOD
+/begin CHARACTERISTIC Post_shift_inhibit_coast_reference "REFERENCE - do not edit. T15 hook4 post-shift inhibit after a coast shift (u8 0x1BF24[g]): stock 3 ticks. Tick period unknown. VERIFIED." MAP 0x1BF24 RL_2 0 CM_5 0 255
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Post_shift_inhibit_coast_reference
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Post-shift inhibit coast [reference]"
+"0x1BF24"
+"table"
+"Time"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_27 5 0 4
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_29 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin COMPU_VTAB_RANGE CM_30_TAB "" 3
+0 0 "throttle 50 %+"
+1 1 "throttle under 50 %"
+2 2 "during a shift"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_30 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_30_TAB
+/end COMPU_METHOD
+/begin COMPU_VTAB_RANGE CM_31_TAB "" 5
+0 0 "from 1st"
+1 1 "from 2nd"
+2 2 "from 3rd"
+3 3 "from 4th"
+4 4 "from 5th"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_31 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_31_TAB
+/end COMPU_METHOD
+/begin CHARACTERISTIC Upshift_execution_delay_reference "REFERENCE - do not edit. T14 hook0 delay after the engine requests a power-on upshift (0x15B9 b2): u8 0x1C06C[gear*3 + s]. Stock from 1st 0/6/0, from 2nd 6/18/18, from 3rd-5th 18. A possible anti-busy (5-6 hunting) lever once the tick period is known. VERIFIED." MAP 0x1C06C RL_2 0 CM_5 0 255
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Upshift_execution_delay_reference
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Upshift execution delay [reference]"
+"0x1C06C"
+"table"
+"Time"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_30 3 0 2
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_31 5 0 4
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Coast_downshift_delay_reference "REFERENCE - do not edit. T14 hook0 delay for coast downshifts (0x15B9 b3 clear): u8 0x1C00C[(gear-1)*2 + shifting]. Stock 0 except from 2nd while shifting (37 ticks). VERIFIED." MAP 0x1C00C RL_2 0 CM_5 0 255
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Coast_downshift_delay_reference
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Coast downshift delay [reference]"
+"0x1C00C"
+"table"
+"Time"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_15 2 0 1
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_16 5 0 4
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_89 "" 0xF4A5 NO_INPUT_QUANTITY RL_1 0 CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin COMPU_METHOD CM_32 "" LINEAR "%12.1" "%, INFERRED"
+COEFFS_LINEAR 0.5 0
+/end COMPU_METHOD
+/begin CHARACTERISTIC Power_on_judgement_line_reference_1st "REFERENCE - do not edit. T16 power-on judgement line, 1st (U8_1D 0xF4A4): throttle above which the TCM treats the current gear as power-on (0x15B9 b1, hysteresis 0xF462 = 0.5 %); selects downshift apply/release variants, line pressure and hook delays. X = output rpm (raw x25), Z = throttle % (raw x0.5, INFERRED). Identical in all five builds. VERIFIED." MAP 0xF4AA RL_2 0 CM_32 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Power_on_judgement_line_reference_1st
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Power-on judgement line [reference]: 1st"
+"0xF4AA"
+"table"
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_89
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_90 "" 0xF4B0 NO_INPUT_QUANTITY RL_1 0 CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Power_on_judgement_line_reference_2nd "REFERENCE - do not edit. T16 power-on judgement line, 2nd (U8_1D 0xF4AF): throttle above which the TCM treats the current gear as power-on (0x15B9 b1, hysteresis 0xF462 = 0.5 %); selects downshift apply/release variants, line pressure and hook delays. X = output rpm (raw x25), Z = throttle % (raw x0.5, INFERRED). Identical in all five builds. VERIFIED." MAP 0xF4B5 RL_2 0 CM_32 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Power_on_judgement_line_reference_2nd
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Power-on judgement line [reference]: 2nd"
+"0xF4B5"
+"table"
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_90
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_91 "" 0xF4BB NO_INPUT_QUANTITY RL_1 0 CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Power_on_judgement_line_reference_3rd "REFERENCE - do not edit. T16 power-on judgement line, 3rd (U8_1D 0xF4BA): throttle above which the TCM treats the current gear as power-on (0x15B9 b1, hysteresis 0xF462 = 0.5 %); selects downshift apply/release variants, line pressure and hook delays. X = output rpm (raw x25), Z = throttle % (raw x0.5, INFERRED). Identical in all five builds. VERIFIED." MAP 0xF4C0 RL_2 0 CM_32 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Power_on_judgement_line_reference_3rd
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Power-on judgement line [reference]: 3rd"
+"0xF4C0"
+"table"
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_91
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_92 "" 0xF4C6 NO_INPUT_QUANTITY RL_1 0 CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Power_on_judgement_line_reference_4th "REFERENCE - do not edit. T16 power-on judgement line, 4th (U8_1D 0xF4C5): throttle above which the TCM treats the current gear as power-on (0x15B9 b1, hysteresis 0xF462 = 0.5 %); selects downshift apply/release variants, line pressure and hook delays. X = output rpm (raw x25), Z = throttle % (raw x0.5, INFERRED). Identical in all five builds. VERIFIED." MAP 0xF4CB RL_2 0 CM_32 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Power_on_judgement_line_reference_4th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Power-on judgement line [reference]: 4th"
+"0xF4CB"
+"table"
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_92
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_93 "" 0xF4D1 NO_INPUT_QUANTITY RL_1 0 CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Power_on_judgement_line_reference_5th_6th "REFERENCE - do not edit. T16 power-on judgement line, 5th-6th (U8_1D 0xF4D0): throttle above which the TCM treats the current gear as power-on (0x15B9 b1, hysteresis 0xF462 = 0.5 %); selects downshift apply/release variants, line pressure and hook delays. X = output rpm (raw x25), Z = throttle % (raw x0.5, INFERRED). Identical in all five builds. VERIFIED." MAP 0xF4D6 RL_2 0 CM_32 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Power_on_judgement_line_reference_5th_6th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Power-on judgement line [reference]: 5th-6th"
+"0xF4D6"
+"table"
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_93
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_94 "" 0xF46D NO_INPUT_QUANTITY RL_1 0 CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Coast_judgement_line_reference_1st_2nd "REFERENCE - do not edit. T16 coast judgement line, 1st-2nd (U8_1D 0xF46C): throttle below which the current gear is coasting (0x15B9 b0, hysteresis 0xF460 = 1 %); steers upshift apply variants and engine-braking downshifts. X = output rpm (raw x25), Z = throttle % (raw x0.5, INFERRED). Identical in all five builds. VERIFIED." MAP 0xF472 RL_2 0 CM_32 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Coast_judgement_line_reference_1st_2nd
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Coast judgement line [reference]: 1st-2nd"
+"0xF472"
+"table"
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_94
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_95 "" 0xF478 NO_INPUT_QUANTITY RL_1 0 CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Coast_judgement_line_reference_3rd "REFERENCE - do not edit. T16 coast judgement line, 3rd (U8_1D 0xF477): throttle below which the current gear is coasting (0x15B9 b0, hysteresis 0xF460 = 1 %); steers upshift apply variants and engine-braking downshifts. X = output rpm (raw x25), Z = throttle % (raw x0.5, INFERRED). Identical in all five builds. VERIFIED." MAP 0xF47D RL_2 0 CM_32 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Coast_judgement_line_reference_3rd
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Coast judgement line [reference]: 3rd"
+"0xF47D"
+"table"
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_95
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_96 "" 0xF483 NO_INPUT_QUANTITY RL_1 0 CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Coast_judgement_line_reference_4th "REFERENCE - do not edit. T16 coast judgement line, 4th (U8_1D 0xF482): throttle below which the current gear is coasting (0x15B9 b0, hysteresis 0xF460 = 1 %); steers upshift apply variants and engine-braking downshifts. X = output rpm (raw x25), Z = throttle % (raw x0.5, INFERRED). Identical in all five builds. VERIFIED." MAP 0xF488 RL_2 0 CM_32 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Coast_judgement_line_reference_4th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Coast judgement line [reference]: 4th"
+"0xF488"
+"table"
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_96
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_97 "" 0xF48E NO_INPUT_QUANTITY RL_1 0 CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Coast_judgement_line_reference_5th "REFERENCE - do not edit. T16 coast judgement line, 5th (U8_1D 0xF48D): throttle below which the current gear is coasting (0x15B9 b0, hysteresis 0xF460 = 1 %); steers upshift apply variants and engine-braking downshifts. X = output rpm (raw x25), Z = throttle % (raw x0.5, INFERRED). Identical in all five builds. VERIFIED." MAP 0xF493 RL_2 0 CM_32 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Coast_judgement_line_reference_5th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Coast judgement line [reference]: 5th"
+"0xF493"
+"table"
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_97
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_98 "" 0xF499 NO_INPUT_QUANTITY RL_1 0 CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Coast_judgement_line_reference_6th "REFERENCE - do not edit. T16 coast judgement line, 6th (U8_1D 0xF498): throttle below which the current gear is coasting (0x15B9 b0, hysteresis 0xF460 = 1 %); steers upshift apply variants and engine-braking downshifts. X = output rpm (raw x25), Z = throttle % (raw x0.5, INFERRED). Identical in all five builds. VERIFIED." MAP 0xF49E RL_2 0 CM_32 0 127.5
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Coast_judgement_line_reference_6th
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Coast judgement line [reference]: 6th"
+"0xF49E"
+"table"
+"Throttle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_24 5 0 6375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Output shaft speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_98
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_2 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin COMPU_METHOD CM_33 "" LINEAR "%12.0" "rpm"
+COEFFS_LINEAR 0.390625 0
+/end COMPU_METHOD
+/begin CHARACTERISTIC Flex_window_slip_limit "T23 maximum converter slip for type-4 entry (u16 0x1B10A, rpm = raw/2.56): stock 384 = 150 rpm. Leave stock until logged. VERIFIED." VALUE 0x1B10A RL_3 0 CM_33 0 25599.609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Flex_window_slip_limit
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Flex window slip limit"
+"0x1B10A"
+"value"
+"Slip"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin FUNCTION F_TCM_line_pressure "TCM line pressure"
+/begin DEF_CHARACTERISTIC Base_line_pressure_1st Base_line_pressure_2nd Base_line_pressure_3rd Base_line_pressure_4th Base_line_pressure_5th Base_line_pressure_6th Base_line_pressure_R Shift_time_line_pressure_1_2_upshift Shift_time_line_pressure_2_3_upshift Shift_time_line_pressure_3_4_upshift Shift_time_line_pressure_4_5_upshift Shift_time_line_pressure_5_6_upshift /end DEF_CHARACTERISTIC
+/end FUNCTION
+/begin FUNCTION F_TCM_shift_execution "TCM shift execution"
+/begin DEF_CHARACTERISTIC Upshift_fast_fill_time_1_2_B1 Upshift_fast_fill_time_2_3_B3 Upshift_fast_fill_time_3_4_C2 Upshift_fast_fill_time_4_5_B3 Upshift_fast_fill_time_5_6_B1 Upshift_fast_fill_pressure_1_2_5_6 Upshift_apply_P0_standby_1_2_B1 Upshift_apply_P0_standby_2_3_B3 Upshift_apply_P0_standby_3_4_C2 Upshift_apply_P0_standby_4_5_B3 Upshift_apply_P0_standby_5_6_B1 Upshift_apply_P1_inertia_1_2_B1 Upshift_apply_P1_inertia_2_3_B3 Upshift_apply_P1_inertia_3_4_C2 Upshift_apply_P1_inertia_4_5_B3 Upshift_apply_P1_inertia_5_6_B1 Upshift_inertia_ramp_slope_1_2_B1 Upshift_inertia_ramp_slope_2_3_B3 Upshift_inertia_ramp_slope_3_4_C2 Upshift_inertia_ramp_slope_4_5_B3 Upshift_inertia_ramp_slope_5_6_B1 Upshift_release_initial_drop_2_3_B1_off Upshift_release_initial_drop_3_4_B3_off Upshift_release_initial_drop_4_5_C1_off Upshift_release_initial_drop_5_6_B3_off Upshift_release_torque_phase_2_3_B1_off Upshift_release_torque_phase_3_4_B3_off Upshift_release_torque_phase_4_5_C1_off Upshift_release_torque_phase_5_6_B3_off Power_on_downshift_delay_kickdown To_gear_output_speed_windows_lo_hi_TSB To_gear_windows_triplets_TSB To_gear_windows_variant_TSB /end DEF_CHARACTERISTIC
+/end FUNCTION
+/begin FUNCTION F_TCM_torque_down "TCM torque-down"
+/begin DEF_CHARACTERISTIC Upshift_torque_down_T2303_1_2 Upshift_torque_down_T2303_2_3 Upshift_torque_down_T2303_3_4 Upshift_torque_down_T2303_4_5 Upshift_torque_down_T2303_5_6 Downshift_torque_down_T2245_2_1 Downshift_torque_down_T2245_3_2 Downshift_torque_down_T2245_4_3 Downshift_torque_down_T2245_5_4 Downshift_torque_down_T2245_6_5 Downshift_torque_down_T2245_6_4 Downshift_torque_down_T2245_5_3 Downshift_torque_down_T2245_3_1 Downshift_torque_down_T2245_4_1 Downshift_torque_down_T2245_4_2 Downshift_torque_down_T2245_6_2 Upshift_torque_up_floor_TSB_to_5th Upshift_torque_up_floor_TSB_to_6th Torque_up_timing_A_TSB_to_5th Torque_up_timing_A_TSB_to_6th Torque_up_timing_B_TSB_to_5th Torque_up_timing_B_TSB_to_6th /end DEF_CHARACTERISTIC
+/end FUNCTION
+/begin FUNCTION F_TCM_lock_up "TCM lock-up"
+/begin DEF_CHARACTERISTIC Flex_window_enter_low_1st Flex_window_enter_low_2nd Flex_window_enter_low_3rd Flex_window_enter_low_4th Flex_window_enter_low_5th Flex_window_enter_low_6th Flex_window_enter_high_1st Flex_window_enter_high_2nd Flex_window_enter_high_3rd Flex_window_enter_high_4th Flex_window_enter_high_5th Flex_window_enter_high_6th Flex_window_stay_low_1st Flex_window_stay_low_2nd Flex_window_stay_low_3rd Flex_window_stay_low_4th Flex_window_stay_low_5th Flex_window_stay_low_6th Flex_window_stay_high_1st Flex_window_stay_high_2nd Flex_window_stay_high_3rd Flex_window_stay_high_4th Flex_window_stay_high_5th Flex_window_stay_high_6th Flex_window_slip_limit /end DEF_CHARACTERISTIC
+/end FUNCTION
+/begin FUNCTION F_Reference_do_not_edit "Reference - do not edit"
+/begin DEF_CHARACTERISTIC Line_pressure_vs_input_torque_reference_1st Line_pressure_vs_input_torque_reference_2nd Line_pressure_vs_input_torque_reference_3rd Line_pressure_vs_input_torque_reference_4th Line_pressure_vs_input_torque_reference_5th Line_pressure_vs_input_torque_reference_6th Line_pressure_vs_input_torque_reference_R Post_shift_inhibit_power_on_reference Post_shift_inhibit_coast_reference Upshift_execution_delay_reference Coast_downshift_delay_reference Power_on_judgement_line_reference_1st Power_on_judgement_line_reference_2nd Power_on_judgement_line_reference_3rd Power_on_judgement_line_reference_4th Power_on_judgement_line_reference_5th_6th Coast_judgement_line_reference_1st_2nd Coast_judgement_line_reference_3rd Coast_judgement_line_reference_4th Coast_judgement_line_reference_5th Coast_judgement_line_reference_6th /end DEF_CHARACTERISTIC
+/end FUNCTION
+/end MODULE
+/end PROJECT

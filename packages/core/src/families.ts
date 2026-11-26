@@ -3,15 +3,16 @@ import type {MapItem} from './model'
 import {cellOffset,checkItem,dataView,rawForCell,readCell,readOnlyReason,readRaw,writeRaw} from './values'
 import {EditSession,type Span} from './session'
 
-interface FamilyRule {name:string; dims:string[]; regex:RegExp; overlay?:number[]}
+interface FamilyRule {name:string; dims:string[]; regex:RegExp; overlay?:number[]; shiftPairs?:boolean}
 const rules:FamilyRule[]=[
+  {name:'Response surface',dims:['Mode','Gear'],regex:/^Response \/ (Mode \d+) \/ (Gear \d+)$/},
   {name:'Electronic throttle valve',dims:['Mode','Gear'],regex:/^ETV \/ (Mode \d+) \/ (Gear \d+)$/},
   {name:'ETV deceleration',dims:['Power mode','Gear'],regex:/^ETV Decel \/ (PM \w+) \/ (Gear \d+)$/},
   {name:'IAP fuel',dims:['Cylinder'],regex:/^IAP Fuel \/ Cylinder (\d+)$/},
   {name:'TPS fuel',dims:['Cylinder'],regex:/^TPS Fuel \/ Cylinder (\d+)$/},
   {name:'Ignition advance',dims:['Group','Mode'],regex:/^Ignition \/ (.*?) \/ (Mode \d+)$/},
   {name:'Ignition trim',dims:['Map'],regex:/^Ign Trim \/ (Map .*)$/},
-  {name:'Shift banks',dims:['Bank','Shift line'],regex:/^(Bank \d [^:]+|Override 0x[\dA-F]+ \[dormant\]): (\d-\d (?:upshift|downshift))$/,overlay:[1]},
+  {name:'Shift banks',dims:['Bank','Shift line'],regex:/^(Bank \d [^:]+|Override 0x[\dA-F]+ \[dormant\]): (\d-\d (?:upshift|downshift))$/,overlay:[1],shiftPairs:true},
   {name:'Lock-up full',dims:['Set','Gear','Switch'],regex:/^Lock-up full \(sched 2\) ([^:]+): (\d(?:st|nd|rd|th)) (ON|OFF)$/,overlay:[1,2]},
   {name:'Lock-up flex',dims:['Set','Gear','Switch'],regex:/^Lock-up flex \(sched 1\) ([^:]+): (\d(?:st|nd|rd|th)) (ON|OFF)$/,overlay:[1,2]},
   {name:'Torque maps',dims:['Gear','Map'],regex:/^Torque map (\d(?:st|nd|rd|th)) ([AB] \((?:lock-up engaged|converter open)\))$/},
@@ -23,16 +24,46 @@ const rules:FamilyRule[]=[
   {name:'Knock-limit spark',dims:['Pair','Map'],regex:/^Knock-limit spark, (pair \d) (map [AB])$/},
   {name:'Knock-event spark change',dims:['Set'],regex:/^Knock-event spark change, (set \d)$/},
 ]
-export interface Family {name:string; dims:string[]; options:string[][]; members:{item:MapItem; coords:string[]}[]; overlay?:number[]}
-export function families(items:MapItem[]):Family[]{
-  const result:Family[]=[]
-  for(const rule of rules){
-    const members=items.flatMap(item=>{
-      const match=item.kind==='table' && rule.regex.exec(item.name)
-      return match?[{item,coords:match.slice(1)}]:[]
-    })
-    if(members.length<2 || new Set(members.map(m=>JSON.stringify(m.coords))).size!==members.length) continue
-    result.push({...rule,members,options:rule.dims.map((_,i)=>[...new Set(members.map(m=>m.coords[i]))])})
+export interface FamilyMember {
+  item: MapItem
+  coords: string[]
+  /** An up/down shift pair, or ON/OFF lines of one gear, share this color. */
+  group: number
+  dashed: boolean
+}
+export interface Family {name:string; dims:string[]; options:string[][]; members:FamilyMember[]; overlay?:number[]}
+export function families(items: MapItem[]): Family[] {
+  const result: Family[] = []
+  const taken = new Set<string>()
+  for (const rule of rules) {
+    const options: string[][] = rule.dims.map(() => [])
+    const members: FamilyMember[] = []
+    const seen = new Set<string>()
+    let unique = true
+    for (const item of items) {
+      if (item.kind !== 'table' || taken.has(item.id)) continue
+      const match = rule.regex.exec(item.name)
+      if (!match) continue
+      const coords = match.slice(1).map(s => s.charAt(0).toUpperCase() + s.slice(1))
+      const key = JSON.stringify(coords)
+      if (seen.has(key)) { unique = false; break }
+      seen.add(key)
+      coords.forEach((s,i) => { if (!options[i].includes(s)) options[i].push(s) })
+      let group = 0, dashed = false
+      if (rule.shiftPairs) {
+        const line = coords[1]
+        group = Math.max(Number(line[0]),Number(line[2])) - 2
+        dashed = line.endsWith('downshift')
+      } else if (rule.overlay) {
+        const dim = rule.overlay[0]
+        group = options[dim].indexOf(coords[dim])
+        dashed = coords.at(-1) === 'OFF'
+      }
+      members.push({item,coords,group,dashed})
+    }
+    if (members.length < 2 || !unique) continue
+    for (const m of members) taken.add(m.item.id)
+    result.push({name:rule.name,dims:rule.dims,options,members,overlay:rule.overlay})
   }
   return result
 }

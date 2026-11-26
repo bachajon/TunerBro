@@ -1,0 +1,512 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "SPDX-License-Identifier: GPL-3.0-or-later",
+  "title": "TunerBro native definition format v1",
+  "type": "object",
+  "required": [
+    "version",
+    "name",
+    "items"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "regionSize": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "epk": {
+      "type": "object",
+      "required": [
+        "value",
+        "address"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "address": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "recommendedFileOffset": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    }
+  },
+  "$defs": {
+    "format": {
+      "type": "object",
+      "required": [
+        "bits"
+      ],
+      "properties": {
+        "bits": {
+          "enum": [
+            8,
+            16,
+            32,
+            64
+          ]
+        },
+        "signed": {
+          "type": "boolean"
+        },
+        "float": {
+          "type": "boolean"
+        },
+        "big": {
+          "type": "boolean"
+        },
+        "scale": {
+          "type": "number"
+        },
+        "add": {
+          "type": "number"
+        },
+        "digits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "unit": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "math": {
+          "type": "string"
+        },
+        "inverseMath": {
+          "type": "string"
+        },
+        "unsupportedEquation": {
+          "type": "string"
+        },
+        "statusRanges": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "conversion": {
+          "$ref": "#/$defs/conversion"
+        }
+      },
+      "if": {
+        "required": [
+          "float"
+        ],
+        "properties": {
+          "float": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bits": {
+            "enum": [
+              32,
+              64
+            ]
+          }
+        }
+      }
+    },
+    "conversion": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "coefficients"
+          ],
+          "properties": {
+            "kind": {
+              "const": "rational"
+            },
+            "coefficients": {
+              "type": "array",
+              "minItems": 6,
+              "maxItems": 6,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "pairs",
+            "interpolate"
+          ],
+          "properties": {
+            "kind": {
+              "const": "table"
+            },
+            "pairs": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
+            },
+            "interpolate": {
+              "type": "boolean"
+            },
+            "defaultValue": {
+              "type": [
+                "number",
+                "string"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "ranges"
+          ],
+          "properties": {
+            "kind": {
+              "const": "verbal"
+            },
+            "ranges": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "defaultValue": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "axis": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/format"
+        },
+        {
+          "type": "object",
+          "required": [
+            "offset",
+            "stride",
+            "count"
+          ],
+          "properties": {
+            "offset": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "stride": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "labelText": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "descending": {
+              "type": "boolean"
+            },
+            "deposit": {
+              "enum": [
+                "first-plus-deltas",
+                "maximum-minus-deltas"
+              ]
+            },
+            "readOnly": {
+              "type": "string"
+            },
+            "components": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/axis"
+              }
+            },
+            "derived": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "source"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "normalization"
+                    },
+                    "source": {
+                      "$ref": "#/$defs/item"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "pairs"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "rescale"
+                    },
+                    "pairs": {
+                      "$ref": "#/$defs/axis"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "cells": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/format"
+        },
+        {
+          "type": "object",
+          "required": [
+            "offset",
+            "colStride",
+            "rowStride"
+          ],
+          "properties": {
+            "offset": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "colStride": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "rowStride": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "planeStride": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      ]
+    },
+    "item": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "origin",
+        "address",
+        "x",
+        "y",
+        "data"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "kind": {
+          "enum": [
+            "table",
+            "value",
+            "flag",
+            "ascii",
+            "measurement"
+          ]
+        },
+        "origin": {
+          "enum": [
+            "scan",
+            "profile",
+            "xdf",
+            "a2l",
+            "user",
+            "builtin"
+          ]
+        },
+        "address": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "end": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "x": {
+          "$ref": "#/$defs/axis"
+        },
+        "y": {
+          "$ref": "#/$defs/axis"
+        },
+        "z": {
+          "$ref": "#/$defs/axis"
+        },
+        "data": {
+          "$ref": "#/$defs/cells"
+        },
+        "category": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "shift": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "mask": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "limits": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "extendedLimits": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "readOnly": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

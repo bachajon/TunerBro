@@ -1,0 +1,1848 @@
+﻿ASAP2_VERSION 1 71
+/begin PROJECT Calibration "2020 Tacoma 2GR-FKS 6MT engine 89663-04B91 - pedal, torque, launch, idle"
+/begin MODULE ECU "2020 Tacoma 2GR-FKS 6MT engine 89663-04B91 - pedal, torque, launch, idle"
+/begin MOD_COMMON ""
+BYTE_ORDER MSB_LAST
+DEPOSIT ABSOLUTE
+ALIGNMENT_BYTE 1
+ALIGNMENT_WORD 1
+ALIGNMENT_LONG 1
+ALIGNMENT_FLOAT32_IEEE 1
+ALIGNMENT_FLOAT64_IEEE 1
+/end MOD_COMMON
+/begin MOD_PAR ""
+/begin MEMORY_SEGMENT Calibration "Image region" DATA FLASH INTERN 0x0 0x200000 -1 -1 -1 -1 -1
+/end MEMORY_SEGMENT
+/end MOD_PAR
+/begin RECORD_LAYOUT RL_1
+AXIS_PTS_X 1 SWORD INDEX_INCR DIRECT
+/end RECORD_LAYOUT
+/begin COMPU_METHOD CM_1 "" LINEAR "%12.1" "%"
+COEFFS_LINEAR 0.01953125 0
+/end COMPU_METHOD
+/begin AXIS_PTS AP_1 "" 0x3A3C0 NO_INPUT_QUANTITY RL_1 0 CM_1 18 -640 639.98046875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin COMPU_METHOD CM_2 "" LINEAR "%12.0" "rpm"
+COEFFS_LINEAR 0.78125 0
+/end COMPU_METHOD
+/begin AXIS_PTS AP_2 "" 0x3A3E4 NO_INPUT_QUANTITY RL_1 0 CM_2 25 -25600 25599.21875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin RECORD_LAYOUT RL_2
+FNC_VALUES 1 SWORD ROW_DIR DIRECT
+/end RECORD_LAYOUT
+/begin COMPU_METHOD CM_3 "" LINEAR "%12.2" "deg BTDC"
+COEFFS_LINEAR 0.03125 0
+/end COMPU_METHOD
+/begin CHARACTERISTIC Spark_MBT_best_torque_advance_AFR_12_0_plane "E56 MBT (best-torque) spark advance, census E1150: lut3_s16 18x25x2 (header nx, ny, nz, shift; X, Y and AFR axes; two 25x18 planes). This is plane 1, AFR 12.0 (key 12288 = AFR x1024); the lookup interpolates the planes on AFR. Stock: both planes are identical (AFR has no effect), 3.5..58 deg, the same bytes in all 13 engine images; edit both alike. X = engine load % (raw/51.2, 5120 = 100 %), Y = engine speed rpm (raw x0.78125), Z = spark advance deg BTDC (raw/32, signed). 04B31 code: 0xDF0AE reads it at load 0xFEDEA712 + 0xFEDEACEC, NE 0xFEDEA45C, AFR 0xFEDEAC08 into 0xFEDEB01E; 0xE0736 adds its correction requests (0xFEDEACEA); 0xE6308 caps each cylinder's spark at the lower of that and the knock-limited ceiling 0xFEDEA8FC. The torque model (0xC1B30, 0xDE5E6) also reads this map, so an edit moves the torque estimate too. VERIFIED (layout, units, 04B31 code), MBT role INFERRED." MAP 0x3A41A RL_2 0 CM_3 -1024 1023.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Spark_MBT_best_torque_advance_AFR_12_0_plane
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Spark MBT (best-torque advance), AFR 12.0 plane"
+"0x3A41A"
+"table"
+"Spark advance"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_1 18 -640 639.98046875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine load"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_1
+/end AXIS_DESCR
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_2 25 -25600 25599.21875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_2
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Spark_MBT_best_torque_advance_AFR_14_6_plane "E56 MBT (best-torque) spark advance, census E1150: lut3_s16 18x25x2 (header nx, ny, nz, shift; X, Y and AFR axes; two 25x18 planes). This is plane 2, AFR 14.6 (key 14950 = AFR x1024); the lookup interpolates the planes on AFR. Stock: both planes are identical (AFR has no effect), 3.5..58 deg, the same bytes in all 13 engine images; edit both alike. X = engine load % (raw/51.2, 5120 = 100 %), Y = engine speed rpm (raw x0.78125), Z = spark advance deg BTDC (raw/32, signed). 04B31 code: 0xDF0AE reads it at load 0xFEDEA712 + 0xFEDEACEC, NE 0xFEDEA45C, AFR 0xFEDEAC08 into 0xFEDEB01E; 0xE0736 adds its correction requests (0xFEDEACEA); 0xE6308 caps each cylinder's spark at the lower of that and the knock-limited ceiling 0xFEDEA8FC. The torque model (0xC1B30, 0xDE5E6) also reads this map, so an edit moves the torque estimate too. VERIFIED (layout, units, 04B31 code), MBT role INFERRED." MAP 0x3A79E RL_2 0 CM_3 -1024 1023.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Spark_MBT_best_torque_advance_AFR_14_6_plane
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Spark MBT (best-torque advance), AFR 14.6 plane"
+"0x3A79E"
+"table"
+"Spark advance"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_1 18 -640 639.98046875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine load"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_1
+/end AXIS_DESCR
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_2 25 -25600 25599.21875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_2
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_3 "" 0x3AB28 NO_INPUT_QUANTITY RL_1 0 CM_1 18 -640 639.98046875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin RECORD_LAYOUT RL_3
+AXIS_PTS_Y 1 SWORD INDEX_INCR DIRECT
+FNC_VALUES 2 SWORD ALTERNATE_WITH_Y DIRECT
+/end RECORD_LAYOUT
+/begin CHARACTERISTIC Knock_limit_spark_pair_1_map_A "E56 knock-limit spark advance, pair 1 map A, census E1151: lut2_s16 18x25 (header nx, ny, shift). 04B31 code 0xDF0EE: each pair = map A + w x (map B - map A) / 8192, w = min(0xFEDEAD00, lut2 0x3D102), so map A applies at w = 0 and map B at w = 8192; 0x3D102 is flat 8192 (1.0) in stock and the meaning of 0xFEDEAD00 is a LEAD. Stock: maps A and B of each pair are byte-identical, so w has no effect; edit both alike. Pair 1 (0xFEDEB020) plus the correction requests of list 0x4659C (0xE0956) is the knock-limited ceiling 0xFEDEA8FC: 0xE6308 caps each cylinder's spark at the lower of it and MBT 0xFEDEACEA. X = engine load % (raw/51.2, 5120 = 100 %), Y = engine speed rpm (raw x0.78125), Z = spark advance deg BTDC (raw/32, signed). Stock -9..70 deg (70 at light load, above MBT), the same bytes in all 13 engine images. VERIFIED (layout, units, 04B31 code), knock-limit role INFERRED." MAP 0x3AB4C RL_3 0 CM_3 -1024 1023.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Knock_limit_spark_pair_1_map_A
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Knock-limit spark, pair 1 map A"
+"0x3AB4E"
+"table"
+"Spark advance"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_1 18 -640 639.98046875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine load"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_3
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_2 25 -25600 25599.21875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_4 "" 0x3AF08 NO_INPUT_QUANTITY RL_1 0 CM_1 18 -640 639.98046875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Knock_limit_spark_pair_1_map_B "E56 knock-limit spark advance, pair 1 map B, census E1152: lut2_s16 18x25 (header nx, ny, shift). 04B31 code 0xDF0EE: each pair = map A + w x (map B - map A) / 8192, w = min(0xFEDEAD00, lut2 0x3D102), so map A applies at w = 0 and map B at w = 8192; 0x3D102 is flat 8192 (1.0) in stock and the meaning of 0xFEDEAD00 is a LEAD. Stock: maps A and B of each pair are byte-identical, so w has no effect; edit both alike. Pair 1 (0xFEDEB020) plus the correction requests of list 0x4659C (0xE0956) is the knock-limited ceiling 0xFEDEA8FC: 0xE6308 caps each cylinder's spark at the lower of it and MBT 0xFEDEACEA. X = engine load % (raw/51.2, 5120 = 100 %), Y = engine speed rpm (raw x0.78125), Z = spark advance deg BTDC (raw/32, signed). Stock -9..70 deg (70 at light load, above MBT), the same bytes in all 13 engine images. VERIFIED (layout, units, 04B31 code), knock-limit role INFERRED." MAP 0x3AF2C RL_3 0 CM_3 -1024 1023.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Knock_limit_spark_pair_1_map_B
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Knock-limit spark, pair 1 map B"
+"0x3AF2E"
+"table"
+"Spark advance"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_1 18 -640 639.98046875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine load"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_4
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_2 25 -25600 25599.21875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_5 "" 0x3B2E8 NO_INPUT_QUANTITY RL_1 0 CM_1 18 -640 639.98046875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Knock_limit_spark_pair_2_map_A "E56 knock-limit spark advance, pair 2 map A, census E1153: lut2_s16 18x25 (header nx, ny, shift). 04B31 code 0xDF0EE: each pair = map A + w x (map B - map A) / 8192, w = min(0xFEDEAD00, lut2 0x3D102), so map A applies at w = 0 and map B at w = 8192; 0x3D102 is flat 8192 (1.0) in stock and the meaning of 0xFEDEAD00 is a LEAD. Stock: maps A and B of each pair are byte-identical, so w has no effect; edit both alike. Pair 2 (0xFEDEF710) feeds 0xDF1F2, which adds several terms into 0xFEDEA8FA. 04B31 0xA4646 subtracts two margins and the upper references to form the dynamic retard bounds used by feedback and final correction. X = engine load % (raw/51.2, 5120 = 100 %), Y = engine speed rpm (raw x0.78125), Z = spark advance deg BTDC (raw/32, signed). Stock -22.5..69 deg across the 13 images. VERIFIED (layout, units, blend and retard-bound use in 04B31)." MAP 0x3B30C RL_3 0 CM_3 -1024 1023.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Knock_limit_spark_pair_2_map_A
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Knock-limit spark, pair 2 map A"
+"0x3B30E"
+"table"
+"Spark advance"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_1 18 -640 639.98046875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine load"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_5
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_2 25 -25600 25599.21875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_6 "" 0x3B6C8 NO_INPUT_QUANTITY RL_1 0 CM_1 18 -640 639.98046875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Knock_limit_spark_pair_2_map_B "E56 knock-limit spark advance, pair 2 map B, census E1154: lut2_s16 18x25 (header nx, ny, shift). 04B31 code 0xDF0EE: each pair = map A + w x (map B - map A) / 8192, w = min(0xFEDEAD00, lut2 0x3D102), so map A applies at w = 0 and map B at w = 8192; 0x3D102 is flat 8192 (1.0) in stock and the meaning of 0xFEDEAD00 is a LEAD. Stock: maps A and B of each pair are byte-identical, so w has no effect; edit both alike. Pair 2 (0xFEDEF710) feeds 0xDF1F2, which adds several terms into 0xFEDEA8FA. 04B31 0xA4646 subtracts two margins and the upper references to form the dynamic retard bounds used by feedback and final correction. X = engine load % (raw/51.2, 5120 = 100 %), Y = engine speed rpm (raw x0.78125), Z = spark advance deg BTDC (raw/32, signed). Stock -22.5..69 deg across the 13 images. VERIFIED (layout, units, blend and retard-bound use in 04B31)." MAP 0x3B6EC RL_3 0 CM_3 -1024 1023.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Knock_limit_spark_pair_2_map_B
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Knock-limit spark, pair 2 map B"
+"0x3B6EE"
+"table"
+"Spark advance"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_1 18 -640 639.98046875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine load"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_6
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_2 25 -25600 25599.21875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin COMPU_METHOD CM_4 "" IDENTICAL "%12.0" ""
+
+/end COMPU_METHOD
+/begin COMPU_METHOD CM_5 "" LINEAR "%12.5" "deg"
+COEFFS_LINEAR 0.03125 0
+/end COMPU_METHOD
+/begin CHARACTERISTIC Knock_event_spark_change_set_0 "E60 VERIFIED (04B31 code). Signed event increment. Columns are clamped detector severity 0 through 3. Rows are three controller history states. Set 0 is selected throughout the stock RPM/load grid." MAP 0x13794 RL_2 0 CM_5 -1024 1023.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Knock_event_spark_change_set_0
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Knock-event spark change, set 0"
+"0x13794"
+"table"
+"Spark correction"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 4 0 3
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 3 0 2
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Knock_event_spark_change_set_1 "E60 VERIFIED (04B31 code). Signed event increment. Columns are clamped detector severity 0 through 3. Rows are three controller history states. Set 0 is selected throughout the stock RPM/load grid." MAP 0x137AC RL_2 0 CM_5 -1024 1023.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Knock_event_spark_change_set_1
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Knock-event spark change, set 1"
+"0x137AC"
+"table"
+"Spark correction"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 4 0 3
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 3 0 2
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Knock_event_spark_change_set_2 "E60 VERIFIED (04B31 code). Signed event increment. Columns are clamped detector severity 0 through 3. Rows are three controller history states. Set 0 is selected throughout the stock RPM/load grid." MAP 0x137C4 RL_2 0 CM_5 -1024 1023.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Knock_event_spark_change_set_2
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Knock-event spark change, set 2"
+"0x137C4"
+"table"
+"Spark correction"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 4 0 3
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 3 0 2
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Event_set_RPM_boundaries "E60 VERIFIED (04B31 code). Two boundaries divide this input into the three bins used by the event-set selector." CURVE 0x1377C RL_2 0 CM_2 -25600 25599.21875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Event_set_RPM_boundaries
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Event-set RPM boundaries"
+"0x1377C"
+"table"
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 2 0 1
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Event_set_load_boundaries "E60 VERIFIED (04B31 code). Two boundaries divide this input into the three bins used by the event-set selector." CURVE 0x13780 RL_2 0 CM_1 -640 639.98046875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Event_set_load_boundaries
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Event-set load boundaries"
+"0x13780"
+"table"
+"Engine load"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 2 0 1
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin RECORD_LAYOUT RL_4
+FNC_VALUES 1 UBYTE ROW_DIR DIRECT
+/end RECORD_LAYOUT
+/begin CHARACTERISTIC Knock_event_set_by_RPM_and_load_class "E60 VERIFIED (04B31 code). Rows are RPM class, columns are load class. Stock selectors 0, 1 and 2 correspond to event sets 0, 1 and 2." MAP 0x13834 RL_4 0 CM_4 0 255
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Knock_event_set_by_RPM_and_load_class
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Knock-event set by RPM and load class"
+"0x13834"
+"table"
+"Class index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 3 0 2
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 3 0 2
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin RECORD_LAYOUT RL_5
+AXIS_PTS_X 1 UBYTE INDEX_INCR DIRECT
+/end RECORD_LAYOUT
+/begin COMPU_METHOD CM_6 "" LINEAR "%12.0" "rpm"
+COEFFS_LINEAR 50 0
+/end COMPU_METHOD
+/begin AXIS_PTS AP_7 "" 0x137F5 NO_INPUT_QUANTITY RL_5 0 CM_6 4 0 12750
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin COMPU_VTAB_RANGE CM_7_TAB "" 1
+0 0 "line"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_7 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_7_TAB
+/end COMPU_METHOD
+/begin COMPU_METHOD CM_8 "" IDENTICAL "%12.0" "ticks; approx. 8 ms/tick INFERRED"
+
+/end COMPU_METHOD
+/begin CHARACTERISTIC Feedback_recovery_interval_by_RPM "E60 VERIFIED (04B31 code). Scheduled by the fast-feedback recovery routine. Interval is in counter ticks; conditional updates can skip an expiry." MAP 0x137F9 RL_4 0 CM_8 0 255
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Feedback_recovery_interval_by_RPM
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Feedback recovery interval by RPM"
+"0x137F9"
+"table"
+"Recovery interval"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_6 4 0 12750
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_7
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_7 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_8 "" 0x13801 NO_INPUT_QUANTITY RL_5 0 CM_6 4 0 12750
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Feedback_recovery_step_by_RPM "E60 VERIFIED (04B31 code). Scheduled by the fast-feedback recovery routine. Interval is in counter ticks; conditional updates can skip an expiry." MAP 0x13805 RL_4 0 CM_5 0 7.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Feedback_recovery_step_by_RPM
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Feedback recovery step by RPM"
+"0x13805"
+"table"
+"Spark correction"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_6 4 0 12750
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_8
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_7 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Local_learned_correction_minimum "E61 VERIFIED (04B31 code). Per-cell NVM validation and update limit. Rows are RPM bands, columns load bands." MAP 0x7BC0 RL_2 0 CM_5 -1024 1023.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Local_learned_correction_minimum
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Local learned correction minimum"
+"0x7BC0"
+"table"
+"Spark correction"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 6 0 5
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 5 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 4 0 3
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Local_learned_correction_maximum "E61 VERIFIED (04B31 code). Per-cell NVM validation and update limit. Rows are RPM bands, columns load bands." MAP 0x7BF0 RL_2 0 CM_5 -1024 1023.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Local_learned_correction_maximum
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Local learned correction maximum"
+"0x7BF0"
+"table"
+"Spark correction"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 6 0 5
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 5 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 4 0 3
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Global_learning_positive_step_by_bank "E61 VERIFIED (04B31 code). Candidate increment in the positive update branch before weighting and limiting." CURVE 0x7B74 RL_2 0 CM_5 -1024 1023.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Global_learning_positive_step_by_bank
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Global learning positive step by bank"
+"0x7B74"
+"table"
+"Spark correction"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 3 0 2
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin RECORD_LAYOUT RL_6
+FNC_VALUES 1 FLOAT32_IEEE ROW_DIR DIRECT
+/end RECORD_LAYOUT
+/begin COMPU_METHOD CM_9 "" IDENTICAL "%12.0" "rpm"
+
+/end COMPU_METHOD
+/begin CHARACTERISTIC Detector_RPM_class_boundaries "E62 VERIFIED (04B31 code). Four RPM breakpoints select one of five detector window bands." CURVE 0x12EA0 RL_6 0 CM_9 -3.4e+38 3.4e+38
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Detector_RPM_class_boundaries
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Detector RPM class boundaries"
+"0x12EA0"
+"table"
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 4 0 3
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Detector_accumulation_first_sample "E62 VERIFIED (04B31 code). Inclusive first sample summed by the four-channel accumulator." CURVE 0x13424 RL_6 0 CM_4 -3.4e+38 3.4e+38
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Detector_accumulation_first_sample
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Detector accumulation first sample"
+"0x13424"
+"table"
+"Sample index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 5 0 4
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Detector_accumulation_last_sample "E62 VERIFIED (04B31 code). Inclusive last sample summed by the four-channel accumulator." CURVE 0x13438 RL_6 0 CM_4 -3.4e+38 3.4e+38
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Detector_accumulation_last_sample
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Detector accumulation last sample"
+"0x13438"
+"table"
+"Sample index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 5 0 4
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Detector_candidate_window_start "E62 VERIFIED (04B31 code). Base lower sample index for the candidate-peak filter, before RPM and spark offsets." CURVE 0x133FC RL_6 0 CM_4 -3.4e+38 3.4e+38
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Detector_candidate_window_start
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Detector candidate window start"
+"0x133FC"
+"table"
+"Sample index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 5 0 4
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Detector_candidate_window_end "E62 VERIFIED (04B31 code). Base upper sample index for the candidate-peak filter, before RPM and spark offsets." CURVE 0x13410 RL_6 0 CM_4 -3.4e+38 3.4e+38
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Detector_candidate_window_end
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Detector candidate window end"
+"0x13410"
+"table"
+"Sample index"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_4 5 0 4
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 4 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin RECORD_LAYOUT RL_7
+AXIS_PTS_X 1 UWORD INDEX_INCR DIRECT
+/end RECORD_LAYOUT
+/begin COMPU_METHOD CM_10 "" LINEAR "%12.1" "%"
+COEFFS_LINEAR 0.00390625 0
+/end COMPU_METHOD
+/begin AXIS_PTS AP_9 "" 0x55E68 NO_INPUT_QUANTITY RL_7 0 CM_10 16 0 255.99609375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin RECORD_LAYOUT RL_8
+FNC_VALUES 1 UWORD ROW_DIR DIRECT
+/end RECORD_LAYOUT
+/begin CHARACTERISTIC Pedal_curve_1st_gear "E24 MT per-gear pedal curve, 1st gear (pointer 0x53E58[0] -> 0x55E64; lookup 0x156206 = lut1_u16 indexed by the gear byte only: no ECT PWR, R, N-P or 4L curves). X = pedal % after the dead-band pre-curve 0x55CFC (raw/256), Z = shaped pedal % (raw/256, 25600 = 100 %). The output x 11403/25600 is the accel X of the per-gear torque maps, so it reshapes throttle response in this gear only; there is no shift or lock-up side effect in MT. Stock: identity line (Y = X), byte-identical for all six gears and in every MT build; the pedal-to-torque shape lives in the torque maps. Keep Y(0) = 0, Y(100 %) = 25600, monotone and Y stock up to 5 %; small steps (about 5 % of Y) at the 11-66 % breakpoints. VERIFIED." MAP 0x55E88 RL_8 0 CM_10 0 255.99609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Pedal_curve_1st_gear
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Pedal curve: 1st gear"
+"0x55E88"
+"table"
+"Shaped pedal to torque maps"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_10 16 0 255.99609375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Pedal after dead-band pre-curve"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_9
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_7 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_10 "" 0x55EAC NO_INPUT_QUANTITY RL_7 0 CM_10 16 0 255.99609375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Pedal_curve_2nd_gear "E24 MT per-gear pedal curve, 2nd gear (pointer 0x53E58[1] -> 0x55EA8; lookup 0x156206 = lut1_u16 indexed by the gear byte only: no ECT PWR, R, N-P or 4L curves). X = pedal % after the dead-band pre-curve 0x55CFC (raw/256), Z = shaped pedal % (raw/256, 25600 = 100 %). The output x 11403/25600 is the accel X of the per-gear torque maps, so it reshapes throttle response in this gear only; there is no shift or lock-up side effect in MT. Stock: identity line (Y = X), byte-identical for all six gears and in every MT build; the pedal-to-torque shape lives in the torque maps. Keep Y(0) = 0, Y(100 %) = 25600, monotone and Y stock up to 5 %; small steps (about 5 % of Y) at the 11-66 % breakpoints. VERIFIED." MAP 0x55ECC RL_8 0 CM_10 0 255.99609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Pedal_curve_2nd_gear
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Pedal curve: 2nd gear"
+"0x55ECC"
+"table"
+"Shaped pedal to torque maps"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_10 16 0 255.99609375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Pedal after dead-band pre-curve"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_10
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_7 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_11 "" 0x55EF0 NO_INPUT_QUANTITY RL_7 0 CM_10 16 0 255.99609375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Pedal_curve_3rd_gear "E24 MT per-gear pedal curve, 3rd gear (pointer 0x53E58[2] -> 0x55EEC; lookup 0x156206 = lut1_u16 indexed by the gear byte only: no ECT PWR, R, N-P or 4L curves). X = pedal % after the dead-band pre-curve 0x55CFC (raw/256), Z = shaped pedal % (raw/256, 25600 = 100 %). The output x 11403/25600 is the accel X of the per-gear torque maps, so it reshapes throttle response in this gear only; there is no shift or lock-up side effect in MT. Stock: identity line (Y = X), byte-identical for all six gears and in every MT build; the pedal-to-torque shape lives in the torque maps. Keep Y(0) = 0, Y(100 %) = 25600, monotone and Y stock up to 5 %; small steps (about 5 % of Y) at the 11-66 % breakpoints. VERIFIED." MAP 0x55F10 RL_8 0 CM_10 0 255.99609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Pedal_curve_3rd_gear
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Pedal curve: 3rd gear"
+"0x55F10"
+"table"
+"Shaped pedal to torque maps"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_10 16 0 255.99609375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Pedal after dead-band pre-curve"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_11
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_7 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_12 "" 0x55F34 NO_INPUT_QUANTITY RL_7 0 CM_10 16 0 255.99609375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Pedal_curve_4th_gear "E24 MT per-gear pedal curve, 4th gear (pointer 0x53E58[3] -> 0x55F30; lookup 0x156206 = lut1_u16 indexed by the gear byte only: no ECT PWR, R, N-P or 4L curves). X = pedal % after the dead-band pre-curve 0x55CFC (raw/256), Z = shaped pedal % (raw/256, 25600 = 100 %). The output x 11403/25600 is the accel X of the per-gear torque maps, so it reshapes throttle response in this gear only; there is no shift or lock-up side effect in MT. Stock: identity line (Y = X), byte-identical for all six gears and in every MT build; the pedal-to-torque shape lives in the torque maps. Keep Y(0) = 0, Y(100 %) = 25600, monotone and Y stock up to 5 %; small steps (about 5 % of Y) at the 11-66 % breakpoints. VERIFIED." MAP 0x55F54 RL_8 0 CM_10 0 255.99609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Pedal_curve_4th_gear
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Pedal curve: 4th gear"
+"0x55F54"
+"table"
+"Shaped pedal to torque maps"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_10 16 0 255.99609375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Pedal after dead-band pre-curve"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_12
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_7 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_13 "" 0x55F78 NO_INPUT_QUANTITY RL_7 0 CM_10 16 0 255.99609375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Pedal_curve_5th_gear "E24 MT per-gear pedal curve, 5th gear (pointer 0x53E58[4] -> 0x55F74; lookup 0x156206 = lut1_u16 indexed by the gear byte only: no ECT PWR, R, N-P or 4L curves). X = pedal % after the dead-band pre-curve 0x55CFC (raw/256), Z = shaped pedal % (raw/256, 25600 = 100 %). The output x 11403/25600 is the accel X of the per-gear torque maps, so it reshapes throttle response in this gear only; there is no shift or lock-up side effect in MT. Stock: identity line (Y = X), byte-identical for all six gears and in every MT build; the pedal-to-torque shape lives in the torque maps. Keep Y(0) = 0, Y(100 %) = 25600, monotone and Y stock up to 5 %; small steps (about 5 % of Y) at the 11-66 % breakpoints. VERIFIED." MAP 0x55F98 RL_8 0 CM_10 0 255.99609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Pedal_curve_5th_gear
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Pedal curve: 5th gear"
+"0x55F98"
+"table"
+"Shaped pedal to torque maps"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_10 16 0 255.99609375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Pedal after dead-band pre-curve"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_13
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_7 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_14 "" 0x55FBC NO_INPUT_QUANTITY RL_7 0 CM_10 16 0 255.99609375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Pedal_curve_6th_gear "E24 MT per-gear pedal curve, 6th gear (pointer 0x53E58[5] -> 0x55FB8; lookup 0x156206 = lut1_u16 indexed by the gear byte only: no ECT PWR, R, N-P or 4L curves). X = pedal % after the dead-band pre-curve 0x55CFC (raw/256), Z = shaped pedal % (raw/256, 25600 = 100 %). The output x 11403/25600 is the accel X of the per-gear torque maps, so it reshapes throttle response in this gear only; there is no shift or lock-up side effect in MT. Stock: identity line (Y = X), byte-identical for all six gears and in every MT build; the pedal-to-torque shape lives in the torque maps. Keep Y(0) = 0, Y(100 %) = 25600, monotone and Y stock up to 5 %; small steps (about 5 % of Y) at the 11-66 % breakpoints. VERIFIED." MAP 0x55FDC RL_8 0 CM_10 0 255.99609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Pedal_curve_6th_gear
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Pedal curve: 6th gear"
+"0x55FDC"
+"table"
+"Shaped pedal to torque maps"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_10 16 0 255.99609375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Pedal after dead-band pre-curve"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_14
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_7 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_15 "" 0x560CC NO_INPUT_QUANTITY RL_7 0 CM_10 16 0 255.99609375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Pedal_curve_low_speed_torque_path "E24 MT torque-path pedal curve 0x560C8 (lookup 0x156230, lut1_u16, not indexed by gear). X = pedal % after the dead-band pre-curve 0x55CFC (raw/256), Z = torque-path pedal % (raw/256). Its output is the X axis of the low-speed launch map 0x561F0 and of the 1st-gear comparison inside the low-speed path (0x154E32), so it shapes launch response only; the per-gear curves do not feed that path. Stock: identity line on its own X grid (first breakpoint 3.7 %). Keep Y(0) = 0, Y(100 %) = 25600, monotone. VERIFIED." MAP 0x560EC RL_8 0 CM_10 0 255.99609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Pedal_curve_low_speed_torque_path
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Pedal curve: low-speed torque path"
+"0x560EC"
+"table"
+"Torque-path pedal"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_10 16 0 255.99609375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Pedal after dead-band pre-curve"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_15
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_7 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin COMPU_METHOD CM_11 "" LINEAR "%12.1" "% of full demand"
+COEFFS_LINEAR 0.008769622029290538 0
+/end COMPU_METHOD
+/begin AXIS_PTS AP_16 "" 0x56B22 NO_INPUT_QUANTITY RL_7 0 CM_11 23 0 574.7171796895555
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin RECORD_LAYOUT RL_9
+AXIS_PTS_Y 1 UWORD INDEX_INCR DIRECT
+FNC_VALUES 2 UWORD ALTERNATE_WITH_Y DIRECT
+/end RECORD_LAYOUT
+/begin COMPU_METHOD CM_12 "" LINEAR "%12.1" "Nm"
+COEFFS_LINEAR 0.03125 -200
+/end COMPU_METHOD
+/begin CHARACTERISTIC Torque_map_2nd_gear "E30 MT driver-demand torque map, 2nd gear (pointer 0x53FCC[1] -> 0x56B1E; lookup 0x15A5E6, lut2_u16 23x23): one map per gear, no lock-up A/B pair and no blending with the next gear; chosen by gear coordinate (curve 0x55DAC, breakpoints 0x5668E). X = accel % (raw/114.03, 11403 = 100 %; = shaped pedal % with the identity pedal curves), Y = engine rpm (raw x0.78125), Z = Nm = (raw-6400)/32. The value is normalised by 0x15A65A against the 1st-gear map 0x5669A (its 0 % and 100 % cells at the same rpm span minimum to maximum torque; capped at the maximum) and bypassed to maximum torque above 95 % shaped pedal (0x58BFA). Stock -45..837 Nm, -6 Nm at 0 % and 600 rpm, rising nearly linearly with pedal. Keep the 0 % and 100 % columns stock; first step +10 Nm (+320 raw) in the 10-40 % columns at 1000-3000 rpm. No shift or lock-up side effect in MT. VERIFIED." MAP 0x56B50 RL_9 0 CM_12 -200 1847.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Torque_map_2nd_gear
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Torque map 2nd gear"
+"0x56B52"
+"table"
+"Engine torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_11 23 0 574.7171796895555
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Accel"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_16
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_2 23 0 51199.21875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_17 "" 0x56FA6 NO_INPUT_QUANTITY RL_7 0 CM_11 23 0 574.7171796895555
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Torque_map_3rd_gear "E30 MT driver-demand torque map, 3rd gear (pointer 0x53FCC[2] -> 0x56FA2; lookup 0x15A5E6, lut2_u16 23x23): one map per gear, no lock-up A/B pair and no blending with the next gear; chosen by gear coordinate (curve 0x55DAC, breakpoints 0x5668E). X = accel % (raw/114.03, 11403 = 100 %; = shaped pedal % with the identity pedal curves), Y = engine rpm (raw x0.78125), Z = Nm = (raw-6400)/32. The value is normalised by 0x15A65A against the 1st-gear map 0x5669A (its 0 % and 100 % cells at the same rpm span minimum to maximum torque; capped at the maximum) and bypassed to maximum torque above 95 % shaped pedal (0x58BFA). Stock -45..876 Nm, -6 Nm at 0 % and 600 rpm, rising nearly linearly with pedal. Keep the 0 % and 100 % columns stock; first step +10 Nm (+320 raw) in the 10-40 % columns at 1000-3000 rpm. No shift or lock-up side effect in MT. VERIFIED." MAP 0x56FD4 RL_9 0 CM_12 -200 1847.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Torque_map_3rd_gear
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Torque map 3rd gear"
+"0x56FD6"
+"table"
+"Engine torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_11 23 0 574.7171796895555
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Accel"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_17
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_2 23 0 51199.21875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_18 "" 0x5742A NO_INPUT_QUANTITY RL_7 0 CM_11 23 0 574.7171796895555
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Torque_map_4th_gear "E30 MT driver-demand torque map, 4th gear (pointer 0x53FCC[3] -> 0x57426; lookup 0x15A5E6, lut2_u16 23x23): one map per gear, no lock-up A/B pair and no blending with the next gear; chosen by gear coordinate (curve 0x55DAC, breakpoints 0x5668E). X = accel % (raw/114.03, 11403 = 100 %; = shaped pedal % with the identity pedal curves), Y = engine rpm (raw x0.78125), Z = Nm = (raw-6400)/32. The value is normalised by 0x15A65A against the 1st-gear map 0x5669A (its 0 % and 100 % cells at the same rpm span minimum to maximum torque; capped at the maximum) and bypassed to maximum torque above 95 % shaped pedal (0x58BFA). Stock -45..960 Nm, -6 Nm at 0 % and 600 rpm, rising nearly linearly with pedal. Keep the 0 % and 100 % columns stock; first step +10 Nm (+320 raw) in the 10-40 % columns at 1000-3000 rpm. No shift or lock-up side effect in MT. VERIFIED." MAP 0x57458 RL_9 0 CM_12 -200 1847.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Torque_map_4th_gear
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Torque map 4th gear"
+"0x5745A"
+"table"
+"Engine torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_11 23 0 574.7171796895555
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Accel"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_18
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_2 23 0 51199.21875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_19 "" 0x578AE NO_INPUT_QUANTITY RL_7 0 CM_11 23 0 574.7171796895555
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Torque_map_5th_gear "E30 MT driver-demand torque map, 5th gear (pointer 0x53FCC[4] -> 0x578AA; lookup 0x15A5E6, lut2_u16 23x23): one map per gear, no lock-up A/B pair and no blending with the next gear; chosen by gear coordinate (curve 0x55DAC, breakpoints 0x5668E). X = accel % (raw/114.03, 11403 = 100 %; = shaped pedal % with the identity pedal curves), Y = engine rpm (raw x0.78125), Z = Nm = (raw-6400)/32. The value is normalised by 0x15A65A against the 1st-gear map 0x5669A (its 0 % and 100 % cells at the same rpm span minimum to maximum torque; capped at the maximum) and bypassed to maximum torque above 95 % shaped pedal (0x58BFA). Stock -45..1055 Nm, -6 Nm at 0 % and 600 rpm, rising nearly linearly with pedal. Keep the 0 % and 100 % columns stock; first step +10 Nm (+320 raw) in the 10-40 % columns at 1000-3000 rpm. No shift or lock-up side effect in MT. VERIFIED." MAP 0x578DC RL_9 0 CM_12 -200 1847.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Torque_map_5th_gear
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Torque map 5th gear"
+"0x578DE"
+"table"
+"Engine torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_11 23 0 574.7171796895555
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Accel"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_19
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_2 23 0 51199.21875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_20 "" 0x57D32 NO_INPUT_QUANTITY RL_7 0 CM_11 23 0 574.7171796895555
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Torque_map_6th_gear "E30 MT driver-demand torque map, 6th gear (pointer 0x53FCC[5] -> 0x57D2E; lookup 0x15A5E6, lut2_u16 23x23): one map per gear, no lock-up A/B pair and no blending with the next gear; chosen by gear coordinate (curve 0x55DAC, breakpoints 0x5668E). X = accel % (raw/114.03, 11403 = 100 %; = shaped pedal % with the identity pedal curves), Y = engine rpm (raw x0.78125), Z = Nm = (raw-6400)/32. The value is normalised by 0x15A65A against the 1st-gear map 0x5669A (its 0 % and 100 % cells at the same rpm span minimum to maximum torque; capped at the maximum) and bypassed to maximum torque above 95 % shaped pedal (0x58BFA). Stock -45..1107 Nm, -6 Nm at 0 % and 600 rpm, rising nearly linearly with pedal. Keep the 0 % and 100 % columns stock; first step +10 Nm (+320 raw) in the 10-40 % columns at 1000-3000 rpm. No shift or lock-up side effect in MT. VERIFIED." MAP 0x57D60 RL_9 0 CM_12 -200 1847.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Torque_map_6th_gear
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Torque map 6th gear"
+"0x57D62"
+"table"
+"Engine torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_11 23 0 574.7171796895555
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Accel"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_20
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_2 23 0 51199.21875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_21 "" 0x561F6 NO_INPUT_QUANTITY RL_1 0 CM_10 23 -128 127.99609375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin COMPU_METHOD CM_13 "" LINEAR "%12.1" "Nm"
+COEFFS_LINEAR 0.03125 0
+/end COMPU_METHOD
+/begin CHARACTERISTIC Torque_map_low_speed_launch "E30 MT low-speed launch map 0x561F0 (lut2_s16 23x23, header nx/ny/shift; consumer 0x154E32), used while the low-speed path 0x154D7C is on: pedal pressed; on below 3 km/h, off at 3.5 km/h (with a status flag: on below 4.8 km/h, kept until the clutch stops slipping in 1st; see the [advanced] items). X = torque-path pedal % (curve 0x560C8, raw/256), Y = filtered engine rpm (raw x0.78125), Z = Nm = raw/32 (signed, no offset). Normalised like the gear maps; used as is above the 1st-gear request, else blended toward it by the speed weight 0x56158. Stock: each pedal column asks 40-350 Nm below a pedal-set rpm and -20..-43 Nm above it (about 1300 rpm at 9.5 %, 2000 at 20 %, 3000 at 35 %, 4000 at 51 %), so the pedal sets the launch rpm (INFERRED). Higher launch rpm at a pedal position: move that column's 0/40/80/120 Nm steps to higher rpm rows. VERIFIED (code), launch role INFERRED." MAP 0x56224 RL_3 0 CM_13 -1024 1023.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Torque_map_low_speed_launch
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Torque map low-speed (launch)"
+"0x56226"
+"table"
+"Low-speed torque request"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_10 23 -128 127.99609375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Torque-path pedal"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_21
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_2 23 -25600 25599.21875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Filtered engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_22 "" 0x5613C NO_INPUT_QUANTITY RL_7 0 CM_2 7 0 51199.21875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin COMPU_METHOD CM_14 "" LINEAR "%12.2" "km/h, raw/128 INFERRED"
+COEFFS_LINEAR 0.0078125 0
+/end COMPU_METHOD
+/begin CHARACTERISTIC Low_speed_path_exit_speed_vs_engine_rpm_advanced "ADVANCED, untested beyond stock. E30 MT low-speed path enable (0x154D7C, lut1_u16): the path is off once vehicle speed reaches lut(engine rpm). X = engine rpm (raw x0.78125), Z = vehicle speed (raw/128 = km/h, INFERRED). Stock 5.3 km/h up to 650 rpm, 8.2 at 1000, 49.0 at 6000: the road speed in 1st (3.982 x 4.300 axle, 371 mm tyre) at that rpm, so it ends the launch map when the clutch stops slipping (INFERRED); without the flag the 3.5 km/h release (0x5612A + 0x5612C) comes first. Leave stock. VERIFIED (code), unit INFERRED." MAP 0x5614A RL_8 0 CM_14 0 511.9921875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Low_speed_path_exit_speed_vs_engine_rpm_advanced
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Low-speed path: exit speed vs engine rpm [advanced]"
+"0x5614A"
+"table"
+"Vehicle speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_2 7 0 51199.21875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_22
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_7 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_23 "" 0x5615C NO_INPUT_QUANTITY RL_7 0 CM_14 5 0 511.9921875
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin COMPU_METHOD CM_15 "" IDENTICAL "%12.0" "128 = map only"
+
+/end COMPU_METHOD
+/begin CHARACTERISTIC Low_speed_path_blend_weight_vs_speed_advanced "ADVANCED, untested beyond stock. E30 MT low-speed blend weight (0x154E32, lut1_u16 of vehicle speed, rate limited by the band byte 0x56135 = 6 per step): when the launch map 0x561F0 asks for less than the 1st-gear request, the final request is weight/128 of the launch map plus the rest of the 1st-gear request; above it the launch map is used as is. X = vehicle speed (raw/128 = km/h, INFERRED), Z = weight (128 = launch map only). Stock 128 up to 3 km/h, 0 at 6 km/h. VERIFIED (code), unit INFERRED." MAP 0x56166 RL_8 0 CM_15 0 65535
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Low_speed_path_blend_weight_vs_speed_advanced
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Low-speed path: blend weight vs speed [advanced]"
+"0x56166"
+"table"
+"Low-speed map weight"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_14 5 0 511.9921875
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Vehicle speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_23
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_7 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin COMPU_METHOD CM_16 "" LINEAR "%12.1" "C"
+COEFFS_LINEAR 0.625 -40
+/end COMPU_METHOD
+/begin AXIS_PTS AP_24 "" 0x138FD NO_INPUT_QUANTITY RL_5 0 CM_16 7 -40 119.375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin COMPU_METHOD CM_17 "" LINEAR "%12.0" "rpm"
+COEFFS_LINEAR 25 0
+/end COMPU_METHOD
+/begin CHARACTERISTIC Idle_target_vs_coolant_P_N_slot_all_ranges "E52 absolute idle-speed target vs coolant (lut1_u8 0x138FC; consumer 0x9C7B4). MT sets the P/N range bit every cycle (0xB45CA), so this curve is the idle target in every gear and clutch state; the D, R and D-alt curves are never selected. Final target = max(this curve, warm base 0x13848 + idle-up requests), capped 1300 rpm warm / 1800 cold (0x7D22). X = coolant C (raw x0.625 - 40), Z = rpm (raw x25). Stock 1400/1100/1100/1100/650/625/600 rpm at -30/-10/5/33/50/60/80 C (the AT P/N curve holds 1000 rpm to 60 C). Edit only the warm end (60 C and above) together with the warm base 0x13848, 1 count = 25 rpm; leave the colder points stock (cold start and warm-up, emissions-adjacent). VERIFIED." MAP 0x13904 RL_4 0 CM_17 0 6375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Idle_target_vs_coolant_P_N_slot_all_ranges
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Idle target vs coolant: P-N slot (all ranges)"
+"0x13904"
+"table"
+"Idle target"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_16 7 -40 119.375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Coolant"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_24
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_7 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin COMPU_VTAB_RANGE CM_18_TAB "" 2
+0 0 "A/C off"
+1 1 "A/C on"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_18 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_18_TAB
+/end COMPU_METHOD
+/begin COMPU_VTAB_RANGE CM_19_TAB "" 4
+0 0 "group 0 (b5 off)"
+1 1 "group 1 (b6, never set)"
+2 2 "group 2 (b5 on)"
+3 3 "group 3 (b5+b6, never set)"
+/end COMPU_VTAB_RANGE
+/begin COMPU_METHOD CM_19 "" TAB_VERB "%12.0" ""
+COMPU_TAB_REF CM_19_TAB
+/end COMPU_METHOD
+/begin COMPU_METHOD CM_20 "" LINEAR "%12.2" "rpm"
+COEFFS_LINEAR 6.25 0
+/end COMPU_METHOD
+/begin CHARACTERISTIC Idle_warm_base_by_load_group_and_A_C "E53 warm base idle (u8[8] 0x13848, rpm = raw x6.25; consumer 0x9C322). MT reads byte 2 x group + A/C with group = 2 x b5 + b6 of the idle flag byte. The AT range rows are gone (range group constant 0) and no code sets b6 (the flag builder 0x9C9EE only clears it), so groups 1 and 3 are never read; b5 is the bit the 04B31 analysis calls C552.1 (role LEAD). Stock 600 rpm (A/C 800) in every cell, the AT P/N values (AT D 550). Primary warm-idle level: edit all rows alike together with the warm end of the P-N curve 0x138FC, 1 count = 6.25 rpm. VERIFIED (index from code), bit roles LEAD." MAP 0x13848 RL_4 0 CM_20 0 1593.75
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Idle_warm_base_by_load_group_and_A_C
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Idle warm base by load group and A/C"
+"0x13848"
+"table"
+"Warm base idle"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_18 2 0 1
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_19 4 0 3
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 1 2 3 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_25 "" 0x1390D NO_INPUT_QUANTITY RL_5 0 CM_16 5 -40 119.375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Idle_target_vs_coolant_D_dormant "DORMANT - edits have no effect. E52 idle target vs coolant, D slot (lut1_u8 0x1390C; consumer 0x9C7B4): chosen only without the P/N range bit, which MT sets every cycle (0xB45CA). Same values as the AT D curve: 950/700/700/650/550 rpm at -10/0/30/50/80 C. X = coolant C (raw x0.625 - 40), Z = rpm (raw x25). VERIFIED." MAP 0x13912 RL_4 0 CM_17 0 6375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Idle_target_vs_coolant_D_dormant
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Idle target vs coolant: D [dormant]"
+"0x13912"
+"table"
+"Idle target"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_16 5 -40 119.375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Coolant"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_25
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_7 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_26 "" 0x13919 NO_INPUT_QUANTITY RL_5 0 CM_16 5 -40 119.375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Idle_target_vs_coolant_R_dormant "DORMANT - edits have no effect. E52 idle target vs coolant, R slot (lut1_u8 0x13918; consumer 0x9C7B4): chosen only with the R bit and without the P/N bit; MT sets the P/N bit every cycle (0xB45CA) and only ever clears the R bit source. Byte copy of the D curve 0x1390C, as in the AT: 950/700/700/650/550 rpm at -10/0/30/50/80 C. X = coolant C (raw x0.625 - 40), Z = rpm (raw x25). VERIFIED." MAP 0x1391E RL_4 0 CM_17 0 6375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Idle_target_vs_coolant_R_dormant
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Idle target vs coolant: R [dormant]"
+"0x1391E"
+"table"
+"Idle target"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_16 5 -40 119.375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Coolant"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_26
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_7 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_27 "" 0x13925 NO_INPUT_QUANTITY RL_5 0 CM_16 6 -40 119.375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Idle_target_vs_coolant_D_alt_dormant "DORMANT - edits have no effect. E52 idle target vs coolant, D-alternate slot (lut1_u8 0x13924; consumer 0x9C7B4): chosen only with range bit 1 and without the P/N bit; MT clears bit 1 and sets the P/N bit every cycle (0xB45CA). Same values as the AT D-alt curve: 950/950/700/700/650/550 rpm at -30/-10/0/30/50/80 C. X = coolant C (raw x0.625 - 40), Z = rpm (raw x25). VERIFIED." MAP 0x1392B RL_4 0 CM_17 0 6375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Idle_target_vs_coolant_D_alt_dormant
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Idle target vs coolant: D-alt [dormant]"
+"0x1392B"
+"table"
+"Idle target"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_16 6 -40 119.375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Coolant"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_27
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_7 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_28 "" 0x55D00 NO_INPUT_QUANTITY RL_7 0 CM_10 11 0 255.99609375
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Accelerator_dead_band_pre_curve_reference "REFERENCE - do not edit. E23 dead-band pre-curve 0x55CFC (consumer 0x15426E, same code as 04B31): input of all seven MT pedal curves. X = accelerator pedal % (raw/256), Z = dead-banded pedal % (raw/256): 0 at or below the dead-band threshold set by 0x55CF8 (275) and below 3.7 % pedal (947 raw), 20 % pedal -> 16.9 %. Leave stock (closed-pedal and creep behaviour); edit the pedal curves or torque maps instead. VERIFIED." MAP 0x55D16 RL_8 0 CM_10 0 255.99609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Accelerator_dead_band_pre_curve_reference
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Accelerator dead-band pre-curve [reference]"
+"0x55D16"
+"table"
+"Pedal after dead-band pre-curve"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_10 11 0 255.99609375
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Accelerator pedal"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_28
+/end AXIS_DESCR
+/begin AXIS_DESCR FIX_AXIS NO_INPUT_QUANTITY CM_7 1 0 0
+BYTE_ORDER MSB_LAST
+/begin FIX_AXIS_PAR_LIST 0 /end FIX_AXIS_PAR_LIST
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin AXIS_PTS AP_29 "" 0x5669E NO_INPUT_QUANTITY RL_7 0 CM_11 23 0 574.7171796895555
+BYTE_ORDER MSB_LAST
+/end AXIS_PTS
+/begin CHARACTERISTIC Torque_map_1st_gear_normaliser_reference "REFERENCE - do not edit. E30 MT 1st-gear driver-demand map (pointer 0x53FCC[0] -> 0x5669A; lookup 0x15A5E6, lut2_u16 23x23). It is also the normaliser of every gear map and of the low-speed map (0x15A65A uses its 0 % and 100 % cells at the same rpm to span minimum to maximum torque), the full-demand torque source (0x15536E) and the comparison request of the low-speed path (0x154E32), so an edit changes far more than 1st-gear torque. X = accel % (raw/114.03, 11403 = 100 %; = shaped pedal % with the identity pedal curves), Y = engine rpm (raw x0.78125), Z = Nm = (raw-6400)/32. Stock -6 Nm at 0 % and 911.5 Nm at 100 % (600 rpm), -45 Nm minimum; its 87 % column sits at 9922 raw (other gears 9699). VERIFIED." MAP 0x566CC RL_9 0 CM_12 -200 1847.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Torque_map_1st_gear_normaliser_reference
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Torque map 1st gear / normaliser [reference]"
+"0x566CE"
+"table"
+"Engine torque"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/begin AXIS_DESCR COM_AXIS NO_INPUT_QUANTITY CM_11 23 0 574.7171796895555
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Accel"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+AXIS_PTS_REF AP_29
+/end AXIS_DESCR
+/begin AXIS_DESCR STD_AXIS NO_INPUT_QUANTITY CM_2 23 0 51199.21875
+BYTE_ORDER MSB_LAST
+BYTE_ORDER MSB_LAST
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.axis"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end AXIS_DESCR
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Feedback_minimum_engine_speed "E60 VERIFIED (04B31 code). Inclusive lower enable for fast feedback." VALUE 0x7CA0 RL_2 0 CM_2 -25600 25599.21875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Feedback_minimum_engine_speed
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Feedback minimum engine speed"
+"0x7CA0"
+"value"
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Feedback_upper_engine_speed_cutoff "E60 VERIFIED (04B31 code). Feedback is disabled at or above this speed." VALUE 0x7CA2 RL_2 0 CM_2 -25600 25599.21875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Feedback_upper_engine_speed_cutoff
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Feedback upper engine speed cutoff"
+"0x7CA2"
+"value"
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin COMPU_METHOD CM_21 "" LINEAR "%12.3" "C"
+COEFFS_LINEAR 0.625 0
+/end COMPU_METHOD
+/begin CHARACTERISTIC Feedback_minimum_coolant_temperature "E60 VERIFIED (04B31 code). Feedback is disabled below this coolant temperature." VALUE 0x7CA4 RL_2 0 CM_21 -20480 20479.375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Feedback_minimum_coolant_temperature
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Feedback minimum coolant temperature"
+"0x7CA4"
+"value"
+"Coolant"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Feedback_enable_retard_headroom "E60 VERIFIED (04B31 code). The secondary retard bound must be at or below this signed threshold." VALUE 0x7C9E RL_2 0 CM_5 -1024 1023.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Feedback_enable_retard_headroom
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Feedback enable retard headroom"
+"0x7C9E"
+"value"
+"Spark correction"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Feedback_default_correction "E60 VERIFIED (04B31 code). Assigned when feedback is inhibited. Its negative is also the minimum accepted global learned value." VALUE 0x7CA6 RL_2 0 CM_5 -1024 1023.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Feedback_default_correction
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Feedback default correction"
+"0x7CA6"
+"value"
+"Spark correction"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Learning_minimum_engine_speed "E61 VERIFIED (04B31 code). Lower speed gate for the learning path." VALUE 0x7B1C RL_2 0 CM_2 -25600 25599.21875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Learning_minimum_engine_speed
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Learning minimum engine speed"
+"0x7B1C"
+"value"
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Learning_upper_engine_speed_cutoff "E61 VERIFIED (04B31 code). Upper speed gate for the learning path." VALUE 0x7B1E RL_2 0 CM_2 -25600 25599.21875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Learning_upper_engine_speed_cutoff
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Learning upper engine speed cutoff"
+"0x7B1E"
+"value"
+"Engine speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Learning_coolant_entry_threshold "E61 VERIFIED (04B31 code). Warm latch entry. The latch has a separate release hysteresis." VALUE 0x7B30 RL_2 0 CM_21 -20480 20479.375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Learning_coolant_entry_threshold
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Learning coolant entry threshold"
+"0x7B30"
+"value"
+"Coolant"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Learning_coolant_hysteresis "E61 VERIFIED (04B31 code). Subtracted from the entry threshold to release the warm latch." VALUE 0x7B32 RL_2 0 CM_21 -20480 20479.375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Learning_coolant_hysteresis
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Learning coolant hysteresis"
+"0x7B32"
+"value"
+"Coolant"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Learning_load_entry_threshold "E61 VERIFIED (04B31 code). Load gate for the learning path." VALUE 0x7B34 RL_2 0 CM_1 -640 639.98046875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Learning_load_entry_threshold
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Learning load entry threshold"
+"0x7B34"
+"value"
+"Engine load"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Learning_load_hysteresis "E61 VERIFIED (04B31 code). Subtracted from the load threshold on release." VALUE 0x7B36 RL_2 0 CM_1 -640 639.98046875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Learning_load_hysteresis
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Learning load hysteresis"
+"0x7B36"
+"value"
+"Engine load"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Lower_spark_reference_margin_A "E60 VERIFIED (04B31 code). Subtracted from corrected pair 2 in both dynamic retard bounds." VALUE 0x7D10 RL_2 0 CM_5 -1024 1023.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Lower_spark_reference_margin_A
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Lower spark reference margin A"
+"0x7D10"
+"value"
+"Spark correction"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Lower_spark_reference_margin_B "E60 VERIFIED (04B31 code). Second subtraction from corrected pair 2 in both bounds." VALUE 0x7D12 RL_2 0 CM_5 -1024 1023.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Lower_spark_reference_margin_B
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Lower spark reference margin B"
+"0x7D12"
+"value"
+"Spark correction"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Feedback_recovery_alternate_step "E60 VERIFIED (04B31 code). Alternate branch of the feedback recovery scheduler. Positive steps return feedback toward its current cap." VALUE 0x7CAA RL_2 0 CM_5 -1024 1023.96875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Feedback_recovery_alternate_step
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Feedback recovery alternate step"
+"0x7CAA"
+"value"
+"Spark correction"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Feedback_recovery_alternate_interval "E60 VERIFIED (04B31 code). Alternate branch reload of the elapsed-time threshold." VALUE 0x7D04 RL_4 0 CM_8 0 255
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Feedback_recovery_alternate_interval
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Feedback recovery alternate interval"
+"0x7D04"
+"value"
+"Recovery interval"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin COMPU_METHOD CM_22 "" IDENTICAL "%12.3" "internal units"
+
+/end COMPU_METHOD
+/begin CHARACTERISTIC Detector_class_2_margin "E62 VERIFIED (04B31 code). Added to the adaptive threshold for class 2." VALUE 0x12BA0 RL_6 0 CM_22 -3.4e+38 3.4e+38
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Detector_class_2_margin
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Detector class 2 margin"
+"0x12BA0"
+"value"
+"Detector signal"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Detector_class_3_margin "E62 VERIFIED (04B31 code). Added to the adaptive threshold for class 3." VALUE 0x12B9C RL_6 0 CM_22 -3.4e+38 3.4e+38
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Detector_class_3_margin
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Detector class 3 margin"
+"0x12B9C"
+"value"
+"Detector signal"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Detector_conditional_threshold_offset "E62 VERIFIED (04B31 code). Added to all three decision thresholds when the status bit is set." VALUE 0x12BA4 RL_6 0 CM_22 -3.4e+38 3.4e+38
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Detector_conditional_threshold_offset
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Detector conditional threshold offset"
+"0x12BA4"
+"value"
+"Detector signal"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Detector_minimum_signal "E62 VERIFIED (04B31 code). Classification is suppressed at or below this input level." VALUE 0x12BEC RL_6 0 CM_22 -3.4e+38 3.4e+38
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Detector_minimum_signal
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Detector minimum signal"
+"0x12BEC"
+"value"
+"Detector signal"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Detector_output_gate_state_0 "E62 VERIFIED (04B31 code). Minimum secondary signal required to pass the classified event." VALUE 0x12B84 RL_6 0 CM_22 -3.4e+38 3.4e+38
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Detector_output_gate_state_0
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Detector output gate, state 0"
+"0x12B84"
+"value"
+"Detector signal"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Detector_output_gate_alternate_state "E62 VERIFIED (04B31 code). Alternate minimum secondary signal required to pass the classified event." VALUE 0x12C3C RL_6 0 CM_22 -3.4e+38 3.4e+38
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Detector_output_gate_alternate_state
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Detector output gate, alternate state"
+"0x12C3C"
+"value"
+"Detector signal"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin COMPU_METHOD CM_23 "" LINEAR "%12.3" "%"
+COEFFS_LINEAR 0.390625 0
+/end COMPU_METHOD
+/begin CHARACTERISTIC Knock_acquisition_window_start "E62 VERIFIED (04B31 code). Fraction of the reference interval added to the base event timestamp. The window width determines the hardware sample count." VALUE 0x79CC RL_4 0 CM_23 0 99.609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Knock_acquisition_window_start
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Knock acquisition window start"
+"0x79CC"
+"value"
+"Event interval fraction"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Knock_acquisition_window_end "E62 VERIFIED (04B31 code). Fraction of the reference interval added to the base event timestamp. The window width determines the hardware sample count." VALUE 0x79CD RL_4 0 CM_23 0 99.609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Knock_acquisition_window_end
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Knock acquisition window end"
+"0x79CD"
+"value"
+"Event interval fraction"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Low_speed_path_enable_speed_advanced "ADVANCED, untested beyond stock. E30 MT low-speed path enable (0x154D7C): the launch map 0x561F0 is used while vehicle speed is below this value and released at this + the hysteresis 0x5612C (stock 384 + 64 raw = 3.0 / 3.5 km/h). Raising it keeps the launch map in use to a higher speed; the exit-speed curve still ends it. Speed raw/128 = km/h is INFERRED: the exit-speed curve 0x56138 equals the 1st-gear road speed (3.982 x 4.300, 371 mm tyre). VERIFIED (code), unit INFERRED." VALUE 0x5612A RL_8 0 CM_14 0 511.9921875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Low_speed_path_enable_speed_advanced
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Low-speed path: enable speed [advanced]"
+"0x5612A"
+"value"
+"Vehicle speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Low_speed_path_enable_speed_with_flag_advanced "ADVANCED, untested beyond stock. E30 MT low-speed path enable (0x154D7C): replaces 0x5612A while a status flag is set (flag source LEAD); with the flag set the hysteresis exit 0x5612C does not apply, and the exit-speed curve 0x56138, the pedal floor 0x5612E and two status bits still end the path. Stock 614 raw (4.8 km/h). Speed raw/128 = km/h is INFERRED: the exit-speed curve 0x56138 equals the 1st-gear road speed (3.982 x 4.300, 371 mm tyre). VERIFIED (code), unit INFERRED, flag LEAD." VALUE 0x56128 RL_8 0 CM_14 0 511.9921875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Low_speed_path_enable_speed_with_flag_advanced
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Low-speed path: enable speed with flag [advanced]"
+"0x56128"
+"value"
+"Vehicle speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin CHARACTERISTIC Low_speed_path_release_hysteresis_advanced "ADVANCED, untested beyond stock. E30 MT low-speed path enable (0x154D7C): without the flag the path is released when vehicle speed reaches 0x5612A + this value. Stock 64 raw (0.5 km/h). Speed raw/128 = km/h is INFERRED: the exit-speed curve 0x56138 equals the 1st-gear road speed (3.982 x 4.300, 371 mm tyre). VERIFIED (code), unit INFERRED." VALUE 0x5612C RL_8 0 CM_14 0 511.9921875
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Low_speed_path_release_hysteresis_advanced
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Low-speed path: release hysteresis [advanced]"
+"0x5612C"
+"value"
+"Vehicle speed"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin COMPU_METHOD CM_24 "" LINEAR "%12.2" "%"
+COEFFS_LINEAR 0.00390625 0
+/end COMPU_METHOD
+/begin CHARACTERISTIC Low_speed_path_pedal_floor_advanced "ADVANCED, untested beyond stock. E30 MT low-speed path enable (0x154D7C): the path is off while the dead-banded pedal (output of the pre-curve 0x55CFC, raw/256 %) is at or below this value. Stock 0: off with the pedal released. VERIFIED (code)." VALUE 0x5612E RL_2 0 CM_24 -128 127.99609375
+BYTE_ORDER MSB_LAST
+DISPLAY_IDENTIFIER Low_speed_path_pedal_floor_advanced
+/begin ANNOTATION
+ANNOTATION_LABEL "tunerbro.item"
+ANNOTATION_ORIGIN "tunerbro"
+/begin ANNOTATION_TEXT
+"Low-speed path: pedal floor [advanced]"
+"0x5612E"
+"value"
+"Dead-banded pedal"
+/end ANNOTATION_TEXT
+/end ANNOTATION
+/end CHARACTERISTIC
+/begin FUNCTION F_Spark_MBT_and_knock_limits "Spark - MBT and knock limits"
+/begin DEF_CHARACTERISTIC Spark_MBT_best_torque_advance_AFR_12_0_plane Spark_MBT_best_torque_advance_AFR_14_6_plane Knock_limit_spark_pair_1_map_A Knock_limit_spark_pair_1_map_B Knock_limit_spark_pair_2_map_A Knock_limit_spark_pair_2_map_B /end DEF_CHARACTERISTIC
+/end FUNCTION
+/begin FUNCTION F_Spark_knock_control "Spark - knock control"
+/begin DEF_CHARACTERISTIC Knock_event_spark_change_set_0 Knock_event_spark_change_set_1 Knock_event_spark_change_set_2 Event_set_RPM_boundaries Event_set_load_boundaries Knock_event_set_by_RPM_and_load_class Feedback_recovery_interval_by_RPM Feedback_recovery_step_by_RPM Local_learned_correction_minimum Local_learned_correction_maximum Global_learning_positive_step_by_bank Detector_RPM_class_boundaries Detector_accumulation_first_sample Detector_accumulation_last_sample Detector_candidate_window_start Detector_candidate_window_end Feedback_minimum_engine_speed Feedback_upper_engine_speed_cutoff Feedback_minimum_coolant_temperature Feedback_enable_retard_headroom Feedback_default_correction Learning_minimum_engine_speed Learning_upper_engine_speed_cutoff Learning_coolant_entry_threshold Learning_coolant_hysteresis Learning_load_entry_threshold Learning_load_hysteresis Lower_spark_reference_margin_A Lower_spark_reference_margin_B Feedback_recovery_alternate_step Feedback_recovery_alternate_interval Detector_class_2_margin Detector_class_3_margin Detector_conditional_threshold_offset Detector_minimum_signal Detector_output_gate_state_0 Detector_output_gate_alternate_state Knock_acquisition_window_start Knock_acquisition_window_end /end DEF_CHARACTERISTIC
+/end FUNCTION
+/begin FUNCTION F_Pedal_response "Pedal response"
+/begin DEF_CHARACTERISTIC Pedal_curve_1st_gear Pedal_curve_2nd_gear Pedal_curve_3rd_gear Pedal_curve_4th_gear Pedal_curve_5th_gear Pedal_curve_6th_gear Pedal_curve_low_speed_torque_path /end DEF_CHARACTERISTIC
+/end FUNCTION
+/begin FUNCTION F_Torque_request "Torque request"
+/begin DEF_CHARACTERISTIC Torque_map_2nd_gear Torque_map_3rd_gear Torque_map_4th_gear Torque_map_5th_gear Torque_map_6th_gear Torque_map_low_speed_launch Low_speed_path_exit_speed_vs_engine_rpm_advanced Low_speed_path_blend_weight_vs_speed_advanced Low_speed_path_enable_speed_advanced Low_speed_path_enable_speed_with_flag_advanced Low_speed_path_release_hysteresis_advanced Low_speed_path_pedal_floor_advanced /end DEF_CHARACTERISTIC
+/end FUNCTION
+/begin FUNCTION F_Idle "Idle"
+/begin DEF_CHARACTERISTIC Idle_target_vs_coolant_P_N_slot_all_ranges Idle_warm_base_by_load_group_and_A_C /end DEF_CHARACTERISTIC
+/end FUNCTION
+/begin FUNCTION F_Dormant_edits_have_no_effect "Dormant - edits have no effect"
+/begin DEF_CHARACTERISTIC Idle_target_vs_coolant_D_dormant Idle_target_vs_coolant_R_dormant Idle_target_vs_coolant_D_alt_dormant /end DEF_CHARACTERISTIC
+/end FUNCTION
+/begin FUNCTION F_Reference_do_not_edit "Reference - do not edit"
+/begin DEF_CHARACTERISTIC Accelerator_dead_band_pre_curve_reference Torque_map_1st_gear_normaliser_reference /end DEF_CHARACTERISTIC
+/end FUNCTION
+/end MODULE
+/end PROJECT
