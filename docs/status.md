@@ -49,7 +49,7 @@ Conversions of 15 local reference XDFs previously passed a2ltool 3.4.2 strict pa
 ## Decisions and remaining work
 
 - The demo BIN uses a perturbed, generated 30 × 30 response surface with a neutral name. Its stock reference was used only in local validation. The public demo is intended for practice.
-- Default colors follow YamaFlash and YotaFlash. Preferences retain Viridis and blue alternatives. The editor uses Preact, shadow-root CSS and a 2D canvas renderer. A WebGL renderer is a later feature.
+- Default colors follow YamaFlash and YotaFlash. Preferences include YotaFlash classic, Viridis and Blue. The editor uses Preact, shadow-root CSS and a 2D canvas renderer. A WebGL renderer is a later feature.
 - The source checkout supplied no repository-local Git identity. The new repository uses the source checkout’s effective author identity, written only to the new repository’s local configuration.
 - The site and packages currently use GPL-3.0-or-later. The embed includes its license and dependency notices. The product name and domain are still working choices.
 - P2 includes BinToolz patches, Intel HEX/S19, browser CUW decoding and datalog overlays. Host integrations vendor the pinned runtime and keep checksums and writer responsibilities in each host. [Integration guide](integration.md)

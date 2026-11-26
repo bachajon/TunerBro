@@ -12,7 +12,7 @@ import {
   readCell,
   readOnlyReason,
 } from '../../core/src'
-import { heat } from './Plot'
+import { heat, tableHeat } from './heat'
 
 export interface Cursor {
   r: number
@@ -540,7 +540,7 @@ export function Grid({
                             diff > 0 ? '#f0b065' : diff < 0 ? '#84b9d5' : 'var(--panel)',
                           color: diff ? '#142432' : 'var(--muted)',
                         }
-                      : heat((v - bounds[0]) / (bounds[1] - bounds[0] || 1), palette)
+                      : tableHeat(v, bounds[0], bounds[1], palette, m.kind === 'flag')
                     const value =
                       m.kind === 'flag'
                         ? v

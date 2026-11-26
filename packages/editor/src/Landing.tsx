@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { useRef, useEffect } from 'preact/hooks'
-import { heat } from './Plot'
+import { heat } from './heat'
 import { DEMO_NAME } from '../../../fixtures/demo'
 import { responsePercent } from '../../../fixtures/response-shape'
 export function SurfaceStudy() {

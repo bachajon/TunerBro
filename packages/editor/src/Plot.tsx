@@ -3,56 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Family, MapItem } from '../../core/src'
 import { axisValue, cellOffset, readCell, formatValue } from '../../core/src'
 import type { Controller } from './controller'
+import { heat, YOTAFLASH_CLASSIC, yotaSeriesColor, yotaSurfaceColor } from './heat'
 
-const palettes = [
-  [
-    [68, 27, 87],
-    [59, 82, 129],
-    [33, 145, 140],
-    [94, 201, 98],
-    [239, 225, 78],
-  ],
-  [
-    [17, 59, 89],
-    [16, 103, 138],
-    [62, 149, 170],
-    [146, 201, 204],
-    [223, 237, 226],
-  ],
-]
-const heatCache = new Map<number, { backgroundColor: string; color: string }>()
-export function heat(t: number, palette = 0) {
-  const bucket = Math.round(Math.max(0, Math.min(1, Number.isFinite(t) ? t : 0)) * 255)
-  const id = palette * 256 + bucket,
-    cached = heatCache.get(id)
-  if (cached) return cached
-  t = bucket / 255
-  const colors = palettes[palette] ?? palettes[0],
-    u = Math.max(0, Math.min(1, Number.isFinite(t) ? t : 0)) * (colors.length - 1)
-  const i = Math.min(colors.length - 2, Math.floor(u)),
-    f = u - i
-  let rgb = colors[i].map((v, j) => Math.round(v + (colors[i + 1][j] - v) * f))
-  if (palette === 2) {
-    const hue = (220 - 220 * Math.max(0, Math.min(1, Number.isFinite(t) ? t : 0))) / 30
-    const channel = (n: number) => {
-      const k = (n + hue) % 12
-      return Math.round(255 * (0.43 - 0.43 * 0.78 * Math.max(-1, Math.min(k - 3, 9 - k, 1))))
-    }
-    rgb = [channel(0), channel(8), channel(4)]
-  }
-  const lum = rgb
-    .map((v) => v / 255)
-    .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-  const color = {
-    backgroundColor: 'rgb(' + rgb.join(',') + ')',
-    color:
-      0.2126 * lum[0] + 0.7152 * lum[1] + 0.0722 * lum[2] > Math.sqrt(0.0525) - 0.05
-        ? '#000'
-        : '#fff',
-  }
-  heatCache.set(id, color)
-  return color
-}
 const corners = {
   'top-left': 'Top left',
   'top-right': 'Top right',
@@ -214,7 +166,12 @@ export function Plot({
               high = Math.max(high, v)
             }
           }
-      const norm = (v: number) => (Number.isFinite(v) ? (v - low) / (high - low || 1) : 0)
+      const classic = palette === YOTAFLASH_CLASSIC
+      const norm = (v: number) => {
+        if (!Number.isFinite(v)) return 0
+        if (classic && high === low) return 0.5
+        return (v - low) / (high - low || 1)
+      }
       const line = (xy: number[][], color: string, width = 1, fill?: string) => {
         ctx.beginPath()
         xy.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
@@ -246,7 +203,7 @@ export function Plot({
           line([project(t / 8, 0, 0), project(t / 8, 1, 0)], grid)
           line([project(0, t / 8, 0), project(1, t / 8, 0)], grid)
         }
-        const strips: { depth: number; pts: number[][]; v: number }[] = []
+        const strips: { depth: number; pts: number[][]; fill: string }[] = []
         const gridPoints = ys.map((r) =>
           xs.map((col) => {
             const v = val(item, r, col),
@@ -264,14 +221,27 @@ export function Plot({
               gridPoints[r][k],
               gridPoints[r][k - 1],
             ]
+            const mean = corners.reduce((sum, p) => sum + p.t, 0) / 4
+            const fill = classic
+              ? yotaSurfaceColor(
+                  mean,
+                  ((corners[1].t - corners[0].t) * (nx - 1)) / (xs[k] - xs[k - 1]),
+                  ((corners[3].t - corners[0].t) * (ny - 1)) / (ys[r] - ys[r - 1]),
+                )
+              : heat(mean, palette).backgroundColor
             strips.push({
               depth: (xs[k] / (nx - 1)) * Math.sin(az) + (ys[r] / (ny - 1)) * Math.cos(az),
               pts: corners.map((p) => p.xy),
-              v: corners.reduce((sum, p) => sum + p.t, 0) / 4,
+              fill,
             })
           }
         for (const face of strips.sort((a, b) => a.depth - b.depth))
-          line(face.pts, 'rgba(16,22,37,.42)', 0.7, heat(face.v, palette).backgroundColor)
+          line(
+            face.pts,
+            classic ? 'rgba(0,0,0,.45)' : 'rgba(16,22,37,.42)',
+            classic ? 0.75 : 0.7,
+            face.fill,
+          )
         ctx.textAlign = 'left'
         ctx.fillStyle = ink
         ctx.fillText(
@@ -303,7 +273,7 @@ export function Plot({
         const overlayStyles = new Map(
           mode === 'overlay' ? family?.members.map((m) => [m.item.id, m]) : [],
         )
-        const maxGroup = Math.max(1, ...members.map((m) => overlayStyles.get(m.id)?.group ?? 0))
+        const maxGroup = Math.max(0, ...members.map((m) => overlayStyles.get(m.id)?.group ?? 0))
         for (const m of members) {
           for (const [idx, r] of samples(m.y.count).entries()) {
             const pts = samples(m.x.count).map((k) => {
@@ -315,8 +285,13 @@ export function Plot({
             })
             const style = overlayStyles.get(m.id)
             ctx.setLineDash(style?.dashed ? [5, 3] : [])
-            const tone = style ? style.group / maxGroup : idx / Math.max(1, m.y.count - 1)
-            line(pts, heat(tone * 0.75 + 0.15, palette).backgroundColor, m === item ? 2 : 1.5)
+            const tone = style
+              ? style.group / Math.max(1, maxGroup)
+              : idx / Math.max(1, m.y.count - 1)
+            const stroke = classic
+              ? yotaSeriesColor(style?.group ?? r, style ? maxGroup + 1 : m.y.count, !!style)
+              : heat(tone * 0.75 + 0.15, palette).backgroundColor
+            line(pts, stroke, m === item ? 2 : 1.5)
           }
         }
       }

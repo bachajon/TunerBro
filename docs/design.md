@@ -13,7 +13,7 @@ The editor uses the charcoal surfaces and platform accents of YamaFlash and Yota
 | Changed cells | Amber corner mark | Amber corner mark |
 | Selection | Double inset ring | Double inset ring |
 
-The system theme follows the device. Preferences can override appearance, platform accent and heat scale independently. Flash spectrum follows the hosts' blue-through-red table palette. Viridis and a sequential blue alternative provide different ways to read the same values. Colors are sampled into 256 buckets. Black or white cell text is chosen from relative luminance. Compare uses blue for decreases and amber for increases and shows the signed numerical difference.
+The system theme follows the device. Preferences can override appearance, platform accent and heat scale independently. Flash spectrum is the default. It, Viridis and Blue use 256 color steps and choose black or white numerals by relative luminance. YotaFlash classic uses the original translucent blue-to-red cells, theme-colored numerals and a separately shaded 3D surface. Compare uses blue for decreases and amber for increases and shows the signed numerical difference.
 
 Inter is the UI typeface. IBM Plex Mono uses tabular figures for offsets, breakpoints and cell values. Both fonts are served locally. The toolbar uses 12–14 px labels and the grid uses 12 px numbers. Panels use 6–14 px radii, thin borders and a 4 px spacing rhythm. Dialogs carry a short shadow. Focus outlines and the numeric delta remain visible independently of the heat palette. Motion follows reduced-motion preferences.
 

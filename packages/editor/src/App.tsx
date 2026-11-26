@@ -27,6 +27,7 @@ import { Changes } from './Changes'
 import { HostPatches } from './HostPatches'
 import { Constants } from './Constants'
 import { Plot, type PlotCorner } from './Plot'
+import { YOTAFLASH_CLASSIC } from './heat'
 import { Grid } from './Grid'
 import { TextRecord } from './TextRecord'
 import { Dialog } from './Dialog'
@@ -938,6 +939,7 @@ export function App({ c }: { c: Controller }) {
                 Heat palette{' '}
                 <select value={palette} onChange={(e) => setPalette(+e.currentTarget.value)}>
                   <option value={2}>Flash spectrum</option>
+                  <option value={YOTAFLASH_CLASSIC}>YotaFlash classic</option>
                   <option value={0}>Viridis</option>
                   <option value={1}>Blue</option>
                 </select>
