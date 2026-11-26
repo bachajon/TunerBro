@@ -15,6 +15,8 @@ For example, the first throttle-response table at XDF offset `0x1ADC64` is at me
 
 ## Toyota Denso Gen-2
 
+The reference 2019 Tacoma 3.5 L Gen-2 ECM is also identified as RH850 in YotaFlash. Its calibration tables use a different layout from the Yamaha tables. The Toyota scanner reads Toyota record headers. The Yamaha platform selects a matching definition for known software. [Map-discovery research](rh850-map-discovery.md)
+
 The module’s 17-byte, space-padded calibration field begins at `0x100C`. The platform recognizes 13 engine and five gearbox calibrations by their exact ID and size. An unlisted calibration with a valid module ID and size provides structural context for scanning. The registry requires the correct calibration and checks the structure of the selected definition against the opened bytes.
 
 | Module | ID prefix | Image size | Address of file byte 0 |
