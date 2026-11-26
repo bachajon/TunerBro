@@ -37,7 +37,7 @@ TunerBro opens, edits and saves local calibration images. The owner narrowed the
 
 ## Validation
 
-A clean checkout passed install, type checking, lint, the production build and reproducible generation of all 15 A2Ls. The public suite passed 167 tests and skipped 14 tests that require local fixtures or host checkouts. Enabling the private tests passed all 181. All 54 browser cases passed across Chromium, Firefox and WebKit.
+A clean checkout passed install, type checking, lint, the production build and reproducible generation of all 15 A2Ls. The public suite passed 168 tests and skipped 14 tests that require local fixtures or host checkouts. Enabling the private tests passed all 182. All 54 browser cases passed across Chromium, Firefox and WebKit.
 
 The public tests use synthetic inputs. Gated tests also compare with the original Go hosts over loopback. The two local reference images cover all stored cells and breakpoints in their shipped definitions, including XDF → A2L → model round trips. Tests check the Go scanner and Tune page displays, host pack provenance, family membership and exact image bytes after edits. The original test inventory records where a Go test targets the host or a feature outside this build. [Test-parity report](test-parity.md)
 
