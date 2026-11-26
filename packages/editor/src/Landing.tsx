@@ -17,12 +17,13 @@ export function SurfaceStudy() {
       canvas.height = h * dpr
       const ctx = canvas.getContext('2d')!
       ctx.scale(dpr, dpr)
-      const scale = Math.min(w / 2.05, h / 1.38)
+      const scale = Math.min(w / 2.05, h / 1.6)
       const xy = (x: number, y: number, z: number) => [
         w * 0.48 + (x * 0.93 - y * 0.8) * scale,
-        h * 0.33 + (x * 0.38 + y * 0.48 - z * 0.63) * scale,
+        h * 0.4 + (x * 0.38 + y * 0.48 - z * 0.63) * scale,
       ]
-      const value = (x: number, y: number) => responsePercent(y * 29, x * 29) / 100
+      // A half-turn about the vertical axis puts the last row and column at the far corner.
+      const value = (x: number, y: number) => responsePercent((1 - y) * 29, (1 - x) * 29) / 100
       const line = (ps: number[][], stroke: string, width: number, fill?: string) => {
         ctx.beginPath()
         ps.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
