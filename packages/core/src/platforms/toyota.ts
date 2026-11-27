@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Calibration IDs and memory layouts from YotaFlash. See NOTICE.
 import type { Detection, Platform } from './types'
 

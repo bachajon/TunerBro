@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
 :host {
   all: initial;
   display: block;
@@ -251,6 +251,17 @@ dd,
 .intro-copy {
   padding: 12px 0;
 }
+.intro-copy .eyebrow {
+  flex-wrap: wrap;
+}
+.intro-license {
+  border-left: 1px solid var(--line);
+  padding-left: 10px;
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0;
+  text-underline-offset: 3px;
+}
 .eyebrow {
   display: inline-flex;
   gap: 9px;
@@ -268,6 +279,7 @@ dd,
   background: currentColor;
 }
 .intro h1 {
+  text-wrap: balance;
   font-size: clamp(46px, 5.25vw, 86px);
   line-height: 1;
   letter-spacing: -0.07em;
@@ -410,6 +422,36 @@ dd,
   font-size: 17px;
   margin-bottom: 22px;
 }
+.embed-section {
+  display: grid;
+  grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.09fr);
+  align-items: center;
+  gap: clamp(30px, 5vw, 85px);
+}
+.embed-section h2 {
+  font-size: clamp(24px, 2.2vw, 34px);
+  letter-spacing: -0.04em;
+}
+.embed-section p {
+  max-width: 52ch;
+  margin: 12px 0;
+  color: var(--muted);
+}
+.embed-section a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+.embed-section pre {
+  margin: 0;
+  padding: clamp(16px, 2vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: clamp(12px, 1.1vw, 15px);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .feature-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -461,6 +503,22 @@ dd,
   height: 3px;
   background: currentColor;
   border-radius: 100%;
+}
+.repo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--panel);
+  text-decoration: none;
+}
+.repo-link:hover {
+  border-color: var(--accent);
+  background: var(--tint);
 }
 .workspace {
   padding: 32px clamp(15px, 2.6vw, 48px) 12px;
@@ -1102,7 +1160,7 @@ dd,
   .file-tag {
     display: none;
   }
-  .intro {
+  .intro, .embed-section {
     grid-template-columns: 1fr;
     gap: 26px;
   }
@@ -1118,6 +1176,10 @@ dd,
   }
   .hero-actions {
     margin-top: 20px;
+  }
+  .hero-actions a, .hero-actions button {
+    padding: 12px 14px;
+    font-size: 15px;
   }
   .study canvas {
     height: 220px;

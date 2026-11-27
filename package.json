@@ -2,7 +2,7 @@
   "name": "tunerbro-workspace",
   "private": true,
   "type": "module",
-  "license": "GPL-3.0-or-later",
+  "license": "AGPL-3.0-or-later",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -23,6 +23,7 @@
     "@types/node": "24.10.1",
     "ajv": "8.17.1",
     "esbuild": "0.27.7",
+    "marked": "18.3.0",
     "tsx": "4.21.0",
     "typescript": "5.9.3",
     "vite": "7.3.1",

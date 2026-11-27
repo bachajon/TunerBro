@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { expect, test } from '@playwright/test'
 
 test('opens an identified BIN with a user-supplied XDF and offers one demo', async ({ page, context, request }) => {

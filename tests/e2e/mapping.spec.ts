@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { expect, test } from '@playwright/test'
 import { demo } from '../../fixtures/demo'
 
@@ -36,10 +36,11 @@ test('double-clicks the pointed cell to enter its value or toggle its flag', asy
   await expect(flag).toHaveText('Off')
 })
 
-test('advertises editing and keeps the checksum and ECU handoff on the landing page', async ({
+test('links flasher authors to the embed guide, example and bundled license', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/pages/tunerbro/')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('your flashing tool')
   await expect(
     page.getByText(
       'Your flashing tool handles checksum correction and writes the BIN to the ECU.',
@@ -47,6 +48,18 @@ test('advertises editing and keeps the checksum and ECU handoff on the landing p
     ),
   ).toBeVisible()
   await expect(page.getByRole('button', { name: 'Open BIN file' })).toBeVisible()
+  const example = page.getByRole('link', { name: 'Try the JavaScript example' })
+  await expect(example).toHaveAttribute('href', './examples/plain-host/index.html')
+  await page.getByRole('link', { name: 'Integration guide' }).click()
+  await expect(page.getByRole('heading', { name: 'Embedding the calibration editor' })).toBeVisible()
+  await page.getByRole('link', { name: 'Classic-script example' }).click()
+  await expect(page.getByText('Example write queue')).toBeVisible()
+  await page.getByRole('button', { name: 'Open demo' }).click()
+  await expect(page.getByRole('grid')).toBeVisible()
+  await page.goto('/pages/tunerbro/')
+  await page.getByRole('link', { name: 'AGPL-3.0-or-later' }).click()
+  await expect(page).toHaveURL(/\/pages\/tunerbro\/embed\/LICENSE\.txt$/)
+  await expect(page.locator('body')).toContainText('GNU AFFERO GENERAL PUBLIC LICENSE')
 })
 
 test('maps an ECU address in a plain BIN automatically and honors an explicit displacement', async ({

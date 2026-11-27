@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 /** Offsets refer to definition space. The caller adds a single mapping delta to reach the file. */
 export interface Format {
   bits: 8 | 16 | 32 | 64

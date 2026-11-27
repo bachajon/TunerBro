@@ -1,8 +1,9 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { useRef, useEffect } from 'preact/hooks'
 import { heat } from './heat'
 import { DEMO_NAME } from '../../../fixtures/demo'
 import { responsePercent } from '../../../fixtures/response-shape'
+
 export function SurfaceStudy() {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
@@ -84,10 +85,12 @@ export function SurfaceStudy() {
 }
 export function Landing({
   embedded,
+  licenseUrl,
   onOpen,
   onDemo,
 }: {
   embedded?: boolean
+  licenseUrl: string
   onOpen: () => void
   onDemo: () => void
 }) {
@@ -97,26 +100,26 @@ export function Landing({
         <div class="intro-copy">
           <div class="eyebrow">
             <i /> Calibration editor
+            {!embedded && (
+              <a class="intro-license" href={licenseUrl} rel="license">AGPL-3.0-or-later</a>
+            )}
           </div>
           <h1>
-            {embedded ? (
-              'Open a calibration'
-            ) : (
-              <>
-                Your calibration
-                <br />
-                workbench
-              </>
-            )}
+            {embedded ? 'Open a calibration' : 'A map editor for your flashing tool'}
             <span>.</span>
           </h1>
           <p>
             {embedded
               ? 'Open a BIN to edit its maps. Matching definitions load automatically, or you can import your own.'
-              : 'Open your BIN and its definition, edit the maps and save your changes on this device.'}
+              : 'Embed TunerBro in your own Tune page. Open a BIN from your flasher, edit its maps and send the edited file back to your write screen.'}
           </p>
           <div class="hero-actions">
-            <button class="primary" onClick={onOpen}>
+            {!embedded && (
+              <a class="primary" href="./docs/integration.html">
+                Integration guide <span aria-hidden="true">→</span>
+              </a>
+            )}
+            <button class={embedded ? 'primary' : undefined} onClick={onOpen}>
               <svg
                 aria-hidden="true"
                 focusable="false"
@@ -133,25 +136,6 @@ export function Landing({
               </svg>
               Open BIN file
             </button>
-            {!embedded && (
-              <a
-                href="https://github.com/bachajon/tunerbro"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <svg
-                  aria-hidden="true"
-                  focusable="false"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 16 16"
-                  fill="currentColor"
-                >
-                  <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" />
-                </svg>
-                GitHub
-              </a>
-            )}
           </div>
           <div class="drop-hint">or drop a BIN anywhere here</div>
           <p class="scope-note">
@@ -181,6 +165,29 @@ export function Landing({
       </div>
       {!embedded && (
         <>
+          <section class="landing-section embed-section" aria-labelledby="embed-heading">
+            <div>
+              <h2 id="embed-heading">Inside your Tune page</h2>
+              <p>
+                Ship the editor with your app and load your own XDF, A2L or JSON definitions.
+                The tables, floating plots, constants and diffs all work offline.
+              </p>
+              <p>
+                Wire <strong>Send to Write</strong> to your own handler. After the user reviews
+                their edits, it receives the filename, original bytes and edited bytes.
+              </p>
+              <a href="./examples/plain-host/index.html">Try the JavaScript example</a>
+            </div>
+            <pre><code>{`const editor = Tunerbro.mountTuneEditor(tunePanel, {
+  actions: [{
+    id: 'write',
+    label: 'Send to Write',
+    run: stageForWrite,
+  }],
+})
+
+await editor.open(fileName, binBytes)`}</code></pre>
+          </section>
           <section class="landing-section" aria-labelledby="editor-features">
             <h2 id="editor-features">Features</h2>
             <ul class="feature-list">
@@ -232,7 +239,13 @@ export function Landing({
             </div>
           </section>
           <footer class="landing-foot">
-            Local processing <i /> Offline capable <i /> GPL-3.0-or-later
+            Local processing <i /> Offline capable
+            <a class="repo-link" href="https://github.com/bachajon/tunerbro" target="_blank" rel="noopener noreferrer">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" />
+              </svg>
+              GitHub <span aria-hidden="true">↗</span>
+            </a>
           </footer>
         </>
       )}

@@ -1,6 +1,8 @@
 # TunerBro
 
-Open a calibration BIN, find its maps and edit them locally in a browser. The landing page’s **Open demo** card opens a generated 30 × 30 response map. You can try a table edit, compare family members, undo it and download the result without supplying a file.
+TunerBro is a calibration editor you can embed in your flashing tool or run on its own in a browser. Mount it in your Tune page, open a BIN with your definitions and send the edited bytes back to your write screen. The JavaScript bundle and its assets can ship with your app for offline use. [Integration guide](docs/integration.md) · [Plain JavaScript example](examples/plain-host/)
+
+To try the standalone editor, select **Open demo** on the landing page. It opens a generated 30 × 30 response map where you can edit a table, compare family members, undo an edit and download the result.
 
 TunerBro saves the opened image with your byte edits applied. Your flashing tool is responsible for checksum correction and writing the ECU. XDF, A2L and JSON files describe the maps. Importing or exporting a definition leaves the image bytes untouched.
 
@@ -48,4 +50,4 @@ The public tests use generated data. To run the additional local comparisons, se
 - [Design](docs/design.md), [screenshots](docs/screenshots/) and [performance measurements](docs/performance.md)
 - [Host port inventory](docs/port-map.md) and [test parity](docs/test-parity.md)
 
-GPL-3.0-or-later. Host-derived files retain their original notices. The bundled embed carries its license and dependency notices. Calibration changes are the user's responsibility and intended for the user's own vehicle in off-road or competition use. [License](LICENSE) · [Notices](NOTICE)
+AGPL-3.0-or-later. Host-derived files retain their original notices. The bundled embed carries its license and dependency notices. Calibration changes are the user's responsibility and intended for the user's own vehicle in off-road or competition use. [License](LICENSE) · [Notices](NOTICE)

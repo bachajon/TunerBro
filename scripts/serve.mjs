@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { createServer } from 'node:http'
 import { open, stat } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('../apps/site/dist/', import.meta.url))
 const types = {
   '.html': 'text/html',
+  '.txt': 'text/plain; charset=utf-8',
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.json': 'application/json',

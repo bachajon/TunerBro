@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Axis, Cells, Format } from '../model'
 import { dataType, field } from './fields'
 import { number, positiveInteger } from './reader'

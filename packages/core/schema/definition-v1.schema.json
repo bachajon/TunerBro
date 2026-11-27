@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "SPDX-License-Identifier: GPL-3.0-or-later",
+  "$comment": "SPDX-License-Identifier: AGPL-3.0-or-later",
   "title": "TunerBro native definition format v1",
   "type": "object",
   "required": [

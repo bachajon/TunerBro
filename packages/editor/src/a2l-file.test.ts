@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { expect, it } from 'vitest'
 import { parseA2l } from '../../core/src/a2l'
 import { decodeA2lFile, prepareA2lIncludes, selectedA2lFiles } from './a2l-file'

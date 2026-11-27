@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { yamaha } from './yamaha'
 import { toyota } from './toyota'
 import type { Platform, Detection } from './types'

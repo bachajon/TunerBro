@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import type { DefinitionPack, Format, MapItem } from '../packages/core/src/model'
 import { cellOffset, shown } from '../packages/core/src/values'
 

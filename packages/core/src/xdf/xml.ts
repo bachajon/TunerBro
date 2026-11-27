@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { SaxesParser } from 'saxes'
 
 // Encoding Standard API shared by Node, browsers and workers. No DOM types required.

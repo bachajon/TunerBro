@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { selectedA2lFiles } from './a2l-file'
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import {
@@ -629,7 +629,12 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
       )}
       {!s ? (
         !toolbarRoot && (
-          <Landing embedded={!!c.options.hostName} onOpen={() => handle(pick)} onDemo={openDemo} />
+          <Landing
+            embedded={!c.options.standalone}
+            licenseUrl={new URL('LICENSE.txt', c.assets).href}
+            onOpen={() => handle(pick)}
+            onDemo={openDemo}
+          />
         )
       ) : (
         <main class="workspace">

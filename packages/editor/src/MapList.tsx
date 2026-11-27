@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { useRef, useState, useEffect, useMemo } from 'preact/hooks'
 import type { MapItem, Family } from '../../core/src'
 export interface MapRow {

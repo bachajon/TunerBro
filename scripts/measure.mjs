@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Use node --import tsx scripts/measure.mjs after the production build.
 import { gzipSync } from 'node:zlib'
 import { readFile, readdir } from 'node:fs/promises'

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Axis, DefinitionPack, Format, MapItem } from '../model'
 import { compileExpression } from '../expression'
 import { shown } from '../values'

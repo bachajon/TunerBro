@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { mkdir } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 import { serve } from '../tests/e2e/serve.mjs'

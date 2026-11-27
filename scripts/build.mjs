@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { build } from 'esbuild'
 import { cp, mkdir, readdir, readFile, writeFile, rm, copyFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -6,6 +6,7 @@ import { resolve, relative, join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
+import { marked } from 'marked'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 process.chdir(root)
@@ -42,7 +43,7 @@ for (const kind of ['esm', 'iife']) {
     outfile: editor + (kind === 'esm' ? '/editor.js' : '/editor.iife.js'),
     banner: {
       js:
-        '/* SPDX-License-Identifier: GPL-3.0-or-later */\n' +
+        '/* SPDX-License-Identifier: AGPL-3.0-or-later */\n' +
         (kind === 'iife' ? '(()=>{' : '') +
         'const TB_ASSETS=' +
         base +
@@ -135,6 +136,18 @@ await build({
 })
 await copyFile('apps/site/index.html', site + '/index.html')
 await cp('apps/site/public', site, { recursive: true })
+await mkdir(site + '/docs', { recursive: true })
+const guide = (await readFile('docs/integration.md', 'utf8'))
+  .replaceAll('](../LICENSE)', '](../embed/LICENSE.txt)')
+  .replaceAll('](../NOTICE)', '](../embed/NOTICE.txt)')
+const template = await readFile('apps/site/integration.html', 'utf8')
+await writeFile(site + '/docs/integration.html', template.replace('<!-- integration guide -->', () => marked.parse(guide)))
+
+const example = site + '/examples/plain-host'
+await cp('examples/plain-host', example, { recursive: true })
+const examplePage = await readFile(example + '/index.html', 'utf8')
+await writeFile(example + '/index.html', examplePage.replace('../../packages/editor/dist/', '../../embed/'))
+
 const files = await readdir(site, { recursive: true, withFileTypes: true })
 const digest = createHash('sha256'),
   paths = []
@@ -151,11 +164,11 @@ for (const file of files
 const version = digest.digest('hex').slice(0, 16)
 await writeFile(
   site + '/sw.js',
-  `// SPDX-License-Identifier: GPL-3.0-or-later
+  `// SPDX-License-Identifier: AGPL-3.0-or-later
 const prefix='tunerbro:'+self.registration.scope+':',cacheName=prefix+'${version}'
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(cacheName);await c.addAll(${JSON.stringify(paths)});await self.skipWaiting()})()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheName)await caches.delete(key);await self.clients.claim()})()))
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;e.respondWith((async()=>{const c=await caches.open(cacheName);return (await c.match(e.request))||(e.request.mode==='navigate'&&new URL(e.request.url).pathname.endsWith('/')&&await c.match(new URL('index.html',self.registration.scope)))||fetch(e.request)})())})
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;e.respondWith((async()=>{const c=await caches.open(cacheName);return (await c.match(e.request))||(e.request.mode==='navigate'&&new URL(e.request.url).pathname.endsWith('/')&&await c.match(new URL('index.html',e.request.url)))||fetch(e.request)})())})
 `,
 )
 let total = 0

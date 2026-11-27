@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { expect, test } from '@playwright/test'
 
 test('edits scalar constants inline and reviews changes across maps and constants', async ({ page }) => {

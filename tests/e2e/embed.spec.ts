@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { createHash } from 'node:crypto'
 import { rawValue } from './expected'
 import { demo } from '../../fixtures/demo'
@@ -38,17 +38,17 @@ test('runs as a classic script beside the host stylesheet and isolates CSS in bo
 
 test('passes an edited BIN through the example host action', async ({ page }) => {
   await page.goto('/examples/plain-host/')
-  await page.getByRole('button', { name: 'Host action' }).click()
-  await expect(page.locator('#activity')).toHaveText('Host action received')
+  await expect(page.locator('#staged-image')).toHaveText('Waiting for an edited BIN')
   await page.getByRole('button', { name: 'Open demo' }).click()
   await expect(page.getByRole('grid')).toBeVisible()
+  await page.getByLabel('Cell value').fill('45')
+  await page.getByRole('button', { name: 'Set', exact: true }).click()
   await page.getByRole('button', { name: 'Save image', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Review image export' })
-  await dialog.getByRole('button', { name: 'Send to host' }).click()
+  await dialog.getByRole('button', { name: 'Send to Write' }).click()
   await dialog.getByRole('button', { name: 'Send edited BIN' }).click()
   await expect(dialog).toHaveCount(0)
-  // The host displays both its own action and the editor's subsequent log event.
-  await expect(page.locator('#activity')).toHaveText('Sent edited BIN')
+  await expect(page.locator('#staged-image')).toHaveText(/studio-demo\.bin · \d+ bytes · [1-9]\d* changed/)
 })
 
 test('exposes owned image buffers, change events, edits, and teardown to a classic-script host', async ({ page }) => {

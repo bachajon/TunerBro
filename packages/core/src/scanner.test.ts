@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Test scenarios ported from YotaFlash internal/tune/{scan,tune}_test.go.
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';

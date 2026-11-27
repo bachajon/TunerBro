@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Test-only. Start the original Go CLI on an ephemeral loopback port and
 // exchange in-memory requests with its Tune page. No opened images go to disk.
 import { execFile, spawn } from 'node:child_process';

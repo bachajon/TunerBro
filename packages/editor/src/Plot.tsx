@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Family, MapItem } from '../../core/src'
 import { axisValue, cellOffset, readCell, formatValue } from '../../core/src'

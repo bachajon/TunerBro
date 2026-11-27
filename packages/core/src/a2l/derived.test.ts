@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { axisValue, checkItem, dataView, rawForCell } from '../values'

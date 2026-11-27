@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Ported from YotaFlash internal/tune/{tune,defs}.go. See NOTICE.
 import type { Axis, MapItem } from './model'
 import { toyotaCalibration } from './platforms/toyota'

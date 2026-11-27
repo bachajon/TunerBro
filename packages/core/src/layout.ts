@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Axis, DefinitionPack, MapItem } from './model'
 function within(offset: number, width: number, runs: [number, number][], size: number): boolean {
   let low = offset

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { createServer } from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
 import { dirname, extname, resolve, sep } from 'node:path'
@@ -13,6 +13,7 @@ const mounts = [
   ['/', 'apps/site/dist'],
 ]
 const mime = {
+  '.txt': 'text/plain; charset=utf-8',
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.mjs': 'application/javascript',
   '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
   '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.xdf': 'application/xml',

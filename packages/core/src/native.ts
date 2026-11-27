@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import validate from './native-validator.js'
 import type { DefinitionPack } from './model'
 

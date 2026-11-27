@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Read-only reproduction of the two stock-image experiments in docs/rh850-map-discovery.md.
 import { readFileSync } from 'node:fs'
 import { scan } from '../packages/core/src/scanner'

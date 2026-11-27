@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 /** Public grid breakpoints and coarsened, perturbed demo control points in display units. */
 export const throttle = [
   1.1, 1.3, 1.7, 2.3, 3.6, 4.7, 5.9, 7.0, 8.2, 9.4, 11.0, 12.0, 14.0, 16.0, 19.0, 21.0, 23.0, 26.0,

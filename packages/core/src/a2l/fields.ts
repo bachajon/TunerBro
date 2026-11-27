@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { compileExpression, type ExpressionDialect } from '../expression'
 import type { Format } from '../model'
 import { number, positiveInteger } from './reader'

@@ -1,6 +1,7 @@
 {
   "name": "@tunerbro/site",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "dependencies": {
     "@tunerbro/editor": "0.1.0"

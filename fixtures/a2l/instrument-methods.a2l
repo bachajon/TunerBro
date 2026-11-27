@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
 /begin COMPU_METHOD Ident "" IDENTICAL "%8.0" "" /end COMPU_METHOD
 /begin COMPU_METHOD Linear "" LINEAR "%8.1" "kPa" COEFFS_LINEAR 2 -1 /end COMPU_METHOD
 /begin COMPU_METHOD Rational "" RAT_FUNC "%8.2" "" COEFFS 0 4 2 0 0 1 /end COMPU_METHOD

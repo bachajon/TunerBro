@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 /** A2L defaults to ISO-8859-1. A leading BOM selects UTF-8, UTF-16 or UTF-32. */
 export async function* decodeA2lFile(blob: Blob, progress?: (fraction: number) => void) {
   const prefix = new Uint8Array(await blob.slice(0, 4).arrayBuffer())

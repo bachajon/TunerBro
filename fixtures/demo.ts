@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Axis, DefinitionPack, MapItem } from '../packages/core/src/model'
 import { throttle, rpm, responsePercent } from './response-shape'
 export const DEMO_NAME = 'studio-demo.bin'

@@ -1,8 +1,10 @@
 # Embedding the calibration editor
 
-Build from a pinned source commit with `npm ci && npm run build`. Run `node scripts/copy-embed.mjs /path/to/host/webui/static/tunerbro` to install the ESM runtime, fonts and notices. For a classic-script host, also copy `editor.iife.js` from `packages/editor/dist`. The classic script resolves the worker, stylesheet and fonts beside itself. The ESM build exports the same mount function. The installed files work offline.
+Copy the `embed/` directory from a TunerBro site build into your app’s static assets. It includes the JavaScript runtime, worker, stylesheets, fonts, license and notices. Everything runs locally.
 
-Replace the contents of `<main data-page="tune">` with a mount element. Retain the main element, hash routing and visibility handling. Load the integration code from a local file under the host's existing Content Security Policy.
+To build from a source checkout, pin a commit and run `npm ci && npm run build`. Run `node scripts/copy-embed.mjs /path/to/host/webui/static/tunerbro` to install the ESM runtime and its assets. For the classic-script example below, also copy `editor.iife.js` from `packages/editor/dist`. Both builds expose the same mount function.
+
+Add a mount element inside your Tune page. Keep the page’s routing and visibility handling, and load your integration code under the host’s existing Content Security Policy.
 
 ```html
 <div id="tune-editor"></div>
@@ -10,7 +12,7 @@ Replace the contents of `<main data-page="tune">` with a mount element. Retain t
 <script src="/static/tune-host.js"></script>
 ```
 
-The mount element receives a shadow root inside a private wrapper. Its stylesheet does not target the host. The example deliberately loads YamaFlash's compiled Tailwind/daisyUI stylesheet on the parent document. From the repository root, use `python3 -m http.server 8080 --bind 127.0.0.1` after the build and visit `/examples/plain-host/` on that server. [Classic-script example](../examples/plain-host/index.html)
+The editor’s stylesheet is scoped to its shadow root. The example mounts it alongside YamaFlash’s Tailwind/daisyUI stylesheet. Open the demo, edit a cell and choose **Save image → Send to Write**. The example displays the filename, image size and number of changed bytes the host receives. [Classic-script example](../examples/plain-host/index.html) · [Example host code](../examples/plain-host/host.js)
 
 ## Mount API
 
@@ -60,4 +62,6 @@ Save actions receive independent copies of the current and originally opened byt
 
 YamaFlash can supply its local Ténéré XDF and two fan parameters. Its host save action requests sum32 correction for full images. YotaFlash checks the BIN against its own XDF before supplying it, and uses its local CUW service for calibration toggles. Its **Open in Tune** action passes a completed read to the editor. Its **Send to Read & Write** action gives the original and edited BIN to the host finalizer before loading the checked file into Read & Write. The user starts any write separately.
 
-The editor carries its GPL-3.0-or-later license and third-party notices alongside the runtime. Pin the TunerBro source revision with each host’s bundled copy. The standalone site uses local file imports and its single demo.
+## License and source
+
+TunerBro uses the GNU Affero General Public License v3.0 or later. Ship the license and third-party notices alongside the runtime, and pin the TunerBro source revision used for each build. If users interact with your modified version over a network, section 13 requires you to prominently offer those users its corresponding source at no charge. [Full license](../LICENSE) · [Third-party notices](../NOTICE)

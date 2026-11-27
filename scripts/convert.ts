@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { readFile, writeFile, mkdir, rename, rm } from 'node:fs/promises'
 import { resolve, basename, dirname, extname } from 'node:path'
 import { randomUUID } from 'node:crypto'

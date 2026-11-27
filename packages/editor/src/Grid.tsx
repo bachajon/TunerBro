@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { useMemo, useRef, useState, useEffect } from 'preact/hooks'
 import type { Controller } from './controller'
 import type { MapItem, Position } from '../../core/src'

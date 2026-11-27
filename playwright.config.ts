@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { defineConfig } from '@playwright/test'
 
 const port = Number(process.env.TUNERBRO_E2E_PORT ?? 4187)

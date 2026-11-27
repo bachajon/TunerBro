@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Adapted from YamaFlash internal/tune/patches.go and YotaFlash internal/tune/toggles.go. See NOTICE.
 import type { DefinitionPack, MapItem } from './model'
 import { EditSession, type Span } from './session'

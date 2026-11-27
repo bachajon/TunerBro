@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { EditSession, checkItem, matchesA2lEpk, detectPlatform } from '../../core/src'
 import type { DefinitionIncludes } from './a2l-file'
 import type { DefinitionPack, Detection, MapItem, Platform, Span } from '../../core/src'
@@ -21,6 +21,8 @@ export interface HostPatch {
 }
 export interface TuneOptions {
   assetsUrl?: string
+  /** Show the standalone site's integration guide and example on its landing page. */
+  standalone?: boolean
   theme?: Theme
   hostName?: string
   /** Use the flashing app's native toolbar, welcome copy and button theme. */

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { demo } from '../../fixtures/demo'
@@ -146,6 +146,11 @@ test('keeps the subpath app available offline and opens the synthetic demo after
   expect(cacheState.names[0]).not.toContain('previous-release')
   expect(cacheState.vehicles).toEqual([])
   await context.setOffline(true)
+  await page.getByRole('link', {name:'Integration guide'}).click()
+  await expect(page.getByRole('heading', {name:'Mount API'})).toBeVisible()
+  await page.goto('/pages/tunerbro/examples/plain-host/')
+  await expect(page.getByText('Example write queue')).toBeVisible()
+  await page.goto('/pages/tunerbro/')
   await page.reload()
   await page.getByRole('button', { name: 'Open demo' }).click()
   const first = demo().pack.items[0]
