@@ -24,7 +24,7 @@ export function MapList({
   const [start, setStart] = useState(0)
   const rows = useMemo(() => groups.flatMap((g) => [g.cat, ...g.rows]), [groups])
   const virtual = rows.length > 200,
-    height = 38
+    height = 32
   useEffect(() => {
     if (ref.current) ref.current.scrollTop = 0
     setStart(0)
@@ -59,6 +59,7 @@ export function MapList({
   return (
     <div
       class={'map-list' + (virtual ? ' virtual-list' : '')}
+      style={virtual ? { '--list-row-height': height + 'px' } : undefined}
       ref={ref}
       onScroll={(e) => {
         if (virtual) setStart(Math.floor(e.currentTarget.scrollTop / height))

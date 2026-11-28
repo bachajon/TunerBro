@@ -11,7 +11,7 @@ A BIN is a fixed-length byte array. An edit session retains the original, a work
 | `apps/site` | Standalone entry point, install manifest, app icons and scoped service worker |
 | `fixtures` | Generated test inputs, neutral demo response surface, synthetic A2L cases and the optional loopback test driver |
 
-The browser needs a static HTTP origin. ESM and classic-script bundles resolve their worker, CSS and fonts relative to their own URL. Hosts can override the asset directory at mount. The standalone site registers its own service worker. An embed loads its assets under the host's normal fetch and caching rules.
+The browser needs a static HTTP origin. ESM and classic-script bundles resolve their worker and CSS relative to their own URL. Hosts can override the asset directory at mount. The standalone site registers its own service worker. An embed loads its assets under the host's normal fetch and caching rules.
 
 ## Files and maps
 
@@ -25,8 +25,8 @@ An opening worker identifies the platform and scans supported Denso headers. The
 
 Preact 10.29.0 supplies component state, events and keyed reconciliation. Shadow DOM and a single editor stylesheet isolate the UI from each host's Tailwind/daisyUI styles. The canvas plot and windowed map, table and hex views handle dense data. Styling is authored against semantic tokens shared by the site and embed. This keeps the classic-script distribution self-contained.
 
-Saxes 6.0.0 and its xmlchars dependency read XML with namespace-aware tokenization. The A2L tokenizer, binary model and arithmetic parser are local implementations. Inter and IBM Plex Mono are bundled through Fontsource 5.3.0 and each carries a font license. Ajv compiles the native schema during development. esbuild bundles the runtime, TypeScript emits declarations, Vitest runs core checks, and Playwright exercises the shipped files. Exact package versions are locked.
+Saxes 6.0.0 and its xmlchars dependency read XML with namespace-aware tokenization. The A2L tokenizer, binary model and arithmetic parser are local implementations. Ajv compiles the native schema during development. esbuild bundles the runtime, TypeScript emits declarations, Vitest runs core checks, and Playwright exercises the shipped files. Exact package versions are locked.
 
 ## Local storage and offline access
 
-The editor reads selected files directly from browser memory. The site ships its own fonts and has no account, analytics or upload service. Recent files are an explicit preference and use local IndexedDB. Clearing recent files removes those copies. Service-worker storage holds the public app assets. Cache names include the registration scope and a content-derived version, allowing multiple subpath installations on one origin.
+The editor reads selected files directly from browser memory. The site uses system fonts and has no account, analytics or upload service. Recent files are an explicit preference and use local IndexedDB. Clearing recent files removes those copies. Service-worker storage holds the public app assets. Cache names include the registration scope and a content-derived version, allowing multiple subpath installations on one origin.

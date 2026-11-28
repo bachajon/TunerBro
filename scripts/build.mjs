@@ -82,17 +82,7 @@ await build({
   minify: true,
   legalComments: 'eof',
 })
-await copyFile(
-  'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
-  editor + '/inter.woff2',
-)
-await copyFile(
-  'node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2',
-  editor + '/mono.woff2',
-)
 for (const [p, name] of [
-  ['node_modules/@fontsource-variable/inter/LICENSE', 'inter-license.txt'],
-  ['node_modules/@fontsource/ibm-plex-mono/LICENSE', 'mono-license.txt'],
   ['LICENSE', 'LICENSE.txt'],
   ['NOTICE', 'NOTICE.txt'],
   ['licenses/saxes.txt', 'saxes-license.txt'],

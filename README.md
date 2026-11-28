@@ -1,6 +1,6 @@
 # TunerBro
 
-TunerBro is a calibration editor you can embed in your flashing tool or run on its own in a browser. Mount it in your Tune page, open a BIN with your definitions and send the edited bytes back to your write screen. The JavaScript bundle and its assets can ship with your app for offline use. [Integration guide](docs/integration.md) · [Plain JavaScript example](examples/plain-host/)
+TunerBro is a cross-platform alternative to TunerPro for editing ECU maps. Open a BIN with a matching XDF or A2L, tune its tables and compare the result with stock in your browser on Windows, macOS or Linux. You can also embed the editor in your flashing tool. Mount it in your Tune page, open a BIN with your definitions and send the edited bytes back to your write screen. The JavaScript bundle and its assets can ship with your app for offline use. [Integration guide](docs/integration.md) · [Plain JavaScript example](examples/plain-host/)
 
 To try the standalone editor, select **Open demo** on the landing page. It opens a generated 30 × 30 response map where you can edit a table, compare family members, undo an edit and download the result.
 
@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed in the terminal. `npm run build` creates the standalone site in `apps/site/dist` and the embeddable bundle in `packages/editor/dist`. `npm run preview` serves an existing build. The static site works at a domain root or a nested path. A first visit on localhost or HTTPS caches the app, fonts and synthetic demo for offline use.
+Open the local URL printed in the terminal. `npm run build` creates the standalone site in `apps/site/dist` and the embeddable bundle in `packages/editor/dist`. `npm run preview` serves an existing build. The static site works at a domain root or a nested path. A first visit on localhost or HTTPS caches the app and synthetic demo for offline use.
 
 ## Definitions
 

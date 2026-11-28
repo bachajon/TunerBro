@@ -23,13 +23,9 @@
   --success: #19623d;
   --success-bg: #dff3e6;
   --shadow: 0 12px 48px #1b253520;
-  font:
-    400 16px / 1.45 "TB Sans",
-    Inter,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font: 400 14px / 1.43 var(--sans);
   color: var(--text);
   background: var(--bg);
   min-height: 100vh;
@@ -159,7 +155,7 @@ dd,
 .scale,
 .landing-foot,
 .drop-hint {
-  font-family: "TB Mono", ui-monospace, monospace;
+  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
 }
 .mast {
@@ -186,9 +182,7 @@ dd,
 }
 .host-brand a {
   color: var(--muted);
-  font:
-    500 11px "TB Sans",
-    sans-serif;
+  font: 500 11px var(--sans);
   letter-spacing: 0;
   text-decoration: none;
 }
@@ -280,17 +274,20 @@ dd,
 }
 .intro h1 {
   text-wrap: balance;
-  font-size: clamp(46px, 5.25vw, 86px);
+  font-size: clamp(44px, 5.1vw, 76px);
   line-height: 1;
   letter-spacing: -0.07em;
-  font-weight: 620;
+  font-weight: 720;
   margin: 25px 0 24px;
+}
+.intro h1 em {
+  white-space: nowrap;
 }
 .intro h1 span {
   color: var(--accent);
 }
 .intro-copy > p {
-  font-size: clamp(17px, 1.38vw, 22px);
+  font-size: clamp(16px, 1.2vw, 19px);
   color: var(--muted);
   line-height: 1.6;
   max-width: 470px;
@@ -337,8 +334,9 @@ dd,
   padding: 0;
   text-align: left;
   background-color: #151b25;
-  background-image: radial-gradient(#72809c40 0.8px, transparent 0.9px);
-  background-size: 13px 13px;
+  background-image: linear-gradient(#72809c16 1px, transparent 1px),
+    linear-gradient(90deg, #72809c16 1px, transparent 1px);
+  background-size: 24px 24px;
   color: #edf2fa;
   border: 1px solid #354458;
   border-radius: 14px;
@@ -382,9 +380,7 @@ dd,
 }
 .study-file strong {
   display: block;
-  font:
-    550 19px "TB Sans",
-    sans-serif;
+  font: 600 17px var(--sans);
   letter-spacing: -0.02em;
 }
 .study-footer small {
@@ -521,7 +517,7 @@ dd,
   background: var(--tint);
 }
 .workspace {
-  padding: 32px clamp(15px, 2.6vw, 48px) 12px;
+  padding: 20px clamp(15px, 2.6vw, 48px) 12px;
   max-width: 2400px;
   margin: auto;
   min-width: 0;
@@ -555,7 +551,7 @@ dd,
   gap: 18px;
 }
 .work-head h1 {
-  font-size: clamp(26px, 2.5vw, 41px);
+  font-size: clamp(20px, 1.7vw, 27px);
   letter-spacing: -0.055em;
   margin: 8px 0;
 }
@@ -568,7 +564,7 @@ dd,
   justify-content: flex-end;
 }
 .tabs {
-  margin: 24px 0 17px;
+  margin: 16px 0 12px;
   border-bottom: 1px solid var(--line);
 }
 .tabs button {
@@ -598,14 +594,13 @@ dd,
   overflow: hidden;
 }
 .pane-title {
-  min-height: 53px;
-  padding: 13px 15px;
+  min-height: 40px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--line);
 }
 .pane-title h2 {
-  font-size: 16px;
-  letter-spacing: -0.025em;
-  font-weight: 640;
+  font-size: 14px;
+  font-weight: 600;
 }
 .pane-title > div > span {
   font-size: 12px;
@@ -647,19 +642,20 @@ dd,
   text-transform: uppercase;
   color: var(--muted);
   letter-spacing: 0.065em;
-  margin: 16px 8px 7px;
+  margin: 12px 8px 4px;
 }
 .map-list button {
   width: 100%;
   border: 1px solid transparent;
-  padding: 7px;
+  padding: 5px 8px;
   text-align: left;
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 20px;
   background: transparent;
-  font-weight: 450;
+  font-weight: 500;
 }
 .map-list button.active {
   color: var(--accent);
@@ -668,7 +664,7 @@ dd,
   font-weight: 620;
 }
 .map-list small {
-  font-family: monospace;
+  font-family: var(--mono);
   color: var(--muted);
 }
 .mobile-list {
@@ -708,10 +704,10 @@ dd,
   font-weight: 600;
 }
 .map-heading h2 {
-  font-size: clamp(20px, 2vw, 32px);
-  font-weight: 600;
-  letter-spacing: -0.05em;
-  margin-top: 7px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  margin-top: 4px;
 }
 .map-heading > button {
   font-size: 12px;
@@ -767,20 +763,17 @@ dd,
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  text-align: center;
-  font:
-    12px "TB Mono",
-    ui-monospace,
-    monospace;
+  text-align: right;
+  font: 400 12px / 16px var(--mono);
+  font-variant-numeric: tabular-nums;
   outline-offset: -2px !important;
   user-select: none;
   touch-action: pan-x pan-y;
 }
 .cells td,
 .cells th {
-  height: 32px;
-  min-width: 42px;
-  padding: 3px 6px;
+  height: var(--grid-row-height);
+  padding: 4px 8px;
   white-space: nowrap;
   position: relative;
   border-bottom: 1px solid #ffffff2e;
@@ -798,7 +791,7 @@ dd,
   color: var(--muted);
   background: var(--control);
   border-color: var(--line);
-  font-weight: 500;
+  font-weight: 400;
 }
 .cells th:first-child {
   position: sticky;
@@ -807,9 +800,10 @@ dd,
 }
 .cells th button {
   font: inherit;
+  text-align: inherit;
   width: 100%;
   border: 0;
-  padding: 4px 0;
+  padding: 0;
   background: transparent;
 }
 .cells td[aria-selected="true"] {
@@ -852,6 +846,7 @@ dd,
   padding: 5px 8px;
 }
 .tools input {
+  font-family: var(--mono);
   width: 66px;
   background: var(--control);
 }
@@ -997,9 +992,7 @@ dd,
 .plot-readout {
   border-top: 1px solid var(--line);
   padding: 10px 12px;
-  font:
-    11px "TB Mono",
-    monospace;
+  font: 11px / 16px var(--mono);
   color: var(--muted);
 }
 .plot[data-view="preview"] .plot-readout.has-value {
@@ -1125,11 +1118,6 @@ dd,
   outline-offset: -6px;
 }
 @media (min-width: 1800px) {
-  .cells td,
-  .cells th {
-    min-width: 52px;
-    height: 36px;
-  }
   .layout {
     min-height: 620px;
   }
@@ -1251,9 +1239,6 @@ dd,
   .layout > .resize {
     display: none;
   }
-  .map-heading h2 {
-    font-size: 22px;
-  }
   .family-controls {
     gap: 5px;
   }
@@ -1265,8 +1250,8 @@ dd,
     font-size: 12px;
   }
   .pane-title {
-    min-height: 45px;
-    padding: 10px;
+    min-height: 40px;
+    padding: 8px 10px;
   }
   .statusbar {
     font-size: 10px;
@@ -1287,10 +1272,6 @@ dd,
   .dialog-body {
     max-width: 100%;
     overflow: auto;
-  }
-  .cells td,
-  .cells th {
-    min-width: 39px;
   }
   .pair-options {
     flex-wrap: wrap;
@@ -1324,8 +1305,8 @@ dd,
 }
 .virtual-list h3,
 .virtual-list button {
-  height: 38px;
-  max-height: 38px;
+  height: var(--list-row-height);
+  max-height: var(--list-row-height);
   margin: 0;
   display: flex;
   align-items: center;
@@ -1360,9 +1341,7 @@ dd,
   font-size: 14px;
 }
 .text-record textarea {
-  font:
-    14px "TB Mono",
-    monospace;
+  font: 14px / 20px var(--mono);
   min-height: 72px;
   background: var(--control);
   color: var(--text);
@@ -1407,10 +1386,6 @@ dd,
   border: 0;
   min-width: 0;
 }
-.cells.tall-grid td,
-.cells.tall-grid th {
-  height: 32px;
-}
 
 .computed-values {
   display: grid;
@@ -1419,9 +1394,7 @@ dd,
   padding-top: 12px;
 }
 .computed-values output {
-  font:
-    16px "TB Mono",
-    monospace;
+  font: 14px / 20px var(--mono);
 }
 .computed-values input {
   width: 5em;
@@ -1438,7 +1411,7 @@ dd,
   list-style: none;
 }
 .constant-row {
-  padding: 1rem;
+  padding: 0.55rem 0.75rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1468,7 +1441,7 @@ dd,
 .constant-value {
   flex-wrap: wrap;
   margin-left: auto;
-  font-family: "TB Mono", monospace;
+  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
 }
 .constant-value span {

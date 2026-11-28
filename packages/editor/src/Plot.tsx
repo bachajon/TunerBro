@@ -185,7 +185,7 @@ export function Plot({
         ctx.stroke()
       }
       points.current = []
-      ctx.font = '10px "TB Mono",monospace'
+      ctx.font = '11px ' + styles.getPropertyValue('--mono').trim()
       ctx.fillStyle = ink
       if (mode === 'surface' && nx > 1 && ny > 1) {
         const [az, el] = angle,

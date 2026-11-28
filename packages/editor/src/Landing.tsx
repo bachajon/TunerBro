@@ -2,7 +2,7 @@
 import { useRef, useEffect } from 'preact/hooks'
 import { heat } from './heat'
 import { DEMO_NAME } from '../../../fixtures/demo'
-import { responsePercent } from '../../../fixtures/response-shape'
+import { responsePercent, rpm, throttle } from '../../../fixtures/response-shape'
 
 export function SurfaceStudy() {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -61,25 +61,41 @@ export function SurfaceStudy() {
           )
         }
       ctx.fillStyle = '#b1bed1'
-      ctx.font = '11px "TB Mono", monospace'
+      ctx.font = '11px ' + getComputedStyle(canvas).getPropertyValue('--mono').trim()
       const [x, y] = xy(0.48, 1.18, 0)
       ctx.fillText('TPS %', x - 12, y + 4)
       const [u, v] = xy(1.16, 0.36, 0)
       ctx.fillText('RPM', u - 3, v + 11)
+
+      // Label one actual breakpoint on the same surface that opens in the editor.
+      const row = rpm.indexOf(4500), col = throttle.indexOf(41)
+      const [px, py] = xy(1 - col / (throttle.length - 1), 1 - row / (rpm.length - 1), responsePercent(row, col) / 100)
+      const labelX = w - 18, labelY = Math.max(24, h * 0.16)
+      ctx.textAlign = 'right'
+      const speed = rpm[row].toLocaleString('en-US') + ' RPM'
+      const position = throttle[col] + '% throttle'
+      const leaderEnd = labelX - Math.max(ctx.measureText(speed).width, ctx.measureText(position).width) - 8
+      line([[px, py], [leaderEnd - 9, labelY], [leaderEnd, labelY]], '#d5e1ef', 1)
+      ctx.beginPath()
+      ctx.arc(px, py, 3.5, 0, Math.PI * 2)
+      ctx.fillStyle = '#18202b'
+      ctx.fill()
+      ctx.strokeStyle = '#fff'
+      ctx.stroke()
+      ctx.fillStyle = '#eef4fa'
+      ctx.fillText(speed, labelX, labelY)
+      ctx.fillStyle = '#b1bed1'
+      ctx.fillText(position, labelX, labelY + 15)
     }
     const obs = new ResizeObserver(draw)
     obs.observe(canvas)
-    document.fonts.addEventListener('loadingdone', draw)
     draw()
-    return () => {
-      document.fonts.removeEventListener('loadingdone', draw)
-      obs.disconnect()
-    }
+    return () => obs.disconnect()
   }, [])
   return (
     <canvas
       ref={ref}
-      aria-label="Preview of the demo response map at 30 engine speeds and 30 throttle positions"
+      aria-label="Throttle response map with the 4,500 RPM and 41% throttle breakpoint highlighted"
     />
   )
 }
@@ -99,27 +115,22 @@ export function Landing({
       <div class="intro">
         <div class="intro-copy">
           <div class="eyebrow">
-            <i /> Calibration editor
+            <i /> ECU tuning
             {!embedded && (
               <a class="intro-license" href={licenseUrl} rel="license">AGPL-3.0-or-later</a>
             )}
           </div>
           <h1>
-            {embedded ? 'Open a calibration' : 'A map editor for your flashing tool'}
+            {embedded ? 'Open a calibration' : <>Tune your <em>ECU maps</em></>}
             <span>.</span>
           </h1>
           <p>
             {embedded
               ? 'Open a BIN to edit its maps. Matching definitions load automatically, or you can import your own.'
-              : 'Embed TunerBro in your own Tune page. Open a BIN from your flasher, edit its maps and send the edited file back to your write screen.'}
+              : 'A TunerPro alternative that runs in your browser on Windows, macOS and Linux. Open a BIN with its XDF or A2L, tune fuel, ignition or throttle maps, then compare your changes with stock.'}
           </p>
           <div class="hero-actions">
-            {!embedded && (
-              <a class="primary" href="./docs/integration.html">
-                Integration guide <span aria-hidden="true">→</span>
-              </a>
-            )}
-            <button class={embedded ? 'primary' : undefined} onClick={onOpen}>
+            <button class="primary" onClick={onOpen}>
               <svg
                 aria-hidden="true"
                 focusable="false"
@@ -136,10 +147,15 @@ export function Landing({
               </svg>
               Open BIN file
             </button>
+            {!embedded && (
+              <a href="./docs/integration.html">
+                Integration guide <span aria-hidden="true">→</span>
+              </a>
+            )}
           </div>
           <div class="drop-hint">or drop a BIN anywhere here</div>
           <p class="scope-note">
-            TunerBro saves only the bytes you edit. Your flashing tool handles checksum correction
+            Export your edited BIN when the tune is ready. Your flashing tool handles checksum correction
             and writes the BIN to the ECU.
           </p>
         </div>
@@ -150,7 +166,7 @@ export function Landing({
           onClick={onDemo}
         >
           <span class="study-head">
-            <span>Demo BIN</span>
+            <span>Throttle response</span>
             <span class="study-sample">Synthetic data</span>
           </span>
           <SurfaceStudy />
@@ -165,9 +181,42 @@ export function Landing({
       </div>
       {!embedded && (
         <>
+          <section class="landing-section" aria-labelledby="editor-features">
+            <h2 id="editor-features">Tuning features</h2>
+            <ul class="feature-list">
+              <li>
+                <strong>Read the shape of a map</strong> Float a 3D surface over the table or expand
+                it to spot steps between adjacent cells.
+              </li>
+              <li>
+                <strong>Edit constants</strong> Find scalar parameters by name and edit them in
+                their defined units.
+              </li>
+              <li>
+                <strong>Edit tables</strong> Paste cells from a spreadsheet, smooth a selection or
+                adjust it by a percentage.
+              </li>
+              <li>
+                <strong>Copy across a map family</strong> Preview the matching gears or modes and
+                apply the whole copy in one edit.
+              </li>
+              <li>
+                <strong>Compare a tune with stock</strong> See which values changed in map units,
+                even when the two BINs use different definitions.
+              </li>
+              <li>
+                <strong>Inspect the bytes</strong> Jump between a map and its location in the hex
+                view.
+              </li>
+              <li>
+                <strong>Review your changes</strong> Undo or redo edits and inspect the changed byte
+                ranges before saving.
+              </li>
+            </ul>
+          </section>
           <section class="landing-section embed-section" aria-labelledby="embed-heading">
             <div>
-              <h2 id="embed-heading">Inside your Tune page</h2>
+              <h2 id="embed-heading">Add tuning to your flashing tool</h2>
               <p>
                 Ship the editor with your app and load your own XDF, A2L or JSON definitions.
                 The tables, floating plots, constants and diffs all work offline.
@@ -187,39 +236,6 @@ export function Landing({
 })
 
 await editor.open(fileName, binBytes)`}</code></pre>
-          </section>
-          <section class="landing-section" aria-labelledby="editor-features">
-            <h2 id="editor-features">Features</h2>
-            <ul class="feature-list">
-              <li>
-                <strong>Explore maps</strong> Search by name, plot curves and expand a 3D surface
-                over the table.
-              </li>
-              <li>
-                <strong>Edit constants</strong> Find scalar parameters by name and edit them in
-                their defined units.
-              </li>
-              <li>
-                <strong>Edit tables</strong> Paste cells from a spreadsheet, smooth a selection or
-                adjust it by a percentage.
-              </li>
-              <li>
-                <strong>Copy across a map family</strong> Preview the matching gears or modes and
-                apply the whole copy in one edit.
-              </li>
-              <li>
-                <strong>Compare two BINs</strong> See differences in map units, even when the two
-                files use different definitions.
-              </li>
-              <li>
-                <strong>Inspect the bytes</strong> Jump between a map and its location in the hex
-                view.
-              </li>
-              <li>
-                <strong>Review your changes</strong> Undo or redo edits and inspect the changed byte
-                ranges before saving.
-              </li>
-            </ul>
           </section>
           <section class="landing-section">
             <h2>Supported definitions</h2>

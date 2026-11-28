@@ -1,6 +1,6 @@
 # Embedding the calibration editor
 
-Copy the `embed/` directory from a TunerBro site build into your app’s static assets. It includes the JavaScript runtime, worker, stylesheets, fonts, license and notices. Everything runs locally.
+Copy the `embed/` directory from a TunerBro site build into your app’s static assets. It includes the JavaScript runtime, worker, stylesheets, license and notices. Everything runs locally.
 
 To build from a source checkout, pin a commit and run `npm ci && npm run build`. Run `node scripts/copy-embed.mjs /path/to/host/webui/static/tunerbro` to install the ESM runtime and its assets. For the classic-script example below, also copy `editor.iife.js` from `packages/editor/dist`. Both builds expose the same mount function.
 

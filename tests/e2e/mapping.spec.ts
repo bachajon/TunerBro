@@ -40,7 +40,8 @@ test('links flasher authors to the embed guide, example and bundled license', as
   page,
 }) => {
   await page.goto('/pages/tunerbro/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('your flashing tool')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tune your ECU maps.')
+  await expect(page.getByText(/A TunerPro alternative/)).toBeVisible()
   await expect(
     page.getByText(
       'Your flashing tool handles checksum correction and writes the BIN to the ECU.',
@@ -97,9 +98,10 @@ test('maps an ECU address in a plain BIN automatically and honors an explicit di
   await expect(cell).toHaveText('73')
 })
 
-test('scrolls to and edits the last breakpoint in a wide table', async ({ page }) => {
+test('keeps dense rows aligned and edits the last cell of a wide, tall table', async ({ page }) => {
   const count = 1400,
-    bytes = Buffer.alloc(count + 20),
+    rows = 125,
+    bytes = Buffer.alloc(count * rows),
     a = { bits: 8, offset: 0, stride: 0, count: 1, labels: [0] }
   const pack = {
     version: 1,
@@ -112,12 +114,12 @@ test('scrolls to and edits the last breakpoint in a wide table', async ({ page }
         origin: 'user',
         address: 0,
         x: { ...a, count, labels: Array.from({ length: count }, (_, n) => n) },
-        y: a,
+        y: { ...a, count: rows, labels: Array.from({ length: rows }, (_, n) => n) },
         data: { bits: 8, offset: 0, colStride: 1, rowStride: count },
       },
     ],
   }
-  bytes[count - 1] = 53
+  bytes[bytes.length - 1] = 53
   await page.goto('/')
   await page
     .getByLabel('Open calibration image')
@@ -130,11 +132,17 @@ test('scrolls to and edits the last breakpoint in a wide table', async ({ page }
   })
   const table = page.getByRole('grid', { name: 'Wide map' })
   await expect(table).toBeVisible()
+  const first = table.getByRole('gridcell').first()
+  await expect(first).toHaveCSS('height', '26px')
+  await expect(first).toHaveCSS('font-size', '12px')
+  await expect(first).toHaveCSS('text-align', 'right')
+  await page.getByLabel('Plot corner').selectOption('top-left')
   await table.evaluate((el) => {
     const scroll = el.parentElement!
     scroll.scrollLeft = scroll.scrollWidth
+    scroll.scrollTop = scroll.scrollHeight
   })
-  const last = table.locator('td[data-c="1399"]')
+  const last = table.locator('td[data-r="124"][data-c="1399"]')
   await expect(last).toHaveText('53')
   await last.click()
   await page.getByLabel('Cell value').fill('81')

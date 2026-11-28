@@ -14,6 +14,9 @@ import {
 } from '../../core/src'
 import { heat, tableHeat } from './heat'
 
+const rowHeight = 26
+const cellWidth = 76
+
 export interface Cursor {
   r: number
   c: number
@@ -52,7 +55,7 @@ export function Grid({
     [entry, setEntry] = useState(''),
     [windowStart, setWindow] = useState(0),
     [columnStart, setColumnStart] = useState(0),
-    [visibleWidth, setVisibleWidth] = useState(1200),
+    [viewport, setViewport] = useState({ width: 1200, height: 800 }),
     [stepInput, setStepInput] = useState(''),
     [percent, setPercent] = useState('5')
   const anchor = useRef([0, 0]),
@@ -97,8 +100,8 @@ export function Grid({
     setSel(new Set([r * cols + k]))
     setEntry('')
     if (scroll.current) {
-      scroll.current.scrollTop = Math.max(0, (r - 3) * 32)
-      scroll.current.scrollLeft = cols > 80 ? Math.max(0, (k - 3) * 76) : 0
+      scroll.current.scrollTop = Math.max(0, (r - 3) * rowHeight)
+      scroll.current.scrollLeft = cols > 80 ? Math.max(0, (k - 3) * cellWidth) : 0
     }
   }, [m.id, plane, cursor.serial, s])
   const positions = () => [...sel].map((n): Position => [Math.floor(n / cols), n % cols])
@@ -201,20 +204,19 @@ export function Grid({
   useEffect(() => setStepInput(''), [m.id])
   const limit = rows > 100,
     first = limit ? Math.max(0, windowStart - 4) : 0,
-    last = limit ? Math.min(rows, first + 36) : rows
-  const wide = cols > 80,
-    cellWidth = 76
+    last = limit ? Math.min(rows, first + Math.ceil(viewport.height / rowHeight) + 8) : rows
+  const wide = cols > 80
   useEffect(() => {
-    if (!wide || !scroll.current) return
+    if ((!wide && !limit) || !scroll.current) return
     const box = scroll.current,
-      measure = () => setVisibleWidth(box.clientWidth)
+      measure = () => setViewport({ width: box.clientWidth, height: box.clientHeight })
     const observer = new ResizeObserver(measure)
     observer.observe(box)
     measure()
     return () => observer.disconnect()
-  }, [wide])
+  }, [wide, limit])
   const left = wide ? Math.max(0, Math.min(cols - 1, columnStart) - 3) : 0
-  const right = wide ? Math.min(cols, left + Math.ceil(visibleWidth / cellWidth) + 7) : cols
+  const right = wide ? Math.min(cols, left + Math.ceil(viewport.width / cellWidth) + 7) : cols
   const columns = Array.from({ length: right - left }, (_, i) => left + i)
   const originalCells = useMemo(
     () =>
@@ -266,10 +268,10 @@ export function Grid({
       const [nr, nc] = move[e.key]
       selection(nr, nc, e.shiftKey)
       if (scroll.current) {
-        if (limit) scroll.current.scrollTop = Math.max(0, (nr - 3) * 32)
+        if (limit) scroll.current.scrollTop = Math.max(0, (nr - 3) * rowHeight)
         if (
           wide &&
-          (nc < columnStart || nc > columnStart + Math.floor(visibleWidth / cellWidth) - 2)
+          (nc < columnStart || nc > columnStart + Math.floor(viewport.width / cellWidth) - 2)
         )
           scroll.current.scrollLeft = Math.max(0, (nc - 2) * cellWidth)
       }
@@ -398,15 +400,15 @@ export function Grid({
         class="grid-scroll"
         ref={scroll}
         onScroll={(e) => {
-          if (limit) setWindow(Math.floor(e.currentTarget.scrollTop / 32))
+          if (limit) setWindow(Math.floor(e.currentTarget.scrollTop / rowHeight))
           if (wide) setColumnStart(Math.floor(e.currentTarget.scrollLeft / cellWidth))
         }}
       >
         <table
           tabIndex={0}
           ref={table}
-          class={'cells' + (wide ? ' wide-grid' : '') + (limit ? ' tall-grid' : '')}
-          style={wide ? { width: (cols + 1) * cellWidth } : undefined}
+          class={'cells' + (wide ? ' wide-grid' : '')}
+          style={{ '--grid-row-height': rowHeight + 'px', width: wide ? (cols + 1) * cellWidth : undefined }}
           role="grid"
           aria-label={m.name}
           aria-rowcount={rows + 1}
@@ -502,7 +504,7 @@ export function Grid({
           <tbody>
             {first > 0 && (
               <tr aria-hidden="true">
-                <th style={{ height: first * 32 }} />
+                <th class="grid-spacer" style={{ height: first * rowHeight }} />
               </tr>
             )}
             {Array.from({ length: last - first }, (_, i) => {
@@ -574,7 +576,7 @@ export function Grid({
             })}
             {limit && last < rows && (
               <tr aria-hidden="true">
-                <th style={{ height: (rows - last) * 32 }} />
+                <th class="grid-spacer" style={{ height: (rows - last) * rowHeight }} />
               </tr>
             )}
           </tbody>
