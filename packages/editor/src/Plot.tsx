@@ -92,7 +92,7 @@ export function Plot({
     // Lay the canvas out at its destination resolution, then animate only the panel transform.
     const from = `translate(${start.right - end.right}px, ${start.bottom - end.bottom}px) scale(${start.width / end.width}, ${start.height / end.height})`
     const animation = node.animate([{ transform: from }, { transform: 'none' }], {
-      duration: 260,
+      duration: presentation === 'expanded' ? 520 : 260,
       easing: 'cubic-bezier(.22,.78,.23,1)',
     })
     motion.current = animation

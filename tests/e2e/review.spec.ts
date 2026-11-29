@@ -178,18 +178,22 @@ test('animates from the current plot bounds and honors reduced motion in an embe
     await frame()
     const opening = panel.getAnimations()[0]
     opening.pause()
-    opening.currentTime = Number(opening.effect!.getTiming().duration) / 2
+    const openDuration = Number(opening.effect!.getTiming().duration)
+    opening.currentTime = openDuration / 2
     const halfway = width()
     button.click()
     await frame()
     const closing = panel.getAnimations()[0]
+    const closeDuration = Number(closing.effect!.getTiming().duration)
     closing.pause()
     closing.currentTime = 0
     const reversed = width()
     closing.finish()
     await frame()
-    return { preview, halfway, reversed, expanded, restored: width() }
+    return { preview, halfway, reversed, expanded, restored: width(), openDuration, closeDuration }
   })
+  expect(motion.openDuration).toBe(520)
+  expect(motion.closeDuration).toBe(260)
   expect(motion.halfway).toBeGreaterThan(motion.preview)
   expect(motion.halfway).toBeLessThan(motion.expanded)
   expect(Math.abs(motion.halfway - motion.reversed)).toBeLessThan(2)
