@@ -204,7 +204,7 @@ test('animates from the current plot bounds and honors reduced motion in an embe
   await expect(page.getByRole('button', { name: 'Back to table' })).toBeEnabled()
 })
 
-test('keeps modify controls above the grid and aligns the table with the map browser', async ({ page }) => {
+test('keeps the calibration table flush with the map browser and workspace edges', async ({ page }) => {
   await page.goto('/pages/tunerbro/')
   await page.getByRole('button', { name: 'Open demo', exact: true }).click()
   for (const width of [1600, 1024, 768, 390]) {
@@ -212,10 +212,37 @@ test('keeps modify controls above the grid and aligns the table with the map bro
     const toolbar = (await page.getByRole('group', { name: 'Modify selected cells' }).boundingBox())!
     const grid = (await page.locator('.grid-scroll').boundingBox())!
     expect(toolbar.y + toolbar.height).toBeLessThanOrEqual(grid.y + 1)
+    const pane = (await page.locator('.grid-pane').boundingBox())!
+    const right = await page.evaluate(() => document.documentElement.clientWidth)
+    expect(pane.x + pane.width).toBeCloseTo(right, 0)
+    await expect(page.locator('.grid-pane')).toHaveCSS('border-top-left-radius', '0px')
     if (width > 760) {
       const browser = (await page.locator('.browser').boundingBox())!
-      const pane = (await page.locator('.grid-pane').boundingBox())!
+      expect(browser.x).toBe(0)
+      expect(browser.x + browser.width).toBeCloseTo(pane.x, 0)
       expect(Math.abs(browser.y + browser.height - pane.y - pane.height)).toBeLessThanOrEqual(1)
+    } else {
+      expect(pane.x).toBe(0)
+    }
+  }
+})
+
+test('keeps Constants, Hex and Diffs flush while insetting the hex jump controls', async ({ page }) => {
+  await page.goto('/pages/tunerbro/')
+  await page.getByRole('button', { name: 'Open demo', exact: true }).click()
+  for (const width of [2560, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const [tab, selector] of [['Constants', '.constants-pane'], ['Hex', '.tb-hex-scroll'], ['Diffs', '.tb-changes']] as const) {
+      await page.getByRole('tab', { name: tab }).click()
+      const panel = page.locator(selector)
+      await expect(panel).toHaveCSS('border-top-left-radius', '0px')
+      const box = (await panel.boundingBox())!
+      expect(box.x).toBe(0)
+      expect(box.width).toBeCloseTo(await page.evaluate(() => document.documentElement.clientWidth), 0)
+      if (tab === 'Hex') {
+        const offset = (await page.getByLabel('Go to file offset').boundingBox())!
+        expect(offset.x).toBeGreaterThanOrEqual(10)
+      }
     }
   }
 })

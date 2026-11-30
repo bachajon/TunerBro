@@ -10,6 +10,13 @@
   flex-direction: column;
   min-height: calc(100dvh - 4rem - 1px);
 }
+@media (min-width: 761px) {
+  .tb-flash-mount {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1fr);
+    min-height: calc(100dvh - 4rem - 1px);
+  }
+}
 .tb-flash-toolbar {
   position: relative;
   z-index: 5;

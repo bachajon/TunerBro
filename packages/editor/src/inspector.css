@@ -16,7 +16,7 @@
 }
 .tb-inspect-tools {
   justify-content: flex-start;
-  padding: 0.75rem 0;
+  padding: 0.75rem var(--work-inset);
   align-items: flex-end;
 }
 .tb-inspect-tools form {
@@ -41,7 +41,7 @@
 .tb-hex-legend {
   column-gap: 1rem;
   color: var(--muted, currentColor);
-  padding: 0.25rem 0 0.6rem;
+  padding: 0.25rem var(--work-inset) 0.6rem;
   font-size: 0.8125rem;
 }
 .tb-hex-legend span {
@@ -74,15 +74,14 @@
   overflow: auto;
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
-  border: 1px solid var(--line, #809299);
-  border-radius: 0.5rem;
+  border-block: 1px solid var(--line, #809299);
   background: var(--panel);
   user-select: none;
   touch-action: pan-y;
 }
 .tb-hex-scroll:focus-visible {
   outline: 2px solid var(--accent, #147f73);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 .tb-hex-spacer {
   position: relative;
@@ -146,12 +145,15 @@
 }
 .tb-hex-status {
   font: 0.75rem / 1.45 var(--mono, monospace);
-  padding: 0.6rem 0;
+  padding: 0.6rem var(--work-inset);
   color: var(--muted, currentColor);
   gap: 0.25rem 0.8rem;
 }
 .tb-inspect-error {
   color: var(--danger, #ae493f);
+}
+.tb-inspector > .tb-inspect-error {
+  padding-inline: var(--work-inset);
 }
 .tb-def-form {
   display: grid;
@@ -210,7 +212,13 @@
 }
 .tb-changes {
   min-width: 0;
-  padding: 1rem;
+  padding-bottom: 0.75rem;
+}
+.tb-changes > :is(p, h3, details, .tb-change-source, .tb-change-paging) {
+  padding-inline: var(--work-inset);
+}
+.tb-changes > .pane-title {
+  margin-bottom: 0.65rem;
 }
 .tb-changes h3 {
   margin: 0.25rem 0 0.7rem;
@@ -267,6 +275,12 @@
 }
 .tb-cell-changes :is(th, td):nth-child(-n + 2) {
   text-align: start;
+}
+.tb-cell-changes :is(th, td):first-child {
+  padding-inline-start: var(--work-inset);
+}
+.tb-cell-changes :is(th, td):last-child {
+  padding-inline-end: var(--work-inset);
 }
 .tb-cell-changes td button {
   width: 100%;
