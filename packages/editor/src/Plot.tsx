@@ -514,7 +514,7 @@ export function Plot({
           setAngle([-0.68, 0.72])
         }}
       />
-      <div class={'plot-readout' + (reading ? ' has-value' : '')}>
+      <div class="plot-readout">
         {reading
           ? formatValue(reading.m.data, reading.v) +
             ' ' +
@@ -524,8 +524,8 @@ export function Plot({
             ' · Y ' +
             formatValue(reading.m.y, axisValue(s.view, reading.m.y, reading.r, c.delta))
           : mode === 'surface'
-            ? 'Drag to rotate · Pinch to zoom'
-            : 'Click a point to select its cell'}
+            ? 'Drag to rotate · Pinch-zoom'
+            : 'Click to select a cell'}
       </div>
     </section>
   )

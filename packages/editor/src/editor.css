@@ -864,17 +864,19 @@ dd,
 .plot {
   --plot-side-gap: 8px;
   --plot-end-gap: 6px;
+  --preview-height: clamp(132px, 40%, 202px);
   position: absolute;
   grid-area: 2 / 1 / 4 / 2;
   right: var(--plot-side-gap);
   bottom: var(--plot-end-gap);
   width: clamp(188px, 24%, 280px);
-  height: clamp(132px, 40%, 202px);
+  /* Keep the original drawing area and give the coordinate readout its own row. */
+  height: calc(var(--preview-height) + 23px);
   max-width: calc(100% - 16px);
   max-height: calc(100% - 2 * var(--plot-end-gap));
   z-index: 2;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   transform-origin: right bottom;
   border: 1px solid color-mix(in srgb, var(--muted) 45%, var(--panel));
   border-radius: 10px;
@@ -900,7 +902,6 @@ dd,
   width: 100%;
   height: 100%;
   max-width: none;
-  grid-template-rows: auto minmax(0, 1fr) auto;
   border: 0;
   border-radius: 0;
   box-shadow: none;
@@ -998,7 +999,7 @@ dd,
   cursor: grabbing;
 }
 .plot canvas[hidden],
-.plot:not([data-view="expanded"]) .plot-readout {
+.plot[data-view="minimized"] .plot-readout {
   display: none;
 }
 .plot-readout {
@@ -1007,17 +1008,10 @@ dd,
   font: 11px / 16px var(--mono);
   color: var(--muted);
 }
-.plot[data-view="preview"] .plot-readout.has-value {
-  display: block;
-  position: absolute;
-  inset: auto 0 0;
+.plot[data-view="preview"] .plot-readout {
   padding: 3px 6px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font-size: 10px;
-  background: var(--panel);
-  pointer-events: none;
 }
 .statusbar {
   font-size: 11px;
@@ -1268,7 +1262,7 @@ dd,
     gap: 4px;
   }
   .plot {
-    height: 132px;
+    --preview-height: 132px;
     --plot-side-gap: 5px;
     --plot-end-gap: 5px;
   }

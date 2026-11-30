@@ -149,6 +149,33 @@ test('keeps the surface and floor centered between the canvas labels as the view
   await checkFrame()
 })
 
+test('keeps hover coordinates below the canvas without moving the plotted points', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/pages/tunerbro/')
+  await page.getByRole('button', { name: 'Open demo', exact: true }).click()
+  const plot = page.getByRole('region', { name: 'Map plot' })
+  const canvas = plot.locator('canvas')
+  const readout = plot.locator('.plot-readout')
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 850 })
+    for (const expanded of [false, true]) {
+      if (expanded) await plot.getByRole('button', { name: 'Expand map plot' }).click()
+      await plot.getByLabel('Plot type').hover()
+      await canvas.scrollIntoViewIfNeeded()
+      const before = (await canvas.boundingBox())!
+      await canvas.hover()
+      await expect(readout).toHaveText(/· X .+ · Y .+/)
+      const graph = (await canvas.boundingBox())!
+      const footer = (await readout.boundingBox())!
+      const panel = (await plot.boundingBox())!
+      expect(footer.y).toBeGreaterThanOrEqual(graph.y + graph.height - 1)
+      expect(footer.y + footer.height).toBeLessThanOrEqual(panel.y + panel.height + 1)
+      expect(graph).toEqual(before)
+      if (expanded) await plot.getByRole('button', { name: 'Back to table' }).click()
+    }
+  }
+})
+
 test('positions the preview and minimized plot in all four corners of the table', async ({ page }) => {
   await page.goto('/pages/tunerbro/')
   await page.getByRole('button', { name: 'Open demo', exact: true }).click()
