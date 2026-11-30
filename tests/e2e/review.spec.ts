@@ -109,6 +109,46 @@ for (const width of [1440, 390]) {
   })
 }
 
+test('keeps the surface and floor centered between the canvas labels as the view changes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/pages/tunerbro/')
+  await page.getByRole('button', { name: 'Open demo', exact: true }).click()
+  const plot = page.getByRole('region', { name: 'Map plot' })
+  const canvas = plot.locator('canvas')
+  // Measure the rendered geometry separately from the text drawn on the same canvas.
+  await canvas.evaluate(el => el.style.setProperty('--muted', 'transparent'))
+  await page.getByRole('button', { name: /^Ignition advance/ }).click()
+  async function checkFrame() {
+    await expect.poll(() => canvas.evaluate((el: HTMLCanvasElement) => {
+      const { width, height } = el
+      const pixels = el.getContext('2d')!.getImageData(0, 0, width, height).data
+      let first = height, last = -1
+      for (let y = 0; y < height; y++)
+        for (let x = 0; x < width; x++)
+          if (pixels[(y * width + x) * 4 + 3] > 64) {
+            first = Math.min(first, y)
+            last = y
+            break
+          }
+      const ratio = el.clientHeight / height
+      const top = first * ratio - 18
+      const bottom = (height - 1 - last) * ratio - (el.clientWidth >= 300 ? 20 : 0)
+      return last >= first && Math.min(top, bottom) >= 2 && Math.abs(top - bottom) <= 2
+    })).toBe(true)
+  }
+  await checkFrame()
+  const box = (await canvas.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + 15)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 12, box.y + box.height - 8)
+  await page.mouse.up()
+  await checkFrame()
+  await plot.getByRole('button', { name: 'Expand map plot' }).click()
+  await checkFrame()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await checkFrame()
+})
+
 test('positions the preview and minimized plot in all four corners of the table', async ({ page }) => {
   await page.goto('/pages/tunerbro/')
   await page.getByRole('button', { name: 'Open demo', exact: true }).click()

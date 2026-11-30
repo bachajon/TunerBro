@@ -187,32 +187,49 @@ export function Plot({
       points.current = []
       ctx.font = '11px ' + styles.getPropertyValue('--mono').trim()
       ctx.fillStyle = ink
+      const axisLabelHeight = w >= 300 ? 20 : 0
       if (mode === 'surface' && nx > 1 && ny > 1) {
         const [az, el] = angle,
-          scale = Math.min(w * 0.335, h * (w < 300 ? 0.48 : 0.41)) * zoom
-        const project = (x: number, y: number, z: number) => {
+          sin = Math.sin(az),
+          cos = Math.cos(az)
+        const project = (x: number, y: number, z: number): [number, number] => {
           const a = x * 2 - 1,
-            b = y * 2 - 1,
-            dep = a * Math.sin(az) + b * Math.cos(az)
-          return [
-            w * 0.5 + (a * Math.cos(az) - b * Math.sin(az)) * scale,
-            h * 0.59 + dep * scale * el * 0.6 - z * scale * 0.96,
-          ]
+            b = y * 2 - 1
+          return [a * cos - b * sin, (a * sin + b * cos) * el * 0.6 - z * 0.96]
         }
-        for (let t = 0; t <= 8; t++) {
-          line([project(t / 8, 0, 0), project(t / 8, 1, 0)], grid)
-          line([project(0, t / 8, 0), project(1, t / 8, 0)], grid)
-        }
-        const strips: { depth: number; pts: number[][]; fill: string }[] = []
+        // Start with the rotated floor, then include every peak the renderer draws.
+        const halfWidth = Math.abs(cos) + Math.abs(sin)
+        const maxY = halfWidth * el * 0.6
+        let minY = -maxY
         const gridPoints = ys.map((r) =>
           xs.map((col) => {
             const v = val(item, r, col),
               t = norm(v),
               xy = project(col / (nx - 1), r / (ny - 1), t)
-            points.current.push({ x: xy[0], y: xy[1], r, col, m: item, v })
-            return { xy, t }
+            minY = Math.min(minY, xy[1])
+            return { xy, t, r, col, v }
           }),
         )
+        const inset = Math.max(4, Math.min(12, h * 0.04))
+        const top = 18 + inset, bottom = h - axisLabelHeight - inset
+        const scale = zoom * Math.min(
+          Math.max(1, w - 2 * inset) / (2 * halfWidth),
+          Math.max(1, bottom - top) / (maxY - minY),
+        )
+        const centerY = (minY + maxY) / 2
+        const toCanvas = ([x, y]: [number, number]): [number, number] =>
+          [w / 2 + x * scale, (top + bottom) / 2 + (y - centerY) * scale]
+        for (let t = 0; t <= 8; t++) {
+          line([toCanvas(project(t / 8, 0, 0)), toCanvas(project(t / 8, 1, 0))], grid)
+          line([toCanvas(project(0, t / 8, 0)), toCanvas(project(1, t / 8, 0))], grid)
+        }
+        for (const row of gridPoints) {
+          for (const p of row) {
+            p.xy = toCanvas(p.xy)
+            points.current.push({ x: p.xy[0], y: p.xy[1], r: p.r, col: p.col, m: item, v: p.v })
+          }
+        }
+        const strips: { depth: number; pts: number[][]; fill: string }[] = []
         for (let r = 1; r < ys.length; r++)
           for (let k = 1; k < xs.length; k++) {
             const corners = [
@@ -230,7 +247,7 @@ export function Plot({
                 )
               : heat(mean, palette).backgroundColor
             strips.push({
-              depth: (xs[k] / (nx - 1)) * Math.sin(az) + (ys[r] / (ny - 1)) * Math.cos(az),
+              depth: (xs[k] / (nx - 1)) * sin + (ys[r] / (ny - 1)) * cos,
               pts: corners.map((p) => p.xy),
               fill,
             })
@@ -257,8 +274,8 @@ export function Plot({
       } else {
         const left = 42,
           right = w - 18,
-          top = 22,
-          bottom = h - 36
+          top = 10,
+          bottom = h - 10 - axisLabelHeight
         for (let i = 0; i < 5; i++) {
           const y = bottom - ((bottom - top) * i) / 4
           line(
