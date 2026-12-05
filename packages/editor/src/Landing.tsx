@@ -2,7 +2,7 @@
 import { useRef, useEffect } from 'preact/hooks'
 import { heat } from './heat'
 import { DEMO_NAME } from '../../../fixtures/demo'
-import { responsePercent, rpm, throttle } from '../../../fixtures/response-shape'
+import torque from '../../../fixtures/torque-maps.json'
 
 export function SurfaceStudy() {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -24,7 +24,13 @@ export function SurfaceStudy() {
         h * 0.4 + (x * 0.38 + y * 0.48 - z * 0.63) * scale,
       ]
       // A half-turn about the vertical axis puts the last row and column at the far corner.
-      const value = (x: number, y: number) => responsePercent((1 - y) * 29, (1 - x) * 29) / 100
+      const member = torque.members[0]
+      const demand = torque.axes[member.x], rpm = torque.axes[member.y]
+      const rows = torque.surfaces[member.surface]
+      const low = Math.min(...rows.flat()), high = Math.max(...rows.flat())
+      const height = (row: number, col: number) => (rows[row][col] - low) / (high - low)
+      const value = (x: number, y: number) =>
+        height(Math.round((1 - y) * (rpm.length - 1)), Math.round((1 - x) * (demand.length - 1)))
       const line = (ps: number[][], stroke: string, width: number, fill?: string) => {
         ctx.beginPath()
         ps.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
@@ -41,7 +47,7 @@ export function SurfaceStudy() {
         line([xy(i / 10, -0.06, 0), xy(i / 10, 1.1, 0)], '#3b465a', 0.7)
         line([xy(-0.08, i / 10, 0), xy(1.1, i / 10, 0)], '#3b465a', 0.7)
       }
-      const n = 24
+      const n = rows.length - 1
       for (let j = 0; j < n; j++)
         for (let i = 0; i < n; i++) {
           const x = i / n,
@@ -63,17 +69,17 @@ export function SurfaceStudy() {
       ctx.fillStyle = '#b1bed1'
       ctx.font = '11px ' + getComputedStyle(canvas).getPropertyValue('--mono').trim()
       const [x, y] = xy(0.48, 1.18, 0)
-      ctx.fillText('TPS %', x - 12, y + 4)
+      ctx.fillText('Demand %', x - 12, y + 4)
       const [u, v] = xy(1.16, 0.36, 0)
       ctx.fillText('RPM', u - 3, v + 11)
 
       // Label one actual breakpoint on the same surface that opens in the editor.
-      const row = rpm.indexOf(4500), col = throttle.indexOf(41)
-      const [px, py] = xy(1 - col / (throttle.length - 1), 1 - row / (rpm.length - 1), responsePercent(row, col) / 100)
+      const row = rpm.indexOf(1500), col = 6
+      const [px, py] = xy(1 - col / (demand.length - 1), 1 - row / (rpm.length - 1), height(row, col))
       const labelX = w - 18, labelY = Math.max(24, h * 0.16)
       ctx.textAlign = 'right'
       const speed = rpm[row].toLocaleString('en-US') + ' RPM'
-      const position = throttle[col] + '% throttle'
+      const position = demand[col].toFixed(1) + '% demand'
       const leaderEnd = labelX - Math.max(ctx.measureText(speed).width, ctx.measureText(position).width) - 8
       line([[px, py], [leaderEnd - 9, labelY], [leaderEnd, labelY]], '#d5e1ef', 1)
       ctx.beginPath()
@@ -95,7 +101,7 @@ export function SurfaceStudy() {
   return (
     <canvas
       ref={ref}
-      aria-label="Throttle response map with the 4,500 RPM and 41% throttle breakpoint highlighted"
+      aria-label="Torque request in second gear with lock-up engaged at 1,500 RPM and 11.5% demand"
     />
   )
 }
@@ -172,18 +178,18 @@ export function Landing({
         <button
           class="study"
           aria-label="Open demo"
-          title="Open the demo BIN at its response map"
+          title="Open the demo BIN at its second-gear torque map"
           onClick={onDemo}
         >
           <span class="study-head">
-            <span>Throttle response</span>
-            <span class="study-sample">Synthetic data</span>
+            <span>Torque request</span>
+            <span class="study-sample">Tacoma · 2nd gear</span>
           </span>
           <SurfaceStudy />
           <span class="study-footer">
             <span class="study-file">
               <strong>{DEMO_NAME}</strong>
-              <small>Response map · 30 × 30</small>
+              <small>Torque map A · 17 × 17</small>
             </span>
             <span class="demo-open">Open demo</span>
           </span>

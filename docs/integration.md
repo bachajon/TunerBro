@@ -50,7 +50,7 @@ Optional `assetsUrl` points at a same-origin asset directory. The `platforms` ar
 
 ## Host integrations
 
-Set `hostName` to display the host’s Tune heading and a “powered by tunerbro” link throughout the editor. Set `accent` to `yamaha` or `toyota` for the initial palette. The embedded landing page offers a BIN picker and the synthetic demo.
+Set `hostName` to display the host’s Tune heading and a “powered by tunerbro” link throughout the editor. Set `accent` to `yamaha` or `toyota` for the initial palette. The embedded landing page offers a BIN picker and the built-in demo.
 
 YamaFlash and YotaFlash set `flashShell: { imageHint, introduction, dropHint }` to use the compact Tune toolbar and centered BIN picker. The toolbar renders in the host document and uses its daisyUI button classes and theme colors. The editing workspace stays in the shadow root. Ship `flash-shell.css` alongside `editor.css`. The flash apps give the mount element the `tb-flash-mount` class so the workspace fills the desktop viewport below their navigation bar. The flashing apps start with the classic table colors, and **More tune actions → Preferences** opens the palette selector.
 

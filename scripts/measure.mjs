@@ -9,7 +9,9 @@ import { writeXdf } from '../packages/core/src/xdf/index.ts'
 import { demo } from '../fixtures/demo.ts'
 
 const sample = demo()
-const pack = sample.pack
+// Keep the 900-cell benchmark on the same throttle table across demo revisions.
+const firstMap = sample.pack.items.find(item => item.name === 'Response / Mode 1 / Gear 0')
+const pack = { ...sample.pack, items: [firstMap, ...sample.pack.items.filter(item => item !== firstMap)] }
 const bytes = new Uint8Array(0x200000)
 bytes.set(sample.bytes)
 const xdf = writeXdf({ ...pack, regionSize: bytes.length })

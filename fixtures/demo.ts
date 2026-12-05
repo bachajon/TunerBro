@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Axis, DefinitionPack, MapItem } from '../packages/core/src/model'
-import { throttle, rpm, responsePercent } from './response-shape'
+import torque from './torque-maps.json'
+import throttle from './response-maps.json'
 export const DEMO_NAME = 'studio-demo.bin'
-/** Synthetic byte layout. Every surface is generated in display units and quantized for storage. */
+/** The demo uses its own byte layout. Each map has independent editable storage. */
 export function demo() {
   const bytes = new Uint8Array(0x1f0000),
     v = new DataView(bytes.buffer)
@@ -18,52 +19,53 @@ export function demo() {
     stride: 0,
     digits: unit === '%' ? 1 : 0,
   })
-  const x = axis(throttle, '%', 'Throttle position'),
-    y = axis(rpm, 'rpm', 'Engine speed')
   const items: MapItem[] = []
-  for (let mode = 1; mode <= 4; mode++)
-    for (let gear = 0; gear <= 6; gear++) {
-      const offset = 0x4000 + items.length * 0x800
-      const m: MapItem = {
-        id: 'response-' + mode + '-' + gear,
-        name: 'Response / Mode ' + mode + ' / Gear ' + gear,
+  function addFamily(
+    family: typeof torque,
+    start: number,
+    category: string,
+    xName: string,
+    yName: string,
+    format: { scale: number; add?: number; unit: string },
+  ) {
+    let offset = start
+    for (const member of family.members) {
+      const x = axis(family.axes[member.x], '%', xName)
+      const y = axis(family.axes[member.y], 'rpm', yName)
+      const rows = family.surfaces[member.surface]
+      items.push({
+        id: member.name,
+        name: member.name,
         kind: 'table',
         origin: 'builtin',
         address: offset,
-        category: 'Response',
-        x,
-        y,
-        data: {
-          bits: 16,
-          scale: 100 / 696,
-          digits: 1,
-          unit: '%',
-          offset,
-          colStride: 2,
-          rowStride: x.count * 2,
-        },
-        note: 'Synthetic response by engine speed and throttle position.',
-      }
-      for (let r = 0; r < y.count; r++)
-        for (let c = 0; c < x.count; c++) {
-          const base = responsePercent(r, c) / 100
-          const shaped = Math.min(
-            1,
-            Math.max(0, base ** (1 - (mode - 1) * 0.06) * (1 - gear * 0.009)),
-          )
-          v.setUint16(offset + r * m.data.rowStride + c * 2, Math.round(shaped * 696), true)
+        category,
+        x, y,
+        data: { ...format, bits: 16, digits: 1, offset, colStride: 2, rowStride: x.count * 2 },
+      })
+      for (const row of rows)
+        for (const raw of row) {
+          v.setUint16(offset, raw, true)
+          offset += 2
         }
-      items.push(m)
     }
+  }
+  addFamily(torque, 0x20000, 'Torque request', 'Drive-module accel', 'In-gear input speed',
+    { scale: 1 / 32, add: -200, unit: 'Nm' })
+  const responseStart = items.length
+  addFamily(throttle, 0x4000, 'Response', 'Throttle position', 'Engine speed',
+    { scale: 100 / 696, unit: '%' })
+  const response = items[responseStart]
+  const { x, y } = response
   for (const [index, name] of ['Ignition advance', 'Fuel enrichment', 'Idle target'].entries()) {
     const offset = 0x16000 + index * 0x800
     items.push({
-      ...items[0],
+      ...response,
       id: 'demo-' + index,
       name,
       category: ['Ignition', 'Fuel', 'Idle control'][index],
       address: offset,
-      data: { ...items[0].data, scale: 0.1, offset, unit: ['°', '%', 'rpm'][index] },
+      data: { ...response.data, scale: 0.1, offset, unit: ['°', '%', 'rpm'][index] },
     })
     for (let r = 0; r < y.count; r++)
       for (let c = 0; c < x.count; c++)

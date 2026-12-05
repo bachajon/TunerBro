@@ -2,7 +2,7 @@
 
 TunerBro is a cross-platform alternative to TunerPro for editing ECU maps. Open a BIN with a matching XDF or A2L, tune its tables and compare the result with stock in your browser on Windows, macOS or Linux. You can also embed the editor in your flashing tool. Mount it in your Tune page, open a BIN with your definitions and send the edited bytes back to your write screen. The JavaScript bundle and its assets can ship with your app for offline use. [Integration guide](docs/integration.md) · [Plain JavaScript example](examples/plain-host/)
 
-To try the standalone editor, select **Open demo** on the landing page. It opens a generated 30 × 30 response map where you can edit a table, compare family members, undo an edit and download the result.
+To try the standalone editor, select **Open demo** on the landing page. It opens the 17 × 17 second-gear torque request map from YotaFlash’s 89663-04B04 Tacoma calibration where you can edit a table, compare family members, undo an edit and download the result.
 
 TunerBro saves the opened image with your byte edits applied. Your flashing tool is responsible for checksum correction and writing the ECU. XDF, A2L and JSON files describe the maps. Importing or exporting a definition leaves the image bytes untouched.
 
@@ -15,11 +15,11 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed in the terminal. `npm run build` creates the standalone site in `apps/site/dist` and the embeddable bundle in `packages/editor/dist`. `npm run preview` serves an existing build. The static site works at a domain root or a nested path. A first visit on localhost or HTTPS caches the app and synthetic demo for offline use.
+Open the local URL printed in the terminal. `npm run build` creates the standalone site in `apps/site/dist` and the embeddable bundle in `packages/editor/dist`. `npm run preview` serves an existing build. The static site works at a domain root or a nested path. A first visit on localhost or HTTPS caches the app and demo for offline use.
 
 ## Definitions
 
-The synthetic demo is the only included calibration. For your own BIN, open **Definitions** and select a matching XDF, A2L or native JSON file from your device. The converter checks the resulting A2L by importing it again and comparing the native models. The optional address offset translates source addresses into ECU memory addresses.
+The demo combines ten Tacoma torque tables (gears 2–6, lock-up engaged and converter open) and 28 Ténéré throttle tables (modes 1–4, gears 0–6) in a standalone example image. For your own BIN, open **Definitions** and select a matching XDF, A2L or native JSON file from your device. The converter checks the resulting A2L by importing it again and comparing the native models. The optional address offset translates source addresses into ECU memory addresses.
 
 ```sh
 npm run convert:xdf -- input.xdf output.a2l
