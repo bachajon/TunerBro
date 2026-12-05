@@ -148,9 +148,19 @@ export function Landing({
               Open BIN file
             </button>
             {!embedded && (
-              <a href="./docs/integration.html">
-                Integration guide <span aria-hidden="true">→</span>
-              </a>
+              <>
+                <a href="./docs/integration.html">
+                  Integration guide <span aria-hidden="true">→</span>
+                </a>
+                <a
+                  href="https://github.com/bachajon/tunerbro"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="TunerBro on GitHub"
+                >
+                  GitHub <span aria-hidden="true">↗</span>
+                </a>
+              </>
             )}
           </div>
           <div class="drop-hint">or drop a BIN anywhere here</div>
