@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useRef, useEffect } from 'preact/hooks'
 import { heat } from './heat'
+import { drawHeightAxis } from './height-axis'
 import { DEMO_NAME } from '../../../fixtures/demo'
 import torque from '../../../fixtures/torque-maps.json'
 
@@ -68,6 +69,9 @@ export function SurfaceStudy() {
         }
       ctx.fillStyle = '#b1bed1'
       ctx.font = '11px ' + getComputedStyle(canvas).getPropertyValue('--mono').trim()
+      const [axisX, axisBottom] = xy(0, 1.1, 0)
+      const [, axisTop] = xy(0, 1.1, 1)
+      drawHeightAxis(ctx, axisX, axisBottom, axisTop, 'Z · Torque (Nm)', '#b1bed1')
       const [x, y] = xy(0.48, 1.18, 0)
       ctx.fillText('Demand %', x - 12, y + 4)
       const [u, v] = xy(1.16, 0.36, 0)
@@ -101,7 +105,7 @@ export function SurfaceStudy() {
   return (
     <canvas
       ref={ref}
-      aria-label="Torque request in second gear with lock-up engaged at 1,500 RPM and 11.5% demand"
+      aria-label="Torque request in second gear with lock-up engaged. Height shows torque in newton-metres. Highlighted at 1,500 RPM and 11.5% demand."
     />
   )
 }

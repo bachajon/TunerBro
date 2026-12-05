@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Family, MapItem } from '../../core/src'
 import { axisValue, cellOffset, readCell, formatValue } from '../../core/src'
 import type { Controller } from './controller'
+import { drawHeightAxis } from './height-axis'
 import { heat, YOTAFLASH_CLASSIC, yotaSeriesColor, yotaSurfaceColor } from './heat'
 
 const corners = {
@@ -113,6 +114,9 @@ export function Plot({
   }, [expanded, onExpand])
 
   const s = c.session!
+  const heightUnit = item.data.unsupportedEquation ? 'raw' : item.data.unit
+  const heightName = item.data.name ? 'Z · ' + item.data.name : 'Z'
+  const heightLabel = heightUnit ? heightName + ' (' + heightUnit + ')' : heightName
   useEffect(() => setHover(null), [item, plane, mode, s])
   const reading =
     hover &&
@@ -200,7 +204,9 @@ export function Plot({
         // Start with the rotated floor, then include every peak the renderer draws.
         const halfWidth = Math.abs(cos) + Math.abs(sin)
         const maxY = halfWidth * el * 0.6
-        let minY = -maxY
+        const axisX = cos < 0 ? 1 : 0, axisY = sin > 0 ? 1 : 0
+        const axisBase = project(axisX, axisY, 0), axisPeak = project(axisX, axisY, 1)
+        let minY = Math.min(-maxY, axisPeak[1])
         const gridPoints = ys.map((r) =>
           xs.map((col) => {
             const v = val(item, r, col),
@@ -259,16 +265,18 @@ export function Plot({
             classic ? 0.75 : 0.7,
             face.fill,
           )
-        ctx.textAlign = 'left'
+        const [axisLeft, axisBottom] = toCanvas(axisBase)
+        const [, axisTop] = toCanvas(axisPeak)
+        drawHeightAxis(ctx, axisLeft, axisBottom, axisTop, heightLabel, ink, styles.getPropertyValue('--text').trim())
+        ctx.textAlign = 'right'
         ctx.fillStyle = ink
         ctx.fillText(
-          [formatValue(item.data, low) + '–' + formatValue(item.data, high), item.data.unit]
+          [formatValue(item.data, low) + '–' + formatValue(item.data, high), heightUnit]
             .filter(Boolean)
             .join(' '),
-          10,
+          w - 10,
           16,
         )
-        ctx.textAlign = 'right'
         if (w >= 300)
           ctx.fillText([item.y.name || 'Y', item.y.unit].filter(Boolean).join(' · '), w - 10, h - 9)
       } else {
@@ -328,7 +336,7 @@ export function Plot({
     ro.observe(canvas)
     draw()
     return () => ro.disconnect()
-  }, [item, c.delta, c.revision, plane, mode, angle, zoom, palette, c.theme, family, s, compact])
+  }, [item, c.delta, c.revision, plane, mode, angle, zoom, palette, c.theme, family, s, compact, heightLabel])
   const closest = (e: PointerEvent) => {
     const canvas = ref.current!,
       rect = canvas.getBoundingClientRect(),
@@ -501,7 +509,7 @@ export function Plot({
         ref={ref}
         tabIndex={-1}
         hidden={compact}
-        aria-label="Calibration plot. Drag to rotate, pinch to zoom or select a point."
+        aria-label={`Calibration plot. Value axis: ${heightLabel}. Drag to rotate, pinch to zoom or select a point.`}
         onPointerDown={start}
         onPointerMove={move}
         onPointerUp={release}
