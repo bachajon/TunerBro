@@ -40,6 +40,7 @@ test('opens a BIN and XDF, edits and pastes, copies a family, undoes, and saves 
   await page.getByLabel('Load definition files').setInputFiles({
     name: 'synthetic.xdf', mimeType: 'text/xml', buffer: Buffer.from(writeXdf(sample.pack)),
   })
+  await page.getByRole('button', { name: /Response surface/ }).click()
   await expect(page.getByRole('grid')).toHaveAttribute('aria-label', destination.name)
   // Edit the source mode. The final family copy must pick up both cells.
   await page.getByLabel('Mode', { exact: true }).selectOption('Mode 3')
@@ -155,7 +156,7 @@ test('keeps the subpath app available offline and opens the synthetic demo after
   await page.getByRole('button', { name: 'Open demo' }).click()
   const first = demo().pack.items[0]
   const grid = page.getByRole('grid', { name:first.name })
-  await expect(page.getByRole('heading', { name:'Response surface' })).toBeVisible()
+  await expect(page.getByRole('heading', { name:'Torque maps' })).toBeVisible()
   await expect(grid).toHaveAttribute('aria-rowcount', String(first.y.count + 1))
   await expect(grid).toHaveAttribute('aria-colcount', String(first.x.count + 1))
 })
@@ -198,7 +199,7 @@ test('navigates between hex and map views and keeps the mobile editor within the
   await expect(page.getByRole('grid')).toHaveAttribute('aria-label', first.name)
 })
 
-test('opens the 30×30 response demo directly from the empty landing page', async ({ page }) => {
+test('opens the 17×17 torque demo directly from the empty landing page', async ({ page }) => {
   let fileChoosers = 0
   page.on('filechooser', () => { fileChoosers++ })
   await page.addInitScript(() => {
@@ -214,13 +215,13 @@ test('opens the 30×30 response demo directly from the empty landing page', asyn
   const open = page.getByRole('button', { name:'Open demo', exact:true })
   await expect(open).toHaveCount(1)
   await open.click()
-  const grid = page.getByRole('grid', { name:'Response / Mode 1 / Gear 0', exact:true })
+  const grid = page.getByRole('grid', { name:'Torque map 2nd A (lock-up engaged)', exact:true })
   await expect(page.getByRole('heading', { name:'studio-demo.bin', exact:true })).toBeVisible()
-  await expect(page.getByRole('heading', { name:'Response surface', exact:true })).toBeVisible()
+  await expect(page.getByRole('heading', { name:'Torque maps', exact:true })).toBeVisible()
   // The extra ARIA row and column hold the two axes.
-  await expect(grid).toHaveAttribute('aria-rowcount','31')
-  await expect(grid).toHaveAttribute('aria-colcount','31')
-  await expect(grid.getByRole('gridcell')).toHaveCount(900)
+  await expect(grid).toHaveAttribute('aria-rowcount','18')
+  await expect(grid).toHaveAttribute('aria-colcount','18')
+  await expect(grid.getByRole('gridcell')).toHaveCount(289)
   await page.getByRole('button', { name:'Save image', exact:true }).click()
   const save = page.getByRole('dialog', { name:'Review image export' })
   await expect(save.getByRole('button', { name:'Download BIN', exact:true })).toBeEnabled()

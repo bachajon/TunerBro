@@ -156,7 +156,7 @@ await writeFile(
   site + '/sw.js',
   `// SPDX-License-Identifier: AGPL-3.0-or-later
 const prefix='tunerbro:'+self.registration.scope+':',cacheName=prefix+'${version}'
-self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(cacheName);await c.addAll(${JSON.stringify(paths)});await self.skipWaiting()})()))
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(cacheName);await c.addAll(${JSON.stringify(paths)}.map(path => new Request(path, {cache: 'reload'})));await self.skipWaiting()})()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheName)await caches.delete(key);await self.clients.claim()})()))
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;e.respondWith((async()=>{const c=await caches.open(cacheName);return (await c.match(e.request))||(e.request.mode==='navigate'&&new URL(e.request.url).pathname.endsWith('/')&&await c.match(new URL('index.html',e.request.url)))||fetch(e.request)})())})
 `,

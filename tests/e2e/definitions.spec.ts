@@ -35,7 +35,7 @@ test('opens an identified BIN with a user-supplied XDF and offers one demo', asy
 test('cancels a large A2L import and keeps the current map available for editing', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button',{name:'Open demo',exact:true}).click()
-  const grid = page.getByRole('grid',{name:'Response / Mode 1 / Gear 0'})
+  const grid = page.getByRole('grid',{name:'Torque map 2nd A (lock-up engaged)'})
   await expect(grid).toBeVisible()
   await page.getByLabel('Load definition files').evaluate(input => {
     const fileInput = input as HTMLInputElement

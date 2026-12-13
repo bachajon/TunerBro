@@ -41,7 +41,7 @@ A native item with planes exports as a separate XDF table for each plane. Some n
 
 ## Import checks
 
-TunerBro opens definitions from your device. The synthetic demo includes its own map layout. When importing an XDF for an identified Toyota BIN, the editor checks the declared region size, item bounds and Denso dimension headers. Mismatches appear in the import diagnostics. A definition with out-of-range items cannot be applied.
+TunerBro opens definitions from your device. The built-in demo includes its own map layout. When importing an XDF for an identified Toyota BIN, the editor checks the declared region size, item bounds and Denso dimension headers. Mismatches appear in the import diagnostics. A definition with out-of-range items cannot be applied.
 
 ## Native JSON
 

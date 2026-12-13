@@ -8,7 +8,7 @@ import { patchState, applyPatch } from '../packages/core/src/patches'
 it('copies every paired gear atomically and restores every byte on undo', () => {
   const { bytes, pack } = demo(),
     s = new EditSession(bytes)
-  const pairs = familyPairs(families(pack.items)[0], 0, 'Mode 3', 'Mode 1')
+  const pairs = familyPairs(families(pack.items).find(f => f.name === 'Response surface')!, 0, 'Mode 3', 'Mode 1')
   expect(pairs).toHaveLength(7)
   expect(copyFamily(s, pairs)).toBe(true)
   for (const { from, to } of pairs)
@@ -21,7 +21,7 @@ it('copies every paired gear atomically and restores every byte on undo', () => 
 })
 it('clamps storage, preserves flag neighbors and clips a TSV paste', () => {
   const { bytes, pack } = demo(),
-    m = pack.items[0],
+    m = pack.items.find(m => m.name === 'Response / Mode 1 / Gear 0')!,
     s = new EditSession(bytes)
   const flag = { ...m, kind: 'flag' as const, mask: 4 }
   expect(rawForCell(flag, 0, 15)).toBe(11)
