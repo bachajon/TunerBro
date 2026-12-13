@@ -38,8 +38,8 @@ function Wave({ c, comparison, at, go }: Props) {
   const [step, setStep] = useState(n < 2 ? 1 : 2),
     [little, le] = useState(true),
     [signed, sign] = useState(false)
-  const [span, resize] = useState(n),
-    [center, pan] = useState(Math.floor(n / 2)),
+  const [span, resize] = useState(c.preview ? Math.min(640, n) : n),
+    [center, pan] = useState(c.preview ? at : Math.floor(n / 2)),
     [overlay, toggle] = useState(true)
   const [error, fail] = useState(''),
     [plot, setPlot] = useState<Float64Array[]>()

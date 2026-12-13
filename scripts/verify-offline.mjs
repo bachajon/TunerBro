@@ -14,6 +14,15 @@ assert(
     assets.css.includes('.tour-stage'),
 )
 assert(assets.license.startsWith('data:text/plain'))
+assert(assets.css.includes('.live-editor') && assets.css.includes('.cells td'))
+assert(!html.includes('sample-table') && !html.includes('torque-preview'))
+for (const name of [
+  'Interactive TunerBro demo',
+  'Start from stock',
+  'Reset demo',
+  'Hex + waveform',
+])
+  assert(html.includes(name), name)
 let response
 const scope = {
   TextEncoder,

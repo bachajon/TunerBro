@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 test('edits scalar constants inline and reviews changes across maps and constants', async ({ page }) => {
   await page.goto('/pages/tunerbro/')
   await expect(page.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', 'https://github.com/bachajon/tunerbro')
-  await page.getByRole('button', { name: 'Open demo', exact: true }).click()
+  await page.getByRole('button', { name: 'Start from stock', exact: true }).click()
   await page.getByLabel('Cell value').fill('45')
   await page.getByRole('button', { name: 'Set', exact: true }).click()
   await page.getByRole('tab', { name: 'Constants' }).click()
@@ -357,7 +357,7 @@ test('pages across diffing maps and preserves exact read-only scalar values', as
 
 test('switches to the original YotaFlash cell and plot colors without editing the image', async ({ page }) => {
   await page.goto('/pages/tunerbro/')
-  await page.getByRole('button', { name: 'Open demo', exact: true }).click()
+  await page.getByRole('button', { name: 'Start from stock', exact: true }).click()
   const grid = page.getByRole('grid')
   const first = grid.getByRole('gridcell', { name: '-35.3', exact: true }).first()
   const canvas = page.locator('.plot canvas')

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { offline } from './assets'
 import { h, render } from 'preact'
+import { startTour } from './live-demo'
 import { App } from './App'
 import { Controller, type TuneOptions, type EventName } from './controller'
 export { PRODUCT_NAME } from './controller'
@@ -36,6 +37,7 @@ export function mountTuneEditor(el: HTMLElement, options: TuneOptions = {}) {
   }
   el.append(shell)
   const c = new Controller(options, base)
+  if (options.standalone && !toolbarRoot) startTour(c)
   render(h(App, { c, toolbarRoot }), content)
   const report = async <T>(task: Promise<T>) => {
     try {

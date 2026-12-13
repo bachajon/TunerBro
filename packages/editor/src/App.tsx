@@ -22,11 +22,12 @@ import type { DefinitionPack, MapItem, Family } from '../../core/src'
 import { PRODUCT_NAME, type Controller, type Theme } from './controller'
 import { createPortal } from 'preact/compat'
 import { Credit, FlashShell, sections, type Section } from './FlashShell'
-import { Overview } from './Overview'
+import { Discover, Overview } from './Overview'
 import { readProject, saveProject } from './project'
 import { readImage, imagePattern, textImage, type LocalImage } from './image-formats'
 import { cellAt, download, mapCsv, identityNote, type Mark, type Reference } from './local-tools'
-import { Landing } from './Landing'
+import { Landing, type TourView } from './Landing'
+import { startTour, focusCell } from './live-demo'
 import { MapList, type MapRow } from './MapList'
 import { ComputedValues } from './ComputedValues'
 import { SaveSummary } from './SaveSummary'
@@ -83,6 +84,7 @@ function fuzzy(name: string, query: string) {
   return true
 }
 export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLElement }) {
+  const [discovering, setDiscovering] = useState(false)
   const [, refresh] = useState(0),
     [pop, setPop] = useState<Pop>(null),
     [section, setSection] = useState<Section>('maps')
@@ -93,7 +95,7 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
     [drawer, setDrawer] = useState(false)
   const [palette, setPalette] = useState(toolbarRoot ? YOTAFLASH_CLASSIC : 2),
     [accent, setAccent] = useState<string>(c.options.accent ?? 'automatic'),
-    [cursor, setCursor] = useState({ r: 0, c: 0, serial: 0 })
+    [cursor, setCursor] = useState({ ...(c.preview ? focusCell : { r: 0, c: 0 }), serial: 0 })
   const [definitionEdit, setDefEdit] = useState<{ item?: MapItem; offset: number; length: number }>(
     { offset: 0, length: 1 },
   )
@@ -184,6 +186,8 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
     const off = c.on('change', (d) => {
       if ((d as { type: string }).type === 'open') {
         setHexAt(undefined)
+        setDiscovering(false)
+        setDrawer(false)
         setLayout('standard')
         pair(false)
         setMarks([])
@@ -196,7 +200,7 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
         setFilter('')
         setComparison(undefined)
         setPlane(0)
-        setCursor((q) => ({ r: 0, c: 0, serial: q.serial + 1 }))
+        setCursor((q) => ({ ...(c.preview ? focusCell : { r: 0, c: 0 }), serial: q.serial + 1 }))
         setPop(null)
         picker.current = undefined
       }
@@ -262,6 +266,10 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
     return (!c.unsaved && !notesDirty.current) || window.confirm('Discard unsaved changes?')
   }
   function jump(n: number) {
+    if (c.preview) {
+      setLayout('full')
+      pair(true)
+    }
     setHexAt(n)
     setSection('hex')
   }
@@ -419,6 +427,8 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
     if (images.length > 2 || (images.length === 2 && images.some((f) => /\.tbr$/i.test(f.name))))
       throw Error('Drop one project or up to two images.')
     if (images[0] && !(await openFile(images[0]))) return
+    if (!images.length && c.preview)
+      throw Error('Drop a calibration image with its definition to open it.')
     const defs = files.filter((f) => !images.includes(f))
     if (defs.length) await loadDefs(defs)
     if (images[1]) await loadComparison(images[1])
@@ -614,6 +624,36 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
             : 'Flash base unspecified',
       ].join(' · ')
     : ''
+  const landing = !s || c.preview
+  const tourView: TourView =
+    section === 'maps' && plotExpanded
+      ? 'plot'
+      : section === 'overview' && discovering
+        ? 'discover'
+        : section
+  function chooseView(view: TourView) {
+    setDrawer(false)
+    setDiscovering(view === 'discover')
+    setPlotExpanded(view === 'plot')
+    if (view === 'hex') {
+      setLayout('full')
+      pair(true)
+    }
+    setSection(view === 'plot' ? 'maps' : view === 'discover' ? 'overview' : view)
+  }
+  function expandDemo() {
+    c.preview = false
+    c.draw()
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+  function reviewCandidate(m: MapItem) {
+    setDefEdit({
+      item: m,
+      offset: m.data.offset + c.delta,
+      length: (m.x.count * m.y.count * m.data.bits) / 8,
+    })
+    setPop('form')
+  }
   function openDemo() {
     handle(async () => {
       if (!proceed()) return
@@ -621,6 +661,252 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
       await c.open(d.name, d.bytes, d.pack)
     })
   }
+  const workspace = s && (
+    <>
+      {section === 'overview' && discovering && (
+        <div class="demo-scan">
+          {!c.preview && <button onClick={() => setDiscovering(false)}>Back to overview</button>}
+          <Discover guided c={c} comparison={comparison} jump={jump} review={reviewCandidate} />
+        </div>
+      )}
+      {section === 'overview' && !discovering && (
+        <Overview
+          c={c}
+          comparison={comparison}
+          jump={jump}
+          open={openTable}
+          project={() => handle(saveWorkspace)}
+          compare={() => setPop('compare')}
+          review={reviewCandidate}
+        />
+      )}
+      {section === 'maps' && (
+        <div
+          class={item && item.kind !== 'ascii' ? 'layout with-grid' : 'layout'}
+          style={{ '--list-width': listWidth + 'px' }}
+        >
+          <button class="mobile-list" onClick={() => setDrawer(!drawer)}>
+            {drawer ? 'Close map list' : 'Browse maps'} · {items.length}
+          </button>
+          <aside class={'browser pane ' + (drawer ? 'open' : '')}>
+            <header class="pane-title">
+              <h2>Map browser</h2>
+              <span class="chip">{items.length}</span>
+            </header>
+            <input
+              type="search"
+              placeholder="Find a map…"
+              aria-label="Find a map"
+              value={filter}
+              onInput={(e) => setFilter(e.currentTarget.value)}
+            />
+            <label class="all-toggle">
+              <input
+                type="checkbox"
+                checked={every}
+                onChange={(e) => setEvery(e.currentTarget.checked)}
+              />{' '}
+              List every item
+            </label>
+            <MapList groups={list} counts={counts} item={item} family={family} select={select} />
+          </aside>
+          <div class="resize left" onPointerDown={resizeBrowser} />
+          <div class="map-work">
+            {item ? (
+              <>
+                <div class="map-context">
+                  <div class="map-heading">
+                    <div>
+                      <div class="map-tags">
+                        <span>{item.origin === 'scan' ? 'Found' : item.origin}</span>
+                        <button
+                          title="Inspect map bytes"
+                          onClick={() => jump(hexAt ?? cellOffset(item, 0, 0, plane, c.delta))}
+                        >
+                          {hex(hexAt ?? item.data.offset + c.delta)}
+                        </button>
+                        {item.kind !== 'ascii' && (
+                          <button
+                            title="Export this plane as CSV"
+                            onClick={() =>
+                              handle(() =>
+                                download(
+                                  mapCsv(s.view, item, plane, c.delta),
+                                  item.name.replace(/[^a-z0-9_-]/gi, '_') +
+                                    '-' +
+                                    (plane + 1) +
+                                    '.csv',
+                                ),
+                              )
+                            }
+                          >
+                            CSV
+                          </button>
+                        )}
+                      </div>
+                      <h2>{family?.name ?? item.name}</h2>
+                    </div>
+                    <button
+                      title="Edit map definition"
+                      onClick={() => {
+                        setDefEdit({
+                          item,
+                          offset: item.data.offset + c.delta,
+                          length: item.data.bits / 8,
+                        })
+                        setPop('form')
+                      }}
+                    >
+                      Edit definition
+                    </button>
+                  </div>
+                  {family && member && (
+                    <div class="family-controls">
+                      {family.dims.map((name, i) => (
+                        <label>
+                          {name}
+                          <select
+                            aria-label={name}
+                            value={member.coords[i]}
+                            onChange={(e) => {
+                              const val = e.currentTarget.value
+                              const target = family.members
+                                .filter((t) => t.coords[i] === val)
+                                .sort(
+                                  (a, b) =>
+                                    b.coords.filter((v, j) => v === member.coords[j]).length -
+                                    a.coords.filter((v, j) => v === member.coords[j]).length,
+                                )[0]
+                              if (target) select(target.item)
+                            }}
+                          >
+                            {family.options[i].map((v) => (
+                              <option>{v}</option>
+                            ))}
+                          </select>
+                        </label>
+                      ))}
+                      <button onClick={openCopy}>Copy across family</button>
+                    </div>
+                  )}
+                  {item.z && (
+                    <label>
+                      Plane{' '}
+                      {item.z.count > 128 ? (
+                        <input
+                          type="number"
+                          min={1}
+                          max={item.z.count}
+                          value={plane + 1}
+                          onChange={(e) =>
+                            setPlane(
+                              Math.min(
+                                item.z!.count - 1,
+                                Math.max(0, Math.trunc(Number(e.currentTarget.value) || 1) - 1),
+                              ),
+                            )
+                          }
+                        />
+                      ) : (
+                        <select
+                          value={plane}
+                          onChange={(e) => setPlane(Number(e.currentTarget.value))}
+                        >
+                          {Array.from({ length: item.z.count }, (_, i) => (
+                            <option value={i}>{axisValue(s.view, item.z!, i, c.delta)}</option>
+                          ))}
+                        </select>
+                      )}
+                    </label>
+                  )}
+                  {comparison && (
+                    <p class="notice">
+                      {compareItem
+                        ? 'Showing differences against ' + comparison.name
+                        : 'No matching item in ' + comparison.name}
+                    </p>
+                  )}
+                </div>
+                {item.kind === 'ascii' ? (
+                  <TextRecord c={c} item={item} />
+                ) : (
+                  <div class="map-stage" data-corner={plotCorner}>
+                    <Grid
+                      obscured={plotExpanded}
+                      c={c}
+                      m={item}
+                      plane={plane}
+                      palette={palette}
+                      cursor={cursor}
+                      compare={compareItem ? view : undefined}
+                      other={compareItem}
+                      otherDelta={comparison?.delta}
+                      onAxis={selectedAxis}
+                      onCursor={(r, k) => setCursor((q) => ({ ...q, r, c: k }))}
+                      onOffset={setHexAt}
+                    />
+                    <Plot
+                      reference={
+                        comparison
+                          ? compareItem && view
+                            ? { view, item: compareItem, delta: comparison.delta }
+                            : null
+                          : undefined
+                      }
+                      corner={plotCorner}
+                      onCorner={setPlotCorner}
+                      expanded={plotExpanded}
+                      onExpand={setPlotExpanded}
+                      c={c}
+                      item={item}
+                      family={family}
+                      plane={plane}
+                      palette={palette}
+                      onPick={(m, r, k) => select(m, r, k, Math.min(plane, (m.z?.count ?? 1) - 1))}
+                    />
+                  </div>
+                )}
+              </>
+            ) : (
+              <div class="empty">
+                <h2>Map this image</h2>
+                <p>Load a definition or select a byte range in Hex to define a map.</p>
+                <button onClick={definitions}>Load definition</button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      {section === 'constants' && <Constants c={c} />}
+      {section === 'hex' && (
+        <HexInspector
+          layout={layout}
+          setLayout={setLayout}
+          paired={paired}
+          pair={pair}
+          comparison={comparison}
+          offset={hexAt}
+          onOffset={setHexAt}
+          marks={marks}
+          onMarks={(next) => {
+            generation.current++
+            notesDirty.current = true
+            setMarks(next)
+          }}
+          c={c}
+          item={item}
+          onSelect={openTable}
+          onMap={(offset, length) => {
+            setDefEdit({ offset, length })
+            setPop('form')
+          }}
+        />
+      )}
+      {section === 'changes' && (
+        <Changes jump={jump} c={c} comparison={comparison} onSelect={openTable} />
+      )}
+    </>
+  )
   return (
     <div
       class={
@@ -726,7 +1012,7 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
           toolbarRoot,
         )
       ) : (
-        <header class={!s && c.options.standalone ? 'mast tour-header' : 'mast'}>
+        <header class={landing && c.options.standalone ? 'mast tour-header' : 'mast'}>
           <div class="brand">
             <i class="brandmark">
               <i />
@@ -751,14 +1037,14 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
               </>
             )}
           </div>
-          {s && (
+          {s && !c.preview && (
             <div class="file-tag" title={c.name}>
               {c.name}
               {c.unsaved ? ' •' : ''}
             </div>
           )}
           <nav>
-            {!s && c.options.standalone && (
+            {landing && c.options.standalone && (
               <>
                 <button
                   class="tour-link"
@@ -787,21 +1073,43 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
                 </a>
               </>
             )}
-            {s && <button onClick={() => setPop('files')}>Files</button>}
+            {s && !c.preview && <button onClick={() => setPop('files')}>Files</button>}
             <button aria-label="Theme and preferences" onClick={() => setPop('settings')}>
               {theme === 'dark' ? '☾' : '☀'} <span>Preferences</span>
             </button>
           </nav>
         </header>
       )}
-      {!s ? (
+      {landing ? (
         !toolbarRoot && (
           <Landing
             embedded={!c.options.standalone}
             licenseUrl={offline?.license ?? new URL('LICENSE.txt', c.assets).href}
             onOpen={() => handle(pick)}
-            onDemo={openDemo}
-          />
+            onDemo={c.preview ? expandDemo : openDemo}
+            controls={
+              c.preview && s
+                ? {
+                    message: c.message,
+                    view: tourView,
+                    choose: chooseView,
+                    undo: () => history(),
+                    redo: () => history(true),
+                    canUndo: s.canUndo,
+                    canRedo: s.canRedo,
+                    stock: openDemo,
+                    reset: () => {
+                      if (proceed()) startTour(c)
+                    },
+                    project: () => handle(saveWorkspace),
+                    changed: s.changed.size,
+                    cells: [...counts.values()].reduce((total, n) => total + n, 0),
+                  }
+                : undefined
+            }
+          >
+            {workspace}
+          </Landing>
         )
       ) : (
         <main class="workspace">
@@ -829,7 +1137,10 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
                       key={t}
                       role="tab"
                       aria-selected={section === t}
-                      onClick={() => setSection(t)}
+                      onClick={() => {
+                        setDiscovering(false)
+                        setSection(t)
+                      }}
                     >
                       {sections[t]}
                       {t === 'changes' && s.dirty ? ' · ' + s.changed.size + ' B' : ''}
@@ -848,256 +1159,7 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
               </div>
             </>
           )}
-          {section === 'overview' && (
-            <Overview
-              c={c}
-              comparison={comparison}
-              jump={jump}
-              open={openTable}
-              project={() => handle(saveWorkspace)}
-              compare={() => setPop('compare')}
-              review={(m) => {
-                setDefEdit({
-                  item: m,
-                  offset: m.data.offset + c.delta,
-                  length: (m.x.count * m.y.count * m.data.bits) / 8,
-                })
-                setPop('form')
-              }}
-            />
-          )}
-          {section === 'maps' && (
-            <div
-              class={item && item.kind !== 'ascii' ? 'layout with-grid' : 'layout'}
-              style={{ '--list-width': listWidth + 'px' }}
-            >
-              <button class="mobile-list" onClick={() => setDrawer(!drawer)}>
-                {drawer ? 'Close map list' : 'Browse maps'} · {items.length}
-              </button>
-              <aside class={'browser pane ' + (drawer ? 'open' : '')}>
-                <header class="pane-title">
-                  <h2>Map browser</h2>
-                  <span class="chip">{items.length}</span>
-                </header>
-                <input
-                  type="search"
-                  placeholder="Find a map…"
-                  aria-label="Find a map"
-                  value={filter}
-                  onInput={(e) => setFilter(e.currentTarget.value)}
-                />
-                <label class="all-toggle">
-                  <input
-                    type="checkbox"
-                    checked={every}
-                    onChange={(e) => setEvery(e.currentTarget.checked)}
-                  />{' '}
-                  List every item
-                </label>
-                <MapList
-                  groups={list}
-                  counts={counts}
-                  item={item}
-                  family={family}
-                  select={select}
-                />
-              </aside>
-              <div class="resize left" onPointerDown={resizeBrowser} />
-              <div class="map-work">
-                {item ? (
-                  <>
-                    <div class="map-context">
-                      <div class="map-heading">
-                        <div>
-                          <div class="map-tags">
-                            <span>{item.origin === 'scan' ? 'Found' : item.origin}</span>
-                            <button
-                              title="Inspect map bytes"
-                              onClick={() => jump(hexAt ?? cellOffset(item, 0, 0, plane, c.delta))}
-                            >
-                              {hex(hexAt ?? item.data.offset + c.delta)}
-                            </button>
-                            {item.kind !== 'ascii' && (
-                              <button
-                                title="Export this plane as CSV"
-                                onClick={() =>
-                                  handle(() =>
-                                    download(
-                                      mapCsv(s.view, item, plane, c.delta),
-                                      item.name.replace(/[^a-z0-9_-]/gi, '_') +
-                                        '-' +
-                                        (plane + 1) +
-                                        '.csv',
-                                    ),
-                                  )
-                                }
-                              >
-                                CSV
-                              </button>
-                            )}
-                          </div>
-                          <h2>{family?.name ?? item.name}</h2>
-                        </div>
-                        <button
-                          title="Edit map definition"
-                          onClick={() => {
-                            setDefEdit({
-                              item,
-                              offset: item.data.offset + c.delta,
-                              length: item.data.bits / 8,
-                            })
-                            setPop('form')
-                          }}
-                        >
-                          Edit definition
-                        </button>
-                      </div>
-                      {family && member && (
-                        <div class="family-controls">
-                          {family.dims.map((name, i) => (
-                            <label>
-                              {name}
-                              <select
-                                aria-label={name}
-                                value={member.coords[i]}
-                                onChange={(e) => {
-                                  const val = e.currentTarget.value
-                                  const target = family.members
-                                    .filter((t) => t.coords[i] === val)
-                                    .sort(
-                                      (a, b) =>
-                                        b.coords.filter((v, j) => v === member.coords[j]).length -
-                                        a.coords.filter((v, j) => v === member.coords[j]).length,
-                                    )[0]
-                                  if (target) select(target.item)
-                                }}
-                              >
-                                {family.options[i].map((v) => (
-                                  <option>{v}</option>
-                                ))}
-                              </select>
-                            </label>
-                          ))}
-                          <button onClick={openCopy}>Copy across family</button>
-                        </div>
-                      )}
-                      {item.z && (
-                        <label>
-                          Plane{' '}
-                          {item.z.count > 128 ? (
-                            <input
-                              type="number"
-                              min={1}
-                              max={item.z.count}
-                              value={plane + 1}
-                              onChange={(e) =>
-                                setPlane(
-                                  Math.min(
-                                    item.z!.count - 1,
-                                    Math.max(0, Math.trunc(Number(e.currentTarget.value) || 1) - 1),
-                                  ),
-                                )
-                              }
-                            />
-                          ) : (
-                            <select
-                              value={plane}
-                              onChange={(e) => setPlane(Number(e.currentTarget.value))}
-                            >
-                              {Array.from({ length: item.z.count }, (_, i) => (
-                                <option value={i}>{axisValue(s.view, item.z!, i, c.delta)}</option>
-                              ))}
-                            </select>
-                          )}
-                        </label>
-                      )}
-                      {comparison && (
-                        <p class="notice">
-                          {compareItem
-                            ? 'Showing differences against ' + comparison.name
-                            : 'No matching item in ' + comparison.name}
-                        </p>
-                      )}
-                    </div>
-                    {item.kind === 'ascii' ? (
-                      <TextRecord c={c} item={item} />
-                    ) : (
-                      <div class="map-stage" data-corner={plotCorner}>
-                        <Grid
-                          obscured={plotExpanded}
-                          c={c}
-                          m={item}
-                          plane={plane}
-                          palette={palette}
-                          cursor={cursor}
-                          compare={compareItem ? view : undefined}
-                          other={compareItem}
-                          otherDelta={comparison?.delta}
-                          onAxis={selectedAxis}
-                          onOffset={setHexAt}
-                        />
-                        <Plot
-                          reference={
-                            comparison
-                              ? compareItem && view
-                                ? { view, item: compareItem, delta: comparison.delta }
-                                : null
-                              : undefined
-                          }
-                          corner={plotCorner}
-                          onCorner={setPlotCorner}
-                          expanded={plotExpanded}
-                          onExpand={setPlotExpanded}
-                          c={c}
-                          item={item}
-                          family={family}
-                          plane={plane}
-                          palette={palette}
-                          onPick={(m, r, k) =>
-                            select(m, r, k, Math.min(plane, (m.z?.count ?? 1) - 1))
-                          }
-                        />
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div class="empty">
-                    <h2>Map this image</h2>
-                    <p>Load a definition or select a byte range in Hex to define a map.</p>
-                    <button onClick={definitions}>Load definition</button>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-          {section === 'constants' && <Constants c={c} />}
-          {section === 'hex' && (
-            <HexInspector
-              layout={layout}
-              setLayout={setLayout}
-              paired={paired}
-              pair={pair}
-              comparison={comparison}
-              offset={hexAt}
-              onOffset={setHexAt}
-              marks={marks}
-              onMarks={(next) => {
-                generation.current++
-                notesDirty.current = true
-                setMarks(next)
-              }}
-              c={c}
-              item={item}
-              onSelect={openTable}
-              onMap={(offset, length) => {
-                setDefEdit({ offset, length })
-                setPop('form')
-              }}
-            />
-          )}
-          {section === 'changes' && (
-            <Changes jump={jump} c={c} comparison={comparison} onSelect={openTable} />
-          )}
+          {workspace}
           <footer class="statusbar">
             {toolbarRoot && <Credit />}
             <span>
@@ -1110,7 +1172,7 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
           </footer>
         </main>
       )}
-      {c.message && (
+      {c.message && !c.preview && (
         <div role="status" class="activity" title={c.message}>
           {c.message}
         </div>
@@ -1156,10 +1218,13 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
                   if (!proceed()) return
                   c.cancel()
                   notesDirty.current = false
-                  c.session = undefined
-                  c.hostDefinition = undefined
-                  c.d = undefined
-                  c.message = ''
+                  if (c.options.standalone && !toolbarRoot) startTour(c)
+                  else {
+                    c.session = undefined
+                    c.hostDefinition = undefined
+                    c.d = undefined
+                    c.message = ''
+                  }
                   c.draw()
                   close()
                   c.emit('dirty', false)

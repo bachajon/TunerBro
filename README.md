@@ -2,7 +2,7 @@
 
 TunerBro is a cross-platform alternative to TunerPro for editing ECU maps. Open a BIN with a matching XDF or A2L, tune its tables and compare the result with stock in your browser on Windows, macOS or Linux. You can also embed the editor in your flashing tool. Mount it in your Tune page, open a BIN with your definitions and send the edited bytes back to your write screen. The JavaScript bundle and its assets can ship with your app for offline use. [Integration guide](docs/integration.md) · [Plain JavaScript example](examples/plain-host/)
 
-To try the standalone editor, select **Open demo** on the landing page. It opens the 17 × 17 second-gear torque request map from YotaFlash’s 89663-04B04 Tacoma calibration where you can edit a table, compare family members, undo an edit and download the result.
+The standalone landing page runs the editor with a synthetic demo file. The 17 × 17 second-gear torque request map from YotaFlash’s 89663-04B04 Tacoma calibration starts with 12 example changes. Use **Open demo** to continue in the full workspace with the same edits and history, or **Start from stock** for a clean session.
 
 TunerBro saves the opened image with your byte edits applied. Your flashing tool is responsible for checksum correction and writing the ECU. XDF, A2L and JSON files describe the maps. Importing or exporting a definition leaves the image bytes untouched.
 

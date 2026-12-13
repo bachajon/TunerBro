@@ -14,6 +14,7 @@ import {
   type Reference,
 } from './local-tools'
 import { heat } from './heat'
+import { scanStart, scanEnd } from './live-demo'
 import { readImage } from './image-formats'
 
 export function Thumbnail({ c, m, plane = 0 }: { c: Controller; m: MapItem; plane?: number }) {
@@ -123,10 +124,16 @@ type Props = {
   compare: () => void
   project: () => void
 }
-function Discover({ c, comparison, jump, review }: Props) {
+export function Discover({
+  c,
+  comparison,
+  jump,
+  review,
+  guided,
+}: Pick<Props, 'c' | 'comparison' | 'jump' | 'review'> & { guided?: boolean }) {
   const [shape, setShape] = useState(''),
-    [start, from] = useState('0'),
-    [end, to] = useState(hex(c.session!.bytes.length))
+    [start, from] = useState(guided ? hex(scanStart) : '0'),
+    [end, to] = useState(hex(guided ? scanEnd : c.session!.bytes.length))
   const [result, setResult] = useState<ReturnType<typeof discover>>(),
     [error, fail] = useState(''),
     [busy, working] = useState(false)
@@ -167,6 +174,9 @@ function Discover({ c, comparison, jump, review }: Props) {
       shape: shape ? shape.split(/[x×]/i).map(Number) : undefined,
     })
   }
+  useEffect(() => {
+    if (guided) scan()
+  }, [guided, c.session, c.revision])
   return (
     <section class="tb-discover">
       <p>
@@ -421,7 +431,7 @@ export function Overview(props: Props) {
     const lines = [
       'TunerBro · ' + c.name,
       'Reference: ' + (comparison?.name ?? 'Opened image'),
-      q.identity.platform ?? 'Unknown ECU',
+      c.isDemo ? 'Synthetic demo' : (q.identity.platform ?? 'Unknown ECU'),
       ...q.identity.references.map((v) => v.label + ' @ ' + hex(v.at)),
       comparison ? identityNote(c.d, comparison.d) : '',
       ...(q.peerHints?.references ?? []).map((v) => 'Reference ' + v.label + ' @ ' + hex(v.at)),
@@ -456,7 +466,11 @@ export function Overview(props: Props) {
   return (
     <section class="tb-overview" aria-label="Calibration overview">
       <div class="tb-line">
-        <h2>{q?.identity.platform ?? c.d?.platformId ?? 'Calibration overview'}</h2>
+        <h2>
+          {c.isDemo
+            ? 'Demo calibration'
+            : (q?.identity.platform ?? c.d?.platformId ?? 'Calibration overview')}
+        </h2>
         <button onClick={() => reload(refresh + 1)}>Re-analyze</button>
         <button onClick={props.compare}>Choose reference</button>
         <button onClick={report} disabled={!q}>

@@ -22,7 +22,7 @@ export interface HostPatch {
 }
 export interface TuneOptions {
   assetsUrl?: string
-  /** Show the standalone site's integration guide and example on its landing page. */
+  /** Show the standalone landing page with an editable demonstration session. */
   standalone?: boolean
   theme?: Theme
   hostName?: string
@@ -59,6 +59,7 @@ export class Controller {
   name = ''
   hostDefinition?: { file: File; pack: DefinitionPack; delta: number }
   isDemo = false
+  preview = false
   clipboard?: number[][]
   pack: DefinitionPack = { version: 1, name: 'No definition', items: [] }
   found: MapItem[] = []
@@ -247,6 +248,7 @@ export class Controller {
       if (restore?.edits) next.commit('Restore project edits', restore.edits)
       this.definitionDirty = false
       this.comparedRevision = -1
+      this.preview = false
       this.session = next
       this.base = restore?.base
       this.hostDefinition = hostDefinition

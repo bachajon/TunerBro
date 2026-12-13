@@ -2,6 +2,15 @@
 
 Run `npm ci` once to install the development dependencies. Run `npm run build` from the repository root. Open `packages/editor/dist/TunerBro.html` directly in a modern browser. It contains the app, demo, styles, licenses and worker code. Loading an image and using the editor requires no server. External documentation and source links need an internet connection. The regular site build also caches its assets after a successful service worker install on HTTPS or localhost.
 
+## Try the live demo
+
+The first screen is an editable example. The grid, 3D plot, Overview, Discover, Hex + waveform, Diffs and Constants all share the same in-memory image.
+
+1. Open **Diffs** to see six increases and six decreases on the sample torque map. Choose a cell location to jump to it.
+2. Select a cell, enter a value and press **Set**. Use **3D plot** and choose **Both** or **Blend** to compare with the original. Undo and Redo work across views.
+3. Choose **Hex + waveform** for the linked waveform, plot and paired bytes. **Discover** scans a separate synthetic 17 × 17 table. Its definition requires review.
+4. Use **Open demo** to continue with your edits in the full workspace, **Reset demo** to restore the 12 example changes, or **Start from stock** to open a clean sample. Opening a personal image replaces the demo session.
+
 ## Compare two images
 
 1. Open the image you want to inspect or edit. Choose **Compare** and load a reference, typically the original. Alternatively, drop two images together in that order. For a single image the reference is the file as opened.

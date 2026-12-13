@@ -33,6 +33,7 @@ interface Props {
   other?: MapItem
   otherDelta?: number
   onOffset?: (n: number) => void
+  onCursor?: (row: number, col: number) => void
   onAxis: (axis: 'x' | 'y', i: number) => void
 }
 export function Grid({
@@ -47,6 +48,7 @@ export function Grid({
   otherDelta = c.delta,
   onAxis,
   onOffset,
+  onCursor,
 }: Props) {
   const s = c.session!,
     cols = m.x.count,
@@ -84,6 +86,7 @@ export function Grid({
     }
     end.current = [r, k]
     onOffset?.(at(r, k))
+    onCursor?.(r, k)
     const [ar, ac] = anchor.current,
       next = new Set(extra.current)
     for (let a = Math.min(ar, r); a <= Math.max(ar, r); a++)
@@ -105,7 +108,18 @@ export function Grid({
     setEntry('')
     if (scroll.current) {
       scroll.current.scrollTop = Math.max(0, (r - 3) * rowHeight)
-      scroll.current.scrollLeft = cols > 80 ? Math.max(0, (k - 3) * cellWidth) : 0
+      const selected = table.current?.querySelector<HTMLElement>(
+        'td[data-r="' + r + '"][data-c="' + k + '"]',
+      )
+      scroll.current.scrollLeft =
+        cols > 80
+          ? Math.max(0, (k - 3) * cellWidth)
+          : selected
+            ? Math.max(
+                0,
+                selected.offsetLeft - (scroll.current.clientWidth - selected.offsetWidth) / 2,
+              )
+            : 0
     }
   }, [m.id, plane, cursor.serial, s])
   const positions = () => [...sel].map((n): Position => [Math.floor(n / cols), n % cols])

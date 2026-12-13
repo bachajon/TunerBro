@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useRef, useEffect, useState } from 'preact/hooks'
-import { TorquePreview } from './TorquePreview'
+import { useRef, useEffect } from 'preact/hooks'
+import type { ComponentChildren } from 'preact'
 import { heat } from './heat'
 import { drawHeightAxis } from './height-axis'
 import { DEMO_NAME } from '../../../fixtures/demo'
@@ -148,158 +148,159 @@ function OpenBin({ onOpen }: { onOpen: () => void }) {
   )
 }
 
-function Walkthrough({ onDemo, onOpen }: { onDemo: () => void; onOpen: () => void }) {
-  const track = useRef<HTMLDivElement>(null)
-  const stage = useRef<HTMLDivElement>(null)
-  const [progress, setProgress] = useState(0)
-  const step = Math.round(progress)
-  const [percent, setPercent] = useState(8)
-  const chapters = ['3D surface', 'Table editor', 'Compare to stock']
-  useEffect(() => {
-    const el = track.current!,
-      panel = stage.current!
-    const update = () => {
-      const travel = el.offsetHeight - panel.offsetHeight
-      if (travel <= 0) return
-      const top = parseFloat(getComputedStyle(panel).top)
-      const progress = (top - el.getBoundingClientRect().top) / travel
-      setProgress(Math.max(0, Math.min(2, progress * 2)))
-    }
-    const observer = new ResizeObserver(update)
-    observer.observe(el)
-    window.addEventListener('scroll', update, { passive: true })
-    update()
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('scroll', update)
-    }
-  }, [])
-  function jump(to: number) {
-    const el = track.current!,
-      panel = stage.current!
-    const travel = el.offsetHeight - panel.offsetHeight
-    if (travel <= 0) {
-      setProgress(to)
-      return
-    }
-    const y = el.getBoundingClientRect().top - parseFloat(getComputedStyle(panel).top)
-    window.scrollBy({ top: y + (travel * to) / 2, behavior: 'smooth' })
-  }
+export const tourViews = {
+  maps: [
+    'Table',
+    'The gold corners mark edited cells. Select a range and try +%, then check Diffs.',
+  ],
+  plot: [
+    '3D plot',
+    'Drag to rotate. Switch the plot type to Both, Delta or Blend to compare with stock.',
+  ],
+  overview: [
+    'Overview',
+    'Explore map coverage and changed regions. Select a thumbnail to edit that map.',
+  ],
+  discover: [
+    'Discover',
+    'Inspect the unlabelled 17 × 17 sample. Review the axes before saving a definition.',
+  ],
+  hex: [
+    'Hex + waveform',
+    'Select a sample on the waveform to jump to its bytes. Double-click a mapped byte to edit its cell.',
+  ],
+  changes: [
+    'Diffs',
+    'Compare each changed value with stock. Select a coordinate to jump to that cell.',
+  ],
+  constants: ['Constants', 'Edit a scalar in its display units, then review the result in Diffs.'],
+} as const
+export type TourView = keyof typeof tourViews
+export interface TourControls {
+  message: string
+  view: TourView
+  choose: (view: TourView) => void
+  undo: () => void
+  redo: () => void
+  canUndo: boolean
+  canRedo: boolean
+  reset: () => void
+  stock: () => void
+  project: () => void
+  changed: number
+  cells: number
+}
+function Walkthrough({
+  onDemo,
+  onOpen,
+  controls: t,
+  children,
+}: {
+  onDemo: () => void
+  onOpen: () => void
+  controls: TourControls
+  children: ComponentChildren
+}) {
   return (
-    <div ref={track} class="tour-track">
-      <div ref={stage} class="tour-stage" style={{ '--progress': progress / 2 }}>
-        <div class="tour-main">
-          <div class="tour-copy">
-            <div key={step} class="tour-caption">
-              <div class="tour-label">
-                {
-                  [
-                    'Open-source ECU editor',
-                    'Interactive demo · Torque request',
-                    'Interactive demo · Comparison',
-                  ][step]
-                }
-              </div>
-              {step === 0 ? (
-                <h1>
-                  Tune your <em>ECU maps<span>.</span></em>
-                </h1>
-              ) : step === 1 ? (
-                <h2>
-                  Edit the <em>table<span>.</span></em>
-                </h2>
-              ) : (
-                <h2>
-                  Compare <em>with stock<span>.</span></em>
-                </h2>
-              )}
-              <p>
-                {
-                  [
-                    'A TunerPro alternative for Windows, macOS and Linux. Open a BIN with its XDF or A2L and edit your maps right in the browser.',
-                    'Move the slider to adjust the highlighted cells together. This preview uses a sample map and leaves your files untouched.',
-                    'See where your edit changed the torque request. In the editor, review each difference in map units or jump to the bytes in hex.',
-                  ][step]
-                }
-              </p>
-            </div>
-            {step !== 0 && (
-              <label class="torque-change">
-                <span>Torque adjustment</span>
-                <strong>
-                  {percent > 0 ? '+' : ''}
-                  {percent}%
-                </strong>
-                <input
-                  type="range"
-                  aria-label="Torque adjustment"
-                  min="-15"
-                  max="15"
-                  value={percent}
-                  aria-valuetext={percent + '%'}
-                  onInput={(e) => setPercent(+e.currentTarget.value)}
-                />
-              </label>
-            )}
-            <div class="hero-actions">
-              <OpenBin onOpen={onOpen} />
-              <button onClick={onDemo}>
-                <svg
-                  aria-hidden="true"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  fill="currentColor"
-                >
-                  <path d="M3 2Q3 1 4 1.5L14 7.25Q15 8 14 8.75L4 14.5Q3 15 3 14Z" />
-                </svg>
-                Open demo
-              </button>
-            </div>
-            <div class="drop-hint">
-              {step === 0
-                ? 'or drop a BIN anywhere on this page · HEX, S-record and .tbr projects supported'
-                : 'Open demo starts with the stock map.'}
-            </div>
-          </div>
-          <TorquePreview step={step} progress={progress} percent={percent} />
+    <section class="tour-stage" aria-label="Interactive TunerBro demo">
+      <div class="tour-intro">
+        <div class="tour-caption">
+          <div class="tour-label">Open-source ECU editor</div>
+          <h1>
+            Tune your{' '}
+            <em>
+              ECU maps<span>.</span>
+            </em>
+          </h1>
+          <p>
+            A TunerPro alternative that runs in your browser. Try the live demo or open a BIN with
+            your own XDF or A2L.
+          </p>
         </div>
-        <nav class="chapters" aria-label="Map walkthrough">
-          {chapters.map((label, i) => (
-            <button
-              key={label}
-              onClick={() => jump(i)}
-              aria-current={step === i ? 'step' : undefined}
-            >
-              <span>0{i + 1}</span> {label}
+        <div class="tour-entry">
+          <div class="hero-actions">
+            <OpenBin onOpen={onOpen} />
+            <button title="Continue this session in the full editor" onClick={onDemo}>
+              Open demo <span aria-hidden="true">↗</span>
             </button>
-          ))}
-          <button
-            class="tour-next"
-            onClick={() => {
-              if (step < 2) jump(step + 1)
-              else
-                track.current?.nextElementSibling?.scrollIntoView({
-                  behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
-                    ? 'instant'
-                    : 'smooth',
-                })
-            }}
-          >
-            {step === 2 ? 'Features' : 'Scroll to explore'} <span aria-hidden="true">↓</span>
-          </button>
-        </nav>
+          </div>
+          <div class="drop-hint">Drop a BIN, HEX, S-record or .tbr project anywhere</div>
+        </div>
       </div>
-    </div>
+      <div class="live-editor">
+        <div class="demo-title">
+          <strong>
+            <i />
+            Live demo
+          </strong>
+          <span>Tacoma · Sample calibration</span>
+          <span class="demo-count" aria-live="polite">
+            {t.changed
+              ? t.cells +
+                ' changed ' +
+                (t.cells === 1 ? 'cell' : 'cells') +
+                ' · ' +
+                t.changed +
+                ' B'
+              : 'Stock values'}
+          </span>
+          <div class="demo-actions">
+            <button title="Open an unedited sample in the full editor" onClick={t.stock}>
+              Start from stock
+            </button>
+            <button onClick={t.reset}>Reset demo</button>
+            {t.view !== 'overview' && <button onClick={t.project}>Save project</button>}
+          </div>
+        </div>
+        <div class="demo-nav">
+          <nav aria-label="Live demo views" role="tablist">
+            {(Object.keys(tourViews) as TourView[]).map((key) => (
+              <button
+                type="button"
+                key={key}
+                role="tab"
+                aria-selected={t.view === key}
+                onClick={() => t.choose(key)}
+              >
+                {tourViews[key][0]}
+              </button>
+            ))}
+          </nav>
+          <div class="history">
+            <button onClick={t.undo} disabled={!t.canUndo}>
+              ↶ Undo
+            </button>
+            <button onClick={t.redo} disabled={!t.canRedo}>
+              ↷ Redo
+            </button>
+          </div>
+        </div>
+        <p key={t.view} class="demo-hint">
+          {tourViews[t.view][1]}
+          {t.message && (
+            <span role="status" class="demo-log">
+              {t.message}
+            </span>
+          )}
+        </p>
+        <div class="demo-body" role="tabpanel" aria-label={tourViews[t.view][0]}>
+          {children}
+        </div>
+      </div>
+    </section>
   )
 }
 
 export function Landing({
+  controls,
+  children,
   embedded,
   licenseUrl,
   onOpen,
   onDemo,
 }: {
+  controls?: TourControls
+  children?: ComponentChildren
   embedded?: boolean
   licenseUrl: string
   onOpen: () => void
@@ -352,7 +353,11 @@ export function Landing({
         </div>
       ) : (
         <>
-          <Walkthrough onOpen={onOpen} onDemo={onDemo} />
+          {controls && (
+            <Walkthrough controls={controls} onOpen={onOpen} onDemo={onDemo}>
+              {children}
+            </Walkthrough>
+          )}
           <div class="tour-info">
             <section class="landing-section tour-features" aria-labelledby="editor-features">
               <div>
@@ -381,9 +386,18 @@ export function Landing({
                     'Stock comparison',
                     'Compare values in map units, even when the two BINs use different definitions.',
                   ],
-                  ['Hex view', 'Inspect bytes, a linked 3D map and the waveform together. Search, replace or bookmark a range.'],
-                  ['Overview and discovery', 'See changed regions, export a comparison report or review suggested tables before adding them to your definition.'],
-                  ['Offline projects', 'Save the original, your edits, definitions, reference and notes in a single .tbr file. Open it here to continue.'],
+                  [
+                    'Hex view',
+                    'Inspect bytes, a linked 3D map and the waveform together. Search, replace or bookmark a range.',
+                  ],
+                  [
+                    'Overview and discovery',
+                    'See changed regions, export a comparison report or review suggested tables before adding them to your definition.',
+                  ],
+                  [
+                    'Offline projects',
+                    'Save the original, your edits, definitions, reference and notes in a single .tbr file. Open it here to continue.',
+                  ],
                   [
                     'Change history',
                     'Undo or redo edits and review changed byte ranges before saving.',
