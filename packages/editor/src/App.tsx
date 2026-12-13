@@ -588,7 +588,7 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
           toolbarRoot,
         )
       ) : (
-        <header class="mast">
+        <header class={!s && c.options.standalone ? 'mast tour-header' : 'mast'}>
           <div class="brand">
             <i class="brandmark">
               <i />
@@ -620,6 +620,35 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
             </div>
           )}
           <nav>
+            {!s && c.options.standalone && (
+              <>
+                <button
+                  class="tour-link"
+                  onClick={(event) => {
+                    const features = event.currentTarget.closest('.tb')?.querySelector('.tour-info')
+                    features?.scrollIntoView({
+                      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+                        ? 'instant'
+                        : 'smooth',
+                    })
+                  }}
+                >
+                  Features
+                </button>
+                <a class="tour-link" href="./docs/integration.html">
+                  Integration guide
+                </a>
+                <a
+                  class="tour-link"
+                  aria-label="TunerBro on GitHub"
+                  href="https://github.com/bachajon/tunerbro"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub <span aria-hidden="true">↗</span>
+                </a>
+              </>
+            )}
             {s && <button onClick={() => setPop('files')}>Files</button>}
             <button aria-label="Theme and preferences" onClick={() => setPop('settings')}>
               {theme === 'dark' ? '☾' : '☀'} <span>Preferences</span>

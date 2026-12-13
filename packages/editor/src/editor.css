@@ -249,14 +249,6 @@ dd,
 .intro-copy .eyebrow {
   flex-wrap: wrap;
 }
-.intro-license {
-  border-left: 1px solid var(--line);
-  padding-left: 10px;
-  color: var(--muted);
-  text-transform: none;
-  letter-spacing: 0;
-  text-underline-offset: 3px;
-}
 .eyebrow {
   display: inline-flex;
   gap: 9px;
@@ -281,9 +273,6 @@ dd,
   font-weight: 720;
   margin: 25px 0 24px;
 }
-.intro h1 em {
-  white-space: nowrap;
-}
 .intro h1 span {
   color: var(--accent);
 }
@@ -299,8 +288,7 @@ dd,
   gap: 12px;
   margin-top: 30px;
 }
-.hero-actions button,
-.hero-actions a {
+.hero-actions button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -311,17 +299,6 @@ dd,
 }
 .hero-actions svg {
   flex: none;
-}
-.hero-actions a {
-  border: 1px solid var(--line);
-  color: var(--text);
-  background: var(--panel);
-  font-weight: 550;
-  text-decoration: none;
-}
-.hero-actions a:hover {
-  border-color: var(--accent);
-  background: var(--tint);
 }
 .drop-hint {
   font-size: 12px;
@@ -448,23 +425,6 @@ dd,
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-.feature-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 35px;
-  margin: 0;
-  padding-left: 18px;
-  color: var(--muted);
-  font-size: 15px;
-}
-.feature-list li::marker {
-  color: var(--accent);
-}
-.feature-list strong {
-  display: block;
-  color: var(--text);
-  font-weight: 600;
 }
 .format-row {
   display: grid;
@@ -1167,7 +1127,7 @@ dd,
   .hero-actions {
     margin-top: 20px;
   }
-  .hero-actions a, .hero-actions button {
+  .hero-actions button {
     padding: 12px 14px;
     font-size: 15px;
   }
@@ -1177,9 +1137,6 @@ dd,
   .format-row {
     grid-template-columns: 1fr;
     gap: 18px;
-  }
-  .feature-list {
-    grid-template-columns: 1fr;
   }
   .landing-section {
     margin-top: 30px;

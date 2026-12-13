@@ -71,7 +71,7 @@ await build({
 })
 const css = (
   await Promise.all(
-    ['packages/editor/src/editor.css', 'packages/editor/src/inspector.css'].map((p) =>
+    ['packages/editor/src/editor.css', 'packages/editor/src/inspector.css', 'packages/editor/src/landing.css'].map((p) =>
       readFile(p, 'utf8'),
     ),
   )
