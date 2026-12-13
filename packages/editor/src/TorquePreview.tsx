@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { demand, rpm, values, selected, delta } from './torque-sample'
+import { heat } from './heat'
 import { drawHeightAxis } from './height-axis'
 
 const low = Math.min(...values.flat())
@@ -65,17 +66,17 @@ function draw(canvas: HTMLCanvasElement, scene: Scene, probe: Probe) {
   ctx.font = font + 'px ui-monospace, monospace'
   ctx.textAlign = 'center'
   for (let i = 0; i <= last; i++) {
-    const color = i % 4 ? '#679cff25' : '#81b3ff55'
+    const color = i % 4 ? '#3b465a' : '#56647b'
     path([xy(i, 0), xy(i, last)], color, 0.8)
     path([xy(0, i), xy(last, i)], color, 0.8)
     if (i % 4 === 0) {
-      dot(xy(i, 0), 1.6, '#87bfff')
-      dot(xy(last, i), 1.6, '#87bfff')
+      dot(xy(i, 0), 1.6, '#b1bed1')
+      dot(xy(last, i), 1.6, '#b1bed1')
     }
   }
-  const axis = '#a1badb'
+  const axis = '#b1bed1'
   const [left, bottom] = xy(0, 0)
-  drawHeightAxis(ctx, left, bottom, bottom - rise, 'Z · Torque (Nm)', axis, '#709acf99')
+  drawHeightAxis(ctx, left, bottom, bottom - rise, 'Z · Torque (Nm)', axis, '#b1bed1')
   ctx.fillStyle = axis
   const label = (point: Point, text: string, rotation: number) => {
     ctx.save()
@@ -91,14 +92,9 @@ function draw(canvas: HTMLCanvasElement, scene: Scene, probe: Probe) {
   for (let r = 0; r < last; r++) {
     for (let c = last; c > 0; c--) {
       const t = clamp((z(r, c) + z(r + 1, c) + z(r + 1, c - 1) + z(r, c - 1)) / 4)
-      const hue = 243 - t * 59
-      const edited = change && selected(r, c)
-      const color = edited ? (change > 0 ? '#ffb34f' : '#7194ff') : 'hsl(' + hue + ' 98% 70% / .88)'
-      const fill = edited
-        ? change > 0
-          ? '#ce761c'
-          : '#4736cf'
-        : 'hsl(' + hue + ' 96% ' + (19 + t * 25) + '% / .89)'
+      const edited = change !== 0 && selected(r, c)
+      const color = edited ? '#fff' : '#10162580'
+      const fill = edited ? (change > 0 ? '#cf8d24' : '#2766bf') : heat(t, 2).backgroundColor
       path([grid[r][c], grid[r + 1][c], grid[r + 1][c - 1], grid[r][c - 1]], color, 0.85, fill)
     }
   }
@@ -107,17 +103,17 @@ function draw(canvas: HTMLCanvasElement, scene: Scene, probe: Probe) {
       q = grid[nextR][nextC]
     const end = xy(r, c)
     const shade = ctx.createLinearGradient(0, p[1], 0, end[1])
-    shade.addColorStop(0, '#1268f888')
-    shade.addColorStop(1, '#1268f803')
-    path([p, q, xy(nextR, nextC), end], '#439dff35', 0.7, shade)
-    path([p, q], '#66cfff', 1.3)
+    shade.addColorStop(0, '#53617470')
+    shade.addColorStop(1, '#53617403')
+    path([p, q, xy(nextR, nextC), end], '#75839950', 0.7, shade)
+    path([p, q], '#b1bed1', 1.3)
   }
   for (let i = 0; i < last; i++) {
     skirt(i, 0, i + 1, 0)
     skirt(last, i, last, i + 1)
   }
   for (let r = 0; r <= last; r += 2)
-    for (let c = 0; c <= last; c += 2) dot(grid[r][c], 1.25, '#d3f9ffbb')
+    for (let c = 0; c <= last; c += 2) dot(grid[r][c], 1.25, '#edf2fa99')
 
   const { row, col } = probe
   const [px, py] = grid[row][col]
@@ -126,7 +122,7 @@ function draw(canvas: HTMLCanvasElement, scene: Scene, probe: Probe) {
   const bx = px > w * 0.55 ? Math.max(4, px - boxW - 30) : Math.min(w - boxW - 4, px + 30)
   const by = Math.max(4, py - boxH - h * 0.13)
   ctx.setLineDash([4, 4])
-  path([xy(row, col), [px, py]], '#d2efff99', 1)
+  path([xy(row, col), [px, py]], '#d5e1ef99', 1)
   ctx.setLineDash([])
   path(
     [
@@ -134,26 +130,26 @@ function draw(canvas: HTMLCanvasElement, scene: Scene, probe: Probe) {
       [px, by + boxH / 2],
       [bx + boxW / 2, by + boxH / 2],
     ],
-    '#dcf7ff',
+    '#d5e1ef',
     1,
   )
   dot([px, py], 10, '#fff4')
   dot([px, py], 5, '#fff')
-  dot([px, py], 2.7, '#006aff')
+  dot([px, py], 2.7, '#18202b')
   ctx.beginPath()
   ctx.roundRect(bx, by, boxW, boxH, 8)
-  ctx.fillStyle = '#071526f7'
+  ctx.fillStyle = '#18202bfa'
   ctx.fill()
-  ctx.strokeStyle = '#5386bc'
+  ctx.strokeStyle = '#72809c'
   ctx.stroke()
-  ctx.fillStyle = '#effaff'
+  ctx.fillStyle = '#eef4fa'
   ctx.font = '600 ' + (font + 5) + 'px ui-monospace, monospace'
   ctx.fillText(
     (values[row][col] + delta(row, col, change)).toFixed(1) + ' Nm',
     bx + boxW / 2,
     by + boxH * 0.43,
   )
-  ctx.fillStyle = '#9fc6f3'
+  ctx.fillStyle = '#b1bed1'
   ctx.font = font + 'px ui-monospace, monospace'
   ctx.fillText(
     rpm[row].toLocaleString('en-US') + ' RPM · ' + demand[col].toFixed(1) + '%',
@@ -312,14 +308,7 @@ export function TorquePreview({
                       <td
                         key={j}
                         class={selected(i + 3, j + 6) ? 'sample-selection' : ''}
-                        style={{
-                          backgroundColor:
-                            'hsl(' +
-                            (235 - (48 * (v - low)) / span) +
-                            ' 84% ' +
-                            (15 + (22 * (v - low)) / span) +
-                            '%)',
-                        }}
+                        style={heat((v + d - low) / span, 2)}
                       >
                         {(v + d).toFixed(1)}
                       </td>

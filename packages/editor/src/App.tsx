@@ -603,7 +603,7 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  powered by tunerbro
+                  powered by {PRODUCT_NAME}
                 </a>
               </div>
             ) : (

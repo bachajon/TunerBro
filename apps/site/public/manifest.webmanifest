@@ -1,6 +1,6 @@
 {
-  "name": "tunerbro calibration workbench",
-  "short_name": "tunerbro",
+  "name": "TunerBro calibration workbench",
+  "short_name": "TunerBro",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

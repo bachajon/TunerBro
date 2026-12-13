@@ -202,15 +202,15 @@ function Walkthrough({ onDemo, onOpen }: { onDemo: () => void; onOpen: () => voi
               </div>
               {step === 0 ? (
                 <h1>
-                  Tune your <em>ECU maps.</em>
+                  Tune your <em>ECU maps<span>.</span></em>
                 </h1>
               ) : step === 1 ? (
                 <h2>
-                  Edit the <em>table.</em>
+                  Edit the <em>table<span>.</span></em>
                 </h2>
               ) : (
                 <h2>
-                  Compare <em>with stock.</em>
+                  Compare <em>with stock<span>.</span></em>
                 </h2>
               )}
               <p>
@@ -409,7 +409,9 @@ export function Landing({
                 <a href="./examples/plain-host/index.html">Try the JavaScript example</a>
               </div>
               <pre>
-                <code>{`const editor = Tunerbro.mountTuneEditor(tunePanel, {
+                <code>{`import * as TunerBro from './embed/editor.js'
+
+const editor = TunerBro.mountTuneEditor(tunePanel, {
   actions: [{
     id: 'write',
     label: 'Send to Write',

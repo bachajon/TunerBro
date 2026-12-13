@@ -2,7 +2,7 @@
 import { EditSession, checkItem, matchesA2lEpk, detectPlatform } from '../../core/src'
 import type { DefinitionIncludes } from './a2l-file'
 import type { DefinitionPack, Detection, MapItem, Platform, Span } from '../../core/src'
-export const PRODUCT_NAME = 'tunerbro'
+export const PRODUCT_NAME = 'TunerBro'
 export type Theme = 'system' | 'light' | 'dark'
 export interface HostImage {
   name: string

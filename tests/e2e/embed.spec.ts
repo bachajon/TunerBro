@@ -133,7 +133,7 @@ test('uses host definitions and undoable patches, and passes distinct original a
     await w.handle.open('bench.bin',image)
   })
   const host=page.locator('#host-extensions')
-  await expect(host.getByRole('link',{ name:'powered by tunerbro' })).toBeVisible()
+  await expect(host.getByRole('link',{ name:'powered by TunerBro' })).toBeVisible()
   const cell=host.getByRole('gridcell').first()
   await expect(cell).toHaveText('0')
   await host.getByRole('button',{name:'Definitions',exact:true}).click()
