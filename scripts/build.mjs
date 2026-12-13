@@ -71,9 +71,12 @@ await build({
 })
 const css = (
   await Promise.all(
-    ['packages/editor/src/editor.css', 'packages/editor/src/inspector.css', 'packages/editor/src/landing.css'].map((p) =>
-      readFile(p, 'utf8'),
-    ),
+    [
+      'packages/editor/src/editor.css',
+      'packages/editor/src/inspector.css',
+      'packages/editor/src/landing.css',
+      'packages/editor/src/analysis.css',
+    ].map((p) => readFile(p, 'utf8')),
   )
 ).join('\n')
 await build({
@@ -131,12 +134,18 @@ const guide = (await readFile('docs/integration.md', 'utf8'))
   .replaceAll('](../LICENSE)', '](../embed/LICENSE.txt)')
   .replaceAll('](../NOTICE)', '](../embed/NOTICE.txt)')
 const template = await readFile('apps/site/integration.html', 'utf8')
-await writeFile(site + '/docs/integration.html', template.replace('<!-- integration guide -->', () => marked.parse(guide)))
+await writeFile(
+  site + '/docs/integration.html',
+  template.replace('<!-- integration guide -->', () => marked.parse(guide)),
+)
 
 const example = site + '/examples/plain-host'
 await cp('examples/plain-host', example, { recursive: true })
 const examplePage = await readFile(example + '/index.html', 'utf8')
-await writeFile(example + '/index.html', examplePage.replace('../../packages/editor/dist/', '../../embed/'))
+await writeFile(
+  example + '/index.html',
+  examplePage.replace('../../packages/editor/dist/', '../../embed/'),
+)
 
 const files = await readdir(site, { recursive: true, withFileTypes: true })
 const digest = createHash('sha256'),
@@ -169,3 +178,4 @@ for (const path of ['editor.js', 'worker.js', 'editor.css']) {
 }
 console.log('Editor + worker + CSS · ' + total.toLocaleString() + ' bytes gzip')
 if (total > 250000) throw Error('Editor exceeds 250 KB gzip')
+await import('./offline.mjs')

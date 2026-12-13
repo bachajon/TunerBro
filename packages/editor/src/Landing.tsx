@@ -258,7 +258,7 @@ function Walkthrough({ onDemo, onOpen }: { onDemo: () => void; onOpen: () => voi
             </div>
             <div class="drop-hint">
               {step === 0
-                ? 'or drop a BIN anywhere on this page'
+                ? 'or drop a BIN anywhere on this page · HEX, S-record and .tbr projects supported'
                 : 'Open demo starts with the stock map.'}
             </div>
           </div>
@@ -324,7 +324,7 @@ export function Landing({
             <div class="hero-actions">
               <OpenBin onOpen={onOpen} />
             </div>
-            <div class="drop-hint">or drop a BIN anywhere here</div>
+            <div class="drop-hint">or drop a BIN, HEX, S-record or .tbr project here</div>
             <p class="scope-note">
               Export your edited BIN when the tune is ready. Your flashing tool handles checksum
               correction and writes the BIN to the ECU.
@@ -381,7 +381,9 @@ export function Landing({
                     'Stock comparison',
                     'Compare values in map units, even when the two BINs use different definitions.',
                   ],
-                  ['Hex view', 'Jump from a map to the bytes that store its values.'],
+                  ['Hex view', 'Inspect bytes, a linked 3D map and the waveform together. Search, replace or bookmark a range.'],
+                  ['Overview and discovery', 'See changed regions, export a comparison report or review suggested tables before adding them to your definition.'],
+                  ['Offline projects', 'Save the original, your edits, definitions, reference and notes in a single .tbr file. Open it here to continue.'],
                   [
                     'Change history',
                     'Undo or redo edits and review changed byte ranges before saving.',

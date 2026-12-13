@@ -5,6 +5,7 @@ import { PRODUCT_NAME, type Controller } from './controller'
 
 export const sections = {
   maps: 'Maps',
+  overview: 'Overview',
   constants: 'Constants',
   hex: 'Hex',
   changes: 'Diffs',

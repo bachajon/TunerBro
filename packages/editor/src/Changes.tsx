@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { analysisWorker } from './assets'
 import { useEffect, useMemo, useState } from 'preact/hooks'
 import { dataView } from '../../core/src/values'
 import type { MapItem } from '../../core/src/model'
@@ -17,6 +18,7 @@ import {
 
 interface ChangesProps {
   c: Controller
+  jump: (n: number) => void
   comparison?: ComparisonImage
   onSelect: (m: MapItem, row: number, col: number, plane: number) => void
 }
@@ -93,7 +95,7 @@ function signedDifference(amount: number, digits = 0) {
   return (amount > 0 ? '+' : '') + visible
 }
 
-export function Changes({ c, comparison, onSelect }: ChangesProps) {
+export function Changes({ c, comparison, onSelect, jump }: ChangesProps) {
   const [source, setSource] = useState<'edits' | 'comparison'>('comparison')
   const [results, setResults] = useState<Results>()
   const [error, setError] = useState('')
@@ -123,7 +125,7 @@ export function Changes({ c, comparison, onSelect }: ChangesProps) {
       setResults({ request, report: { maps: [], count: 0, issues: [] } })
       return
     }
-    const worker = new Worker(new URL('worker.js', c.assets), { type: 'module' })
+    const worker = analysisWorker(c.assets)
     let active = true
     worker.onmessage = ({ data }) => {
       if (!active) return
@@ -319,10 +321,12 @@ export function Changes({ c, comparison, onSelect }: ChangesProps) {
               <div class="tb-byte-ranges">
                 {ranges.map((range) => (
                   <div key={range.start}>
-                    <code>
-                      {hex(range.start)}
-                      {range.end - range.start > 1 ? ' – ' + hex(range.end - 1) : ''}
-                    </code>
+                    <button onClick={() => jump(range.start)}>
+                      <code>
+                        {hex(range.start)}
+                        {range.end - range.start > 1 ? ' – ' + hex(range.end - 1) : ''}
+                      </code>
+                    </button>
                     <span>
                       {number.format(range.end - range.start)}{' '}
                       {range.end - range.start === 1 ? 'byte' : 'bytes'}

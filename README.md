@@ -17,6 +17,10 @@ npm run dev
 
 Open the local URL printed in the terminal. `npm run build` creates the standalone site in `apps/site/dist` and the embeddable bundle in `packages/editor/dist`. `npm run preview` serves an existing build. The static site works at a domain root or a nested path. A first visit on localhost or HTTPS caches the app and demo for offline use.
 
+## Offline workspace
+
+Open `packages/editor/dist/TunerBro.html` after building to run the editor directly from disk. Use **Overview** for file comparison and table discovery, **Hex → Full layout** for synchronized bytes, plots and waveforms, and **Files → Save project** to keep edits and bookmarks together. See the [offline guide](docs/offline.md) for file formats, limits, and verification commands.
+
 ## Definitions
 
 The demo combines ten Tacoma torque tables (gears 2–6, lock-up engaged and converter open) and 28 Ténéré throttle tables (modes 1–4, gears 0–6) in a standalone example image. For your own BIN, open **Definitions** and select a matching XDF, A2L or native JSON file from your device. The converter checks the resulting A2L by importing it again and comparing the native models. The optional address offset translates source addresses into ECU memory addresses.

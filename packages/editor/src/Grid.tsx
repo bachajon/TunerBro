@@ -32,6 +32,7 @@ interface Props {
   compare?: DataView
   other?: MapItem
   otherDelta?: number
+  onOffset?: (n: number) => void
   onAxis: (axis: 'x' | 'y', i: number) => void
 }
 export function Grid({
@@ -45,6 +46,7 @@ export function Grid({
   other = m,
   otherDelta = c.delta,
   onAxis,
+  onOffset,
 }: Props) {
   const s = c.session!,
     cols = m.x.count,
@@ -81,6 +83,7 @@ export function Grid({
       extra.current = multi ? new Set(sel) : new Set()
     }
     end.current = [r, k]
+    onOffset?.(at(r, k))
     const [ar, ac] = anchor.current,
       next = new Set(extra.current)
     for (let a = Math.min(ar, r); a <= Math.max(ar, r); a++)
@@ -96,6 +99,7 @@ export function Grid({
       k = Math.min(cols - 1, cursor.c)
     anchor.current = [r, k]
     end.current = [r, k]
+    onOffset?.(at(r, k))
     extra.current = new Set()
     setSel(new Set([r * cols + k]))
     setEntry('')
@@ -327,6 +331,24 @@ export function Grid({
           <button disabled={!!reason} onClick={() => manual(entry)}>
             Set
           </button>
+          {m.kind === 'table' && (
+            <>
+              <button
+                disabled={!!reason || !entry.trim() || !Number.isFinite(Number(entry))}
+                title="Add the entered amount to the selection"
+                onClick={() => apply('Add ' + entry, (v) => v + Number(entry))}
+              >
+                Add
+              </button>
+              <button
+                disabled={!!reason || !entry.trim() || !Number.isFinite(Number(entry))}
+                title="Multiply selected values by the entered factor"
+                onClick={() => apply('Multiply by ' + entry, (v) => v * Number(entry))}
+              >
+                Multiply
+              </button>
+            </>
+          )}
           {m.kind === 'flag' && (
             <button disabled={!!reason} onClick={() => apply('Toggle flag', (v) => +!v)}>
               Toggle
@@ -408,7 +430,10 @@ export function Grid({
           tabIndex={0}
           ref={table}
           class={'cells' + (wide ? ' wide-grid' : '')}
-          style={{ '--grid-row-height': rowHeight + 'px', width: wide ? (cols + 1) * cellWidth : undefined }}
+          style={{
+            '--grid-row-height': rowHeight + 'px',
+            width: wide ? (cols + 1) * cellWidth : undefined,
+          }}
           role="grid"
           aria-label={m.name}
           aria-rowcount={rows + 1}

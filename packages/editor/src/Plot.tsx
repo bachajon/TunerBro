@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { aligned, comparisonValue, type Mode, type Layer } from './comparison-plot'
+import { useMemo, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Family, MapItem } from '../../core/src'
 import { axisValue, cellOffset, readCell, formatValue } from '../../core/src'
 import type { Controller } from './controller'
@@ -14,6 +15,9 @@ const corners = {
 } as const
 export type PlotCorner = keyof typeof corners
 export interface PlotProps {
+  highlight?: [number, number, number]
+  docked?: boolean
+  reference?: Layer | null
   corner: PlotCorner
   onCorner: (corner: PlotCorner) => void
   expanded: boolean
@@ -27,6 +31,9 @@ export interface PlotProps {
 }
 type Hit = { x: number; y: number; r: number; col: number; m: MapItem; v: number }
 export function Plot({
+  reference,
+  docked,
+  highlight,
   c,
   item,
   plane,
@@ -41,15 +48,28 @@ export function Plot({
   const ref = useRef<HTMLCanvasElement>(null),
     points = useRef<Hit[]>([]),
     drag = useRef<{ x: number; y: number; az: number; el: number; moved: boolean }>()
-  const [requestedMode, setMode] = useState<'surface' | 'curves' | 'overlay'>('surface'),
+  const [requestedMode, setMode] = useState<Mode>('surface'),
     [angle, setAngle] = useState([-0.68, 0.72])
-  const mode = requestedMode === 'overlay' && !family?.overlay ? 'surface' : requestedMode
+  const [mix, blend] = useState(50),
+    [labels, setLabels] = useState(false)
+  const s = c.session!
+  const layer = reference === undefined ? { view: s.opened, item, delta: c.delta } : reference
+  const canCompare = useMemo(
+    () => !!layer && aligned({ view: s.view, item, delta: c.delta }, layer),
+    [item, s, c.delta, c.revision, layer?.view, layer?.item, layer?.delta],
+  )
+  const comparing = !['surface', 'curves', 'overlay'].includes(requestedMode)
+  const mode: Mode =
+    (requestedMode === 'overlay' && !family?.overlay) || (comparing && !canCompare)
+      ? 'surface'
+      : requestedMode
+  const surface = mode !== 'curves' && mode !== 'overlay'
   const [zoom, setZoom] = useState(1),
     contacts = useRef(new Map<number, [number, number]>()),
     pinch = useRef<{ distance: number; zoom: number }>()
   const [hover, setHover] = useState<Hit | null>(null)
   const [minimized, setMinimized] = useState<boolean>()
-  const compact = !expanded && (minimized ?? item.y.count < 3)
+  const compact = !docked && !expanded && (minimized ?? item.y.count < 3)
   const presentation = expanded ? 'expanded' : compact ? 'minimized' : 'preview'
   const panel = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
@@ -113,11 +133,18 @@ export function Plot({
     return () => workspace?.removeEventListener('keydown', escape)
   }, [expanded, onExpand])
 
-  const s = c.session!
-  const heightUnit = item.data.unsupportedEquation ? 'raw' : item.data.unit
-  const heightName = item.data.name ? 'Z · ' + item.data.name : 'Z'
+  const heightUnit =
+    mode === 'percent' ? '%' : item.data.unsupportedEquation ? 'raw' : item.data.unit
+  const heightName =
+    mode === 'percent' || mode === 'delta' || mode === 'magnitude'
+      ? 'Z · Δ'
+      : item.data.name
+        ? 'Z · ' + item.data.name
+        : 'Z'
+  const numberLabel = (value: number) =>
+    mode === 'percent' ? Number(value.toFixed(2)).toString() : formatValue(item.data, value)
   const heightLabel = heightUnit ? heightName + ' (' + heightUnit + ')' : heightName
-  useEffect(() => setHover(null), [item, plane, mode, s])
+  useEffect(() => setHover(null), [item, plane, mode, s, mix, c.revision, layer?.view])
   const reading =
     hover &&
     (hover.m === item || (mode === 'overlay' && family?.members.some((m) => m.item === hover.m)))
@@ -146,8 +173,18 @@ export function Plot({
         )
       const xs = samples(nx),
         ys = samples(ny)
-      const val = (m: MapItem, r: number, k: number) =>
-        readCell(s.view, m, cellOffset(m, r, k, Math.min(plane, (m.z?.count ?? 1) - 1), c.delta))
+      const baseline = (r: number, k: number) =>
+        readCell(layer!.view, layer!.item, cellOffset(layer!.item, r, k, plane, layer!.delta))
+      const val = (m: MapItem, r: number, k: number) => {
+        const current = readCell(
+          s.view,
+          m,
+          cellOffset(m, r, k, Math.min(plane, (m.z?.count ?? 1) - 1), c.delta),
+        )
+        return comparing && canCompare
+          ? comparisonValue(mode, current, baseline(r, k), mix)
+          : current
+      }
       const members =
         mode === 'overlay' && family
           ? family.members
@@ -165,6 +202,13 @@ export function Plot({
         for (const r of samples(m.y.count))
           for (const k of samples(m.x.count)) {
             const v = val(m, r, k)
+            if (mode === 'mesh') {
+              const base = baseline(r, k)
+              if (Number.isFinite(base)) {
+                low = Math.min(low, base)
+                high = Math.max(high, base)
+              }
+            }
             if (Number.isFinite(v)) {
               low = Math.min(low, v)
               high = Math.max(high, v)
@@ -191,8 +235,12 @@ export function Plot({
       points.current = []
       ctx.font = '11px ' + styles.getPropertyValue('--mono').trim()
       ctx.fillStyle = ink
+      if (!Number.isFinite(low)) {
+        ctx.fillText('No finite values for this view', 10, 22)
+        return
+      }
       const axisLabelHeight = w >= 300 ? 20 : 0
-      if (mode === 'surface' && nx > 1 && ny > 1) {
+      if (surface && nx > 1 && ny > 1) {
         const [az, el] = angle,
           sin = Math.sin(az),
           cos = Math.cos(az)
@@ -204,8 +252,10 @@ export function Plot({
         // Start with the rotated floor, then include every peak the renderer draws.
         const halfWidth = Math.abs(cos) + Math.abs(sin)
         const maxY = halfWidth * el * 0.6
-        const axisX = cos < 0 ? 1 : 0, axisY = sin > 0 ? 1 : 0
-        const axisBase = project(axisX, axisY, 0), axisPeak = project(axisX, axisY, 1)
+        const axisX = cos < 0 ? 1 : 0,
+          axisY = sin > 0 ? 1 : 0
+        const axisBase = project(axisX, axisY, 0),
+          axisPeak = project(axisX, axisY, 1)
         let minY = Math.min(-maxY, axisPeak[1])
         const gridPoints = ys.map((r) =>
           xs.map((col) => {
@@ -213,18 +263,28 @@ export function Plot({
               t = norm(v),
               xy = project(col / (nx - 1), r / (ny - 1), t)
             minY = Math.min(minY, xy[1])
+            if (mode === 'mesh')
+              minY = Math.min(
+                minY,
+                project(col / (nx - 1), r / (ny - 1), norm(baseline(r, col)))[1],
+              )
             return { xy, t, r, col, v }
           }),
         )
         const inset = Math.max(4, Math.min(12, h * 0.04))
-        const top = 18 + inset, bottom = h - axisLabelHeight - inset
-        const scale = zoom * Math.min(
-          Math.max(1, w - 2 * inset) / (2 * halfWidth),
-          Math.max(1, bottom - top) / (maxY - minY),
-        )
+        const top = 18 + inset,
+          bottom = h - axisLabelHeight - inset
+        const scale =
+          zoom *
+          Math.min(
+            Math.max(1, w - 2 * inset) / (2 * halfWidth),
+            Math.max(1, bottom - top) / (maxY - minY),
+          )
         const centerY = (minY + maxY) / 2
-        const toCanvas = ([x, y]: [number, number]): [number, number] =>
-          [w / 2 + x * scale, (top + bottom) / 2 + (y - centerY) * scale]
+        const toCanvas = ([x, y]: [number, number]): [number, number] => [
+          w / 2 + x * scale,
+          (top + bottom) / 2 + (y - centerY) * scale,
+        ]
         for (let t = 0; t <= 8; t++) {
           line([toCanvas(project(t / 8, 0, 0)), toCanvas(project(t / 8, 1, 0))], grid)
           line([toCanvas(project(0, t / 8, 0)), toCanvas(project(1, t / 8, 0))], grid)
@@ -232,7 +292,8 @@ export function Plot({
         for (const row of gridPoints) {
           for (const p of row) {
             p.xy = toCanvas(p.xy)
-            points.current.push({ x: p.xy[0], y: p.xy[1], r: p.r, col: p.col, m: item, v: p.v })
+            if (Number.isFinite(p.v))
+              points.current.push({ x: p.xy[0], y: p.xy[1], r: p.r, col: p.col, m: item, v: p.v })
           }
         }
         const strips: { depth: number; pts: number[][]; fill: string }[] = []
@@ -244,6 +305,7 @@ export function Plot({
               gridPoints[r][k],
               gridPoints[r][k - 1],
             ]
+            if (corners.some((p) => !Number.isFinite(p.v))) continue
             const mean = corners.reduce((sum, p) => sum + p.t, 0) / 4
             const fill = classic
               ? yotaSurfaceColor(
@@ -265,15 +327,42 @@ export function Plot({
             classic ? 0.75 : 0.7,
             face.fill,
           )
+        if (mode === 'mesh') {
+          const mesh = ys.map((r) =>
+            xs.map((k) => {
+              const v = baseline(r, k)
+              return Number.isFinite(v)
+                ? toCanvas(project(k / (nx - 1), r / (ny - 1), norm(v)))
+                : undefined
+            }),
+          )
+          ctx.setLineDash([3, 2])
+          mesh.forEach((row, i) =>
+            row.forEach((pt, j) => {
+              if (!pt) return
+              const prev = row[j - 1],
+                above = mesh[i - 1]?.[j]
+              if (prev) line([prev, pt], ink, 1)
+              if (above) line([above, pt], ink, 1)
+            }),
+          )
+          ctx.setLineDash([])
+        }
         const [axisLeft, axisBottom] = toCanvas(axisBase)
         const [, axisTop] = toCanvas(axisPeak)
-        drawHeightAxis(ctx, axisLeft, axisBottom, axisTop, heightLabel, ink, styles.getPropertyValue('--text').trim())
+        drawHeightAxis(
+          ctx,
+          axisLeft,
+          axisBottom,
+          axisTop,
+          heightLabel,
+          ink,
+          styles.getPropertyValue('--text').trim(),
+        )
         ctx.textAlign = 'right'
         ctx.fillStyle = ink
         ctx.fillText(
-          [formatValue(item.data, low) + '–' + formatValue(item.data, high), heightUnit]
-            .filter(Boolean)
-            .join(' '),
+          [numberLabel(low) + '–' + numberLabel(high), heightUnit].filter(Boolean).join(' '),
           w - 10,
           16,
         )
@@ -293,7 +382,7 @@ export function Plot({
             ],
             grid,
           )
-          ctx.fillText(formatValue(item.data, low + ((high - low) * i) / 4), 3, y + 3)
+          ctx.fillText(numberLabel(low + ((high - low) * i) / 4), 3, y + 3)
         }
         const overlayStyles = new Map(
           mode === 'overlay' ? family?.members.map((m) => [m.item.id, m]) : [],
@@ -305,6 +394,7 @@ export function Plot({
               const x = left + (k / Math.max(1, m.x.count - 1)) * (right - left),
                 v = val(m, r, k),
                 y = bottom - norm(v) * (bottom - top)
+              if (!Number.isFinite(v)) return []
               points.current.push({ x, y, r, col: k, m, v })
               return [x, y]
             })
@@ -316,11 +406,45 @@ export function Plot({
             const stroke = classic
               ? yotaSeriesColor(style?.group ?? r, style ? maxGroup + 1 : m.y.count, !!style)
               : heat(tone * 0.75 + 0.15, palette).backgroundColor
-            line(pts, stroke, m === item ? 2 : 1.5)
+            for (let i = 1; i < pts.length; i++)
+              if (pts[i - 1].length && pts[i].length)
+                line([pts[i - 1], pts[i]], stroke, m === item ? 2 : 1.5)
+            if (mode === 'mesh') {
+              ctx.setLineDash([4, 3])
+              const refPts = samples(m.x.count).map((k) => [
+                left + (k / Math.max(1, m.x.count - 1)) * (right - left),
+                bottom - norm(baseline(r, k)) * (bottom - top),
+              ])
+              line(refPts, ink)
+            }
           }
         }
       }
       ctx.setLineDash([])
+      if (labels && expanded) {
+        ctx.font = '10px ' + styles.getPropertyValue('--mono')
+        ctx.textAlign = 'center'
+        ctx.lineWidth = 3
+        ctx.strokeStyle = styles.getPropertyValue('--panel')
+        ctx.fillStyle = styles.getPropertyValue('--text')
+        for (const p of points.current) {
+          const label = numberLabel(p.v)
+          ctx.strokeText(label, p.x, p.y - 3)
+          ctx.fillText(label, p.x, p.y - 3)
+        }
+      }
+      if (highlight) {
+        const p = points.current.find((p) => p.r === highlight[0] && p.col === highlight[1])
+        if (p) {
+          ctx.beginPath()
+          ctx.arc(p.x, p.y, 5, 0, Math.PI * 2)
+          ctx.fillStyle = '#fff'
+          ctx.fill()
+          ctx.strokeStyle = '#132a4c'
+          ctx.lineWidth = 2
+          ctx.stroke()
+        }
+      }
       ctx.fillStyle = ink
       ctx.textAlign = 'center'
       if (w >= 300)
@@ -336,7 +460,30 @@ export function Plot({
     ro.observe(canvas)
     draw()
     return () => ro.disconnect()
-  }, [item, c.delta, c.revision, plane, mode, angle, zoom, palette, c.theme, family, s, compact, heightLabel])
+  }, [
+    item,
+    c.delta,
+    c.revision,
+    plane,
+    mode,
+    angle,
+    zoom,
+    palette,
+    c.theme,
+    family,
+    s,
+    compact,
+    heightLabel,
+    mix,
+    layer?.view,
+    layer?.item,
+    layer?.delta,
+    canCompare,
+    labels,
+    expanded,
+    highlight?.[0],
+    highlight?.[1],
+  ])
   const closest = (e: PointerEvent) => {
     const canvas = ref.current!,
       rect = canvas.getBoundingClientRect(),
@@ -369,14 +516,14 @@ export function Plot({
   }
   function move(e: PointerEvent) {
     if (contacts.current.has(e.pointerId)) contacts.current.set(e.pointerId, [e.clientX, e.clientY])
-    if (pinch.current && mode === 'surface') {
+    if (pinch.current && surface) {
       setZoom(
         Math.max(0.55, Math.min(1.8, (pinch.current.zoom * distance()) / pinch.current.distance)),
       )
       return
     }
     const d = drag.current
-    if (d && mode === 'surface' && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 3) {
+    if (d && surface && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 3) {
       d.moved = true
       setAngle([
         d.az + (e.clientX - d.x) * 0.012,
@@ -403,107 +550,137 @@ export function Plot({
           >
             <option value="surface">Surface</option>
             <option value="curves">Curves</option>
+            <optgroup
+              label={
+                canCompare
+                  ? reference
+                    ? 'Comparison image'
+                    : 'Opened image'
+                  : 'Matching axes and units required'
+              }
+              disabled={!canCompare}
+            >
+              <option value="reference">Reference</option>
+              <option value="mesh">Both</option>
+              <option value="delta">Delta</option>
+              <option value="magnitude">Absolute Δ</option>
+              <option value="percent">Delta %</option>
+              <option value="blend">Blend</option>
+            </optgroup>
             {family?.overlay && <option value="overlay">Overlay</option>}
           </select>
         )}
-        <label
-          key="corner"
-          class="plot-corner"
-          title={expanded ? 'Float plot in a corner' : 'Move plot · ' + corners[corner]}
-        >
-          <svg aria-hidden="true" width="20" height="16" viewBox="0 0 20 16" fill="none">
-            <rect
-              x="1"
-              y="2"
-              width="13"
-              height="12"
-              rx="2"
-              stroke="currentColor"
-              stroke-width="1.25"
-            />
-            <rect
-              x={corner.endsWith('left') ? 3 : 8}
-              y={corner.startsWith('top') ? 4 : 8}
-              width="4"
-              height="4"
-              rx=".6"
-              fill="currentColor"
-            />
-            <path
-              d="m16 7 1.5 2 1.5-2"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <select
-            aria-label="Plot corner"
-            value={expanded ? '' : corner}
-            onChange={(e) => chooseCorner(e.currentTarget)}
+        {expanded && (
+          <button
+            aria-pressed={labels}
+            title="Show values on sampled points"
+            onClick={() => setLabels(!labels)}
           >
-            {expanded && (
-              <option value="" disabled>
-                Float in corner
-              </option>
-            )}
-            {Object.entries(corners).map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          key="fold"
-          ref={fold}
-          type="button"
-          class="plot-fold"
-          aria-label={compact ? 'Show plot preview' : 'Minimize plot preview'}
-          title={compact ? 'Show plot preview' : 'Minimize plot preview'}
-          onClick={togglePreview}
-        >
-          <svg
-            aria-hidden="true"
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-          >
-            <path d={compact ? 'M1.5 12.5h13M2 10l3.4-4 3 2.1L14 2.5' : 'M3 8h10'} />
-          </svg>
-          {compact && 'Map plot'}
-        </button>
-        <button
-          key="expand"
-          ref={toggle}
-          type="button"
-          class="plot-toggle"
-          aria-expanded={expanded}
-          aria-label={expanded ? 'Back to table' : 'Expand map plot'}
-          title={expanded ? 'Back to table' : 'Expand map plot'}
-          onClick={toggleExpansion}
-        >
-          <svg
-            aria-hidden="true"
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-          >
-            <path
-              d={
-                expanded
-                  ? 'M1.5 5.5h4v-4m9 9h-4v4M5 5 1.5 1.5m9.5 9.5 3.5 3.5'
-                  : 'M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4'
-              }
-            />
-          </svg>
-          {expanded && 'Back to table'}
-        </button>
+            Values
+          </button>
+        )}
+        {!docked && (
+          <>
+            <label
+              key="corner"
+              class="plot-corner"
+              title={expanded ? 'Float plot in a corner' : 'Move plot · ' + corners[corner]}
+            >
+              <svg aria-hidden="true" width="20" height="16" viewBox="0 0 20 16" fill="none">
+                <rect
+                  x="1"
+                  y="2"
+                  width="13"
+                  height="12"
+                  rx="2"
+                  stroke="currentColor"
+                  stroke-width="1.25"
+                />
+                <rect
+                  x={corner.endsWith('left') ? 3 : 8}
+                  y={corner.startsWith('top') ? 4 : 8}
+                  width="4"
+                  height="4"
+                  rx=".6"
+                  fill="currentColor"
+                />
+                <path
+                  d="m16 7 1.5 2 1.5-2"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <select
+                aria-label="Plot corner"
+                value={expanded ? '' : corner}
+                onChange={(e) => chooseCorner(e.currentTarget)}
+              >
+                {expanded && (
+                  <option value="" disabled>
+                    Float in corner
+                  </option>
+                )}
+                {Object.entries(corners).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              key="fold"
+              ref={fold}
+              type="button"
+              class="plot-fold"
+              aria-label={compact ? 'Show plot preview' : 'Minimize plot preview'}
+              title={compact ? 'Show plot preview' : 'Minimize plot preview'}
+              onClick={togglePreview}
+            >
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <path d={compact ? 'M1.5 12.5h13M2 10l3.4-4 3 2.1L14 2.5' : 'M3 8h10'} />
+              </svg>
+              {compact && 'Map plot'}
+            </button>
+            <button
+              key="expand"
+              ref={toggle}
+              type="button"
+              class="plot-toggle"
+              aria-expanded={expanded}
+              aria-label={expanded ? 'Back to table' : 'Expand map plot'}
+              title={expanded ? 'Back to table' : 'Expand map plot'}
+              onClick={toggleExpansion}
+            >
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              >
+                <path
+                  d={
+                    expanded
+                      ? 'M1.5 5.5h4v-4m9 9h-4v4M5 5 1.5 1.5m9.5 9.5 3.5 3.5'
+                      : 'M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4'
+                  }
+                />
+              </svg>
+              {expanded && 'Back to table'}
+            </button>
+          </>
+        )}
       </header>
       <canvas
         ref={ref}
@@ -523,17 +700,39 @@ export function Plot({
         }}
       />
       <div class="plot-readout">
+        {mode === 'blend' && (
+          <label class="tb-blend">
+            Reference{' '}
+            <input
+              aria-label="Current weight"
+              type="range"
+              value={mix}
+              min={0}
+              max={100}
+              onInput={(e) => blend(+e.currentTarget.value)}
+            />{' '}
+            {mix}% current
+          </label>
+        )}
         {reading
-          ? formatValue(reading.m.data, reading.v) +
+          ? (mode === 'percent' ? numberLabel(reading.v) : formatValue(reading.m.data, reading.v)) +
             ' ' +
-            (reading.m.data.unsupportedEquation ? '' : (reading.m.data.unit ?? '')) +
+            (mode === 'percent'
+              ? '%'
+              : reading.m.data.unsupportedEquation
+                ? ''
+                : (reading.m.data.unit ?? '')) +
             ' · X ' +
             formatValue(reading.m.x, axisValue(s.view, reading.m.x, reading.col, c.delta)) +
             ' · Y ' +
             formatValue(reading.m.y, axisValue(s.view, reading.m.y, reading.r, c.delta))
-          : mode === 'surface'
-            ? 'Drag to rotate · Pinch-zoom'
-            : 'Click to select a cell'}
+          : mode === 'percent'
+            ? 'Zero reference values omitted'
+            : mode === 'mesh'
+              ? 'Dashed reference · Solid current'
+              : surface
+                ? 'Drag to rotate · Pinch-zoom'
+                : 'Click to select a cell'}
       </div>
     </section>
   )
