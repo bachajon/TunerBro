@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { offline } from './assets'
+import { assetUrl, offline } from './assets'
 import { h, render } from 'preact'
 import { startTour } from './live-demo'
 import { App } from './App'
@@ -23,7 +23,7 @@ export function mountTuneEditor(el: HTMLElement, options: TuneOptions = {}) {
   } else {
     const link = document.createElement('link')
     link.rel = 'stylesheet'
-    link.href = new URL('editor.css', base).href
+    link.href = assetUrl('editor.css', base).href
     root.append(link)
   }
   root.append(content)
@@ -31,7 +31,7 @@ export function mountTuneEditor(el: HTMLElement, options: TuneOptions = {}) {
   if (toolbarRoot) {
     const sheet = document.createElement('link')
     sheet.rel = 'stylesheet'
-    sheet.href = new URL('flash-shell.css', base).href
+    sheet.href = assetUrl('flash-shell.css', base).href
     toolbarRoot.append(sheet)
     el.append(toolbarRoot)
   }

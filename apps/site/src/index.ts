@@ -6,5 +6,5 @@ mountTuneEditor(document.getElementById('app')!, {
 })
 if ('serviceWorker' in navigator)
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('./sw.js').catch(console.error)
+    void navigator.serviceWorker.register('./sw.js?v=__TUNERBRO_VERSION__').catch(console.error)
   })

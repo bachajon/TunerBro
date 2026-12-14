@@ -121,7 +121,7 @@ await build({
       name: 'built-editor',
       setup(b) {
         b.onResolve({ filter: /packages\/editor\/src\/index$/ }, () => ({
-          path: './embed/editor.js',
+          path: './embed/editor.js?v=__TUNERBRO_VERSION__',
           external: true,
         }))
       },
@@ -162,13 +162,44 @@ for (const file of files
   paths.push(url)
 }
 const version = digest.digest('hex').slice(0, 16)
+// Use one release ID for all dependencies, including the first visit before
+// the service worker takes control. Keep the public embed filenames stable.
+for (const file of ['index.html', 'site.js']) {
+  const path = join(site, file)
+  const template = await readFile(path, 'utf8')
+  await writeFile(path, template.replaceAll('__TUNERBRO_VERSION__', version))
+}
 await writeFile(
   site + '/sw.js',
   `// SPDX-License-Identifier: AGPL-3.0-or-later
-const prefix='tunerbro:'+self.registration.scope+':',cacheName=prefix+'${version}'
-self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(cacheName);await c.addAll(${JSON.stringify(paths)}.map(path => new Request(path, {cache: 'reload'})));await self.skipWaiting()})()))
+const prefix='tunerbro:'+self.registration.scope+':',version='${version}',cacheName=prefix+version
+const paths = ${JSON.stringify(paths)}
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+  const cache = await caches.open(cacheName)
+  await cache.addAll(paths.map(path => new Request(path+'?v='+version, {cache: 'reload'})))
+  await self.skipWaiting()
+})()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheName)await caches.delete(key);await self.clients.claim()})()))
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;e.respondWith((async()=>{const c=await caches.open(cacheName);return (await c.match(e.request))||(e.request.mode==='navigate'&&new URL(e.request.url).pathname.endsWith('/')&&await c.match(new URL('index.html',e.request.url)))||fetch(e.request)})())})
+self.addEventListener('fetch', e => {
+  const request = e.request
+  if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return
+  e.respondWith((async () => {
+    const url = new URL(request.url)
+    const navigation = request.mode === 'navigate'
+    if (navigation && url.pathname.endsWith('/')) url.pathname += 'index.html'
+    // Check the entry page for a new release, with the complete installed
+    // application available when the network is down.
+    if (navigation && url.href.split('?')[0] === self.registration.scope+'index.html') {
+      try {
+        const page = await fetch(request, {cache: 'no-cache'})
+        if (page.ok) return page
+      } catch {}
+    }
+    if (navigation || !url.search) url.search = '?v='+version
+    const cache = await caches.open(cacheName)
+    return (await cache.match(url)) || fetch(request)
+  })())
+})
 `,
 )
 let total = 0

@@ -2,6 +2,26 @@
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 
+test('the hosted app loads one release of the editor, styles and workers', async ({ page }) => {
+  const urls: URL[] = []
+  page.on('request', (request) => {
+    urls.push(new URL(request.url()))
+  })
+  await page.goto('/pages/tunerbro/')
+  await expect(page.getByRole('button', { name: 'Open BIN with definition' })).toBeVisible()
+  const worker = page.waitForEvent('worker')
+  await page.getByRole('tab', { name: 'Hex + waveform' }).click()
+  const registration = await page.evaluate(
+    async () => (await navigator.serviceWorker.ready).active!.scriptURL,
+  )
+  const version = new URL(registration).search
+  expect(version).toMatch(/^\?v=[a-f0-9]{16}$/)
+  expect(new URL((await worker).url()).search).toBe(version)
+  for (const path of ['site.js', 'embed/editor.js', 'embed/editor.css']) {
+    expect(urls.find((url) => url.pathname === '/pages/tunerbro/' + path)?.search).toBe(version)
+  }
+})
+
 test('review a changed byte in full layout, save, reopen and undo offline', async ({
   page,
   context,
@@ -35,13 +55,11 @@ test('review a changed byte in full layout, save, reopen and undo offline', asyn
   const project = await download
   expect(project.suggestedFilename()).toMatch(/\.tbr$/)
   page.once('dialog', (d) => d.accept())
-  await page
-    .getByLabel('Open calibration image')
-    .setInputFiles({
-      name: 'session.tbr',
-      mimeType: 'application/octet-stream',
-      buffer: await readFile((await project.path())!),
-    })
+  await page.getByLabel('Open calibration image').setInputFiles({
+    name: 'session.tbr',
+    mimeType: 'application/octet-stream',
+    buffer: await readFile((await project.path())!),
+  })
   await expect(page.locator('.activity')).toContainText('Opened')
   await page.getByRole('tab', { name: 'Hex + waveform', exact: true }).click()
   await page.getByRole('button', { name: /Bookmarks/ }).click()
