@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { analysisWorker, offline } from './assets'
+import type { WorkerRequest } from './worker'
 import { EditSession, checkItem, matchesA2lEpk, detectPlatform } from '../../core/src'
 import type { DefinitionIncludes } from './a2l-file'
 import type { DefinitionPack, Detection, MapItem, Platform, Span } from '../../core/src'
-export const PRODUCT_NAME = 'tunerbro'
+export const PRODUCT_NAME = 'TunerBro'
 export type Theme = 'system' | 'light' | 'dark'
 export interface HostImage {
   name: string
@@ -21,7 +23,7 @@ export interface HostPatch {
 }
 export interface TuneOptions {
   assetsUrl?: string
-  /** Show the standalone site's integration guide and example on its landing page. */
+  /** Show the standalone landing page with an editable demonstration session. */
   standalone?: boolean
   theme?: Theme
   hostName?: string
@@ -58,9 +60,11 @@ export class Controller {
   name = ''
   hostDefinition?: { file: File; pack: DefinitionPack; delta: number }
   isDemo = false
+  preview = false
   clipboard?: number[][]
   pack: DefinitionPack = { version: 1, name: 'No definition', items: [] }
   found: MapItem[] = []
+  base?: number
   delta = 0
   d?: Detection
   busy = ''
@@ -106,9 +110,19 @@ export class Controller {
     this.emit('error', this.message)
     this.draw()
   }
-  async work<T>(request: unknown, progress?: (n: number) => void): Promise<T> {
+  async work<T>(request: WorkerRequest, progress?: (n: number) => void): Promise<T> {
     if (this.disposed) throw Error('Editor closed')
-    const worker = new Worker(new URL('worker.js', this.assets), { type: 'module' })
+    // WebKit's file:// blob workers can fail to read a cloned File. Transfer the
+    // XDF/JSON buffer from the picker and keep parsing in the worker.
+    const transfer: Transferable[] = []
+    if (offline && request.kind === 'parse' && !/\.a2l$/i.test(request.file.name)) {
+      const token = this.epoch
+      const source = await request.file.arrayBuffer()
+      if (token !== this.epoch || this.disposed) throw Error('Operation cancelled')
+      request = { ...request, source }
+      transfer.push(source)
+    }
+    const worker = analysisWorker(this.assets)
     const items: MapItem[] = []
     return new Promise((resolve, reject) => {
       const close = () => {
@@ -136,7 +150,7 @@ export class Controller {
         close()
         reject(new Error(e.message || 'Editor worker failed'))
       }
-      worker.postMessage(request)
+      worker.postMessage(request, transfer)
     })
   }
   cancel() {
@@ -147,7 +161,17 @@ export class Controller {
     this.busy = ''
     this.draw()
   }
-  async open(name: string, input: Uint8Array | ArrayBuffer, initialPack?: DefinitionPack) {
+  async open(
+    name: string,
+    input: Uint8Array | ArrayBuffer,
+    initialPack?: DefinitionPack,
+    restore?: {
+      base?: number
+      delta?: number
+      demo?: boolean
+      edits?: import('../../core/src').Span[]
+    },
+  ) {
     this.cancel()
     const token = this.epoch
     this.busy = 'Reading image'
@@ -163,7 +187,7 @@ export class Controller {
       if (token !== this.epoch) return false
       const custom = this.options.platforms ? detectPlatform(bytes, this.options.platforms) : null
       const d = this.options.platforms ? custom?.detection : result.d
-      let delta = d?.definitionOffset ?? 0
+      let delta = restore?.delta ?? d?.definitionOffset ?? 0
       const found = this.options.platforms ? [] : result.found
       let selected: DefinitionPack = initialPack ?? {
         version: 1,
@@ -231,11 +255,15 @@ export class Controller {
         if (token !== this.epoch) return false
       }
       this.validate(selected, bytes.length, delta)
+      const next = new EditSession(bytes)
+      if (restore?.edits) next.commit('Restore project edits', restore.edits)
       this.definitionDirty = false
       this.comparedRevision = -1
-      this.session = new EditSession(bytes)
+      this.preview = false
+      this.session = next
+      this.base = restore?.base
       this.hostDefinition = hostDefinition
-      this.isDemo = !!initialPack
+      this.isDemo = restore?.demo ?? !!initialPack
       this.savedBytes = undefined
       this.revision = 0
       this.savedRevision = 0
@@ -243,10 +271,10 @@ export class Controller {
       this.d = d
       this.delta = delta
       this.found = found
-      this.pack = this.merge(selected)
+      this.pack = restore?.edits ? selected : this.merge(selected)
       this.log([...(this.pack.diagnostics ?? []), 'Opened ' + name].join(' · '))
       this.emit('change', { type: 'open', name })
-      this.emit('dirty', false)
+      this.emit('dirty', this.unsaved)
       return true
     } finally {
       if (token === this.epoch) {
@@ -299,6 +327,8 @@ export class Controller {
     return { ...p, items: [...p.items, ...found] }
   }
   async loadDefinition(file: File, includes?: DefinitionIncludes, requestedDelta?: number) {
+    if (requestedDelta === undefined && this.base !== undefined && /\.a2l$/i.test(file.name))
+      requestedDelta = -this.base
     const delta = requestedDelta ?? this.d?.definitionOffset ?? 0
     if (!this.session) throw Error('Open an image first')
     this.cancel()

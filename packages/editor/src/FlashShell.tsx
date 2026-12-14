@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useRef } from 'preact/hooks'
-import type { Controller } from './controller'
+import { PRODUCT_NAME, type Controller } from './controller'
 
 export const sections = {
   maps: 'Maps',
+  overview: 'Overview',
   constants: 'Constants',
   hex: 'Hex',
   changes: 'Diffs',
@@ -20,7 +21,7 @@ export function Credit() {
       target="_blank"
       rel="noopener noreferrer"
     >
-      powered by tunerbro
+      powered by {PRODUCT_NAME}
     </a>
   )
 }

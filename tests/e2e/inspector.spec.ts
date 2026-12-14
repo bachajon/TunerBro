@@ -17,7 +17,7 @@ test('maps the final bytes of an 8 MiB image and navigates between the map and h
     mimeType: 'application/octet-stream',
     buffer: bytes
   })
-  await page.getByRole('tab', { name: 'Hex', exact: true }).click()
+  await page.getByRole('tab', { name: 'Hex + waveform', exact: true }).click()
   const inspector = page.getByRole('grid', { name: 'Image bytes' })
   await page.getByLabel('Go to file offset').fill('7FFFFC')
   await page.getByRole('button', { name: 'Go', exact: true }).click()
@@ -33,7 +33,7 @@ test('maps the final bytes of an 8 MiB image and navigates between the map and h
   const table = page.getByRole('grid', { name: 'Tail words' })
   await expect(table.locator('td[data-c="0"]')).toHaveText('4660')
   await expect(table.locator('td[data-c="1"]')).toHaveText('22136')
-  await page.getByRole('tab', { name: 'Hex', exact: true }).click()
+  await page.getByRole('tab', { name: 'Hex + waveform', exact: true }).click()
   await expect(inspector.locator('[data-byte="8388604"]')).toHaveAttribute('data-role', 'data')
   await page.getByRole('button', { name: 'Open map' }).click()
   await expect(table).toBeVisible()

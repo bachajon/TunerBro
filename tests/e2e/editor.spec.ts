@@ -199,7 +199,7 @@ test('navigates between hex and map views and keeps the mobile editor within the
   await expect(page.getByRole('grid')).toHaveAttribute('aria-label', first.name)
 })
 
-test('opens the 17×17 torque demo directly from the empty landing page', async ({ page }) => {
+test('expands the live 17×17 torque demo without a file picker', async ({ page }) => {
   let fileChoosers = 0
   page.on('filechooser', () => { fileChoosers++ })
   await page.addInitScript(() => {
@@ -211,7 +211,7 @@ test('opens the 17×17 torque demo directly from the empty landing page', async 
     })
   })
   await page.goto('/')
-  await expect(page.getByRole('grid')).toHaveCount(0)
+  await expect(page.locator('.live-editor .cells td.edited')).toHaveCount(12)
   const open = page.getByRole('button', { name:'Open demo', exact:true })
   await expect(open).toHaveCount(1)
   await open.click()

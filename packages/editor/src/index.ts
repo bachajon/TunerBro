@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { offline } from './assets'
 import { h, render } from 'preact'
+import { startTour } from './live-demo'
 import { App } from './App'
 import { Controller, type TuneOptions, type EventName } from './controller'
 export { PRODUCT_NAME } from './controller'
@@ -13,11 +15,18 @@ export function mountTuneEditor(el: HTMLElement, options: TuneOptions = {}) {
   const base = new URL(options.assetsUrl ?? bundledBase, document.baseURI).href.replace(/\/?$/, '/')
   const shell = document.createElement('div'),
     root = shell.attachShadow({ mode: 'open' }),
-    link = document.createElement('link'),
     content = document.createElement('div')
-  link.rel = 'stylesheet'
-  link.href = new URL('editor.css', base).href
-  root.append(link, content)
+  if (offline) {
+    const style = document.createElement('style')
+    style.textContent = offline.css
+    root.append(style)
+  } else {
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = new URL('editor.css', base).href
+    root.append(link)
+  }
+  root.append(content)
   const toolbarRoot = options.flashShell ? document.createElement('div') : undefined
   if (toolbarRoot) {
     const sheet = document.createElement('link')
@@ -28,6 +37,7 @@ export function mountTuneEditor(el: HTMLElement, options: TuneOptions = {}) {
   }
   el.append(shell)
   const c = new Controller(options, base)
+  if (options.standalone && !toolbarRoot) startTour(c)
   render(h(App, { c, toolbarRoot }), content)
   const report = async <T>(task: Promise<T>) => {
     try {

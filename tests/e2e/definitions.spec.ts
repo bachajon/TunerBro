@@ -56,6 +56,7 @@ test('cancels a large A2L import and keeps the current map available for editing
   await cancel.click()
   await expect(page.getByRole('button',{name:'Cancel',exact:true})).toHaveCount(0)
   await expect(grid).toBeVisible()
+  await grid.getByRole('gridcell').first().click()
   await grid.press('+')
   await expect(grid.getByRole('gridcell').first()).toHaveClass(/edited/)
   await expect(page.getByRole('button',{name:/Undo/})).toBeEnabled()

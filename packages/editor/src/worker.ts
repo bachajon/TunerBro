@@ -13,7 +13,16 @@ import type { DefinitionPack, Detection } from '../../core/src'
 import { decodeA2lFile, prepareA2lIncludes, type DefinitionIncludes } from './a2l-file'
 import { buildChanges, type ChangeRequest } from './changes-engine'
 
-type Request =
+import { analyze, type AnalysisRequest } from './analysis'
+import { discover, type ScanRequest } from './discovery'
+import { readImage } from './image-formats'
+import { traces, type WaveRequest } from './waveform'
+let waveData: Uint8Array[] = []
+export type WorkerRequest =
+  | WaveRequest
+  | AnalysisRequest
+  | ScanRequest
+  | { kind: 'image'; file: File }
   | ChangeRequest
   | { kind: 'open'; bytes: Uint8Array }
   | {
@@ -21,6 +30,7 @@ type Request =
       streamResult?: boolean
       autoMap?: boolean
       file: File
+      source?: ArrayBuffer
       includes?: DefinitionIncludes
       bytes: Uint8Array
       delta: number
@@ -29,7 +39,14 @@ type Request =
   | { kind: 'scan'; bytes: Uint8Array; calibrationId?: string }
   | { kind: 'write'; format: 'xdf' | 'a2l' | 'json'; pack: DefinitionPack; addressOffset: number }
 
-async function execute(req: Request) {
+async function execute(req: WorkerRequest) {
+  if (req.kind === 'wave') {
+    if (req.images) waveData = req.images
+    return { seq: req.seq, ...traces(waveData, req) }
+  }
+  if (req.kind === 'overview') return analyze(req)
+  if (req.kind === 'discover') return discover(req)
+  if (req.kind === 'image') return readImage(req.file)
   if (req.kind === 'changes') return buildChanges(req)
   if (req.kind === 'scan') return scan(req.bytes, req.calibrationId)
   if (req.kind === 'open') {
@@ -54,9 +71,12 @@ async function execute(req: Request) {
       })
       parsed.recommendedFileOffset ??= fileOffset
       pack = parsed
-    } else if (/\.json$/i.test(req.file.name)) pack = parseDefinitionJson(await req.file.text())
-    else {
-      pack = parseXdf(new Uint8Array(await req.file.arrayBuffer()))
+    } else if (/\.json$/i.test(req.file.name)) {
+      pack = parseDefinitionJson(
+        req.source ? new TextDecoder().decode(req.source) : await req.file.text(),
+      )
+    } else {
+      pack = parseXdf(new Uint8Array(req.source ?? (await req.file.arrayBuffer())))
       if (req.detection?.platformId.startsWith('toyota')) {
         const refusal = checkToyotaLayout(pack, req.bytes)
         if (refusal) (pack.diagnostics ??= []).push(refusal)
@@ -72,7 +92,7 @@ async function execute(req: Request) {
     }
   }
 }
-self.onmessage = async ({ data }: { data: Request }) => {
+self.onmessage = async ({ data }: { data: WorkerRequest }) => {
   try {
     const result = await execute(data)
     if (

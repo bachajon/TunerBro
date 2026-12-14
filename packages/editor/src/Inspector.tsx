@@ -2,34 +2,68 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { JSX } from 'preact'
 import type { Axis, Format, MapItem } from '../../core/src/model'
-import { checkItem } from '../../core/src/values'
+import { Plot } from './Plot'
+import { checkItem, cellOffset, dataView, readCell } from '../../core/src/values'
 import { hexRegions, visibleOwners } from './hex-regions'
 import type { Controller } from './controller'
 
+import { HexExtras } from './HexExtras'
+import type { WaveMemory } from './WavePanel'
+import { cellAt, type Mark, type Reference } from './local-tools'
+
 const hex = (n: number) => '0x' + n.toString(16).toUpperCase()
 const digits = Array.from({ length: 256 }, (_, n) => n.toString(16).toUpperCase().padStart(2, '0'))
-const rowHeight = 28
 
 interface HexProps {
+  wave: WaveMemory
+  layout: string
+  setLayout: (v: string) => void
+  paired: boolean
+  pair: (v: boolean) => void
+  comparison?: Reference
+  offset?: number
+  onOffset: (n: number) => void
+  marks: Mark[]
+  onMarks: (m: Mark[]) => void
   c: Controller
   item?: MapItem
-  onSelect: (m: MapItem) => void
+  onSelect: (m: MapItem, r?: number, col?: number, plane?: number) => void
   onMap: (offset: number, length: number) => void
 }
 
-export function HexInspector({ c, item, onSelect, onMap }: HexProps) {
+export function HexInspector({
+  wave,
+  c,
+  item,
+  onSelect,
+  onMap,
+  layout,
+  setLayout,
+  paired,
+  pair,
+  comparison,
+  offset: initial,
+  onOffset,
+  marks,
+  onMarks,
+}: HexProps) {
   const id = useId()
   const box = useRef<HTMLDivElement>(null)
   const anchor = useRef(0)
   const dragging = useRef(false)
   const [bounds, setBounds] = useState({ width: 800, height: 400 })
   const [scroll, setScroll] = useState(0)
-  const [selection, setSelection] = useState<[number, number] | null>(null)
+  const [selection, setSelection] = useState<[number, number] | null>(() => {
+    const address = initial ?? (item ? item.data.offset + c.delta : 0)
+    return [address, address]
+  })
   const [goto, setGoto] = useState('')
   const [error, setError] = useState('')
   const session = c.session
   const length = session?.bytes.length ?? 0
-  const cols = bounds.width < 590 ? 8 : 16
+  const cols = paired || bounds.width < 590 ? 8 : 16
+  const stacked = paired && bounds.width < 600
+  const rowHeight = stacked ? 52 : 28
   const total = Math.ceil(length / cols)
   // Browsers cap the pixel height of a single element. Scale its scrollbar
   // while keeping every rendered byte row its natural height.
@@ -47,9 +81,10 @@ export function HexInspector({ c, item, onSelect, onMap }: HexProps) {
   const owners = useMemo(() => visibleOwners(regions, start, end), [regions, start, end])
   const lo = selection ? Math.min(...selection) : -1
   const hi = selection ? Math.max(...selection) : -1
+  const active = selection?.[1] ?? -1
   const selectedOwner = useMemo(
-    () => (lo < 0 ? undefined : visibleOwners(regions, lo, lo + 1)[0]),
-    [regions, lo],
+    () => (active < 0 ? undefined : visibleOwners(regions, active, active + 1)[0]),
+    [regions, active],
   )
 
   useLayoutEffect(() => {
@@ -75,13 +110,18 @@ export function HexInspector({ c, item, onSelect, onMap }: HexProps) {
     if (n < 0) return
     if (!extend) anchor.current = n
     setSelection([anchor.current, n])
+    onOffset(n)
     setError('')
   }
   useLayoutEffect(() => {
-    const address = item ? item.data.offset + c.delta : 0
+    const address = initial ?? (item ? item.data.offset + c.delta : 0)
     select(address)
     reveal(address)
-  }, [session, item?.id, item?.data.offset, c.delta, cols])
+  }, [session, item?.id, item?.data.offset, c.delta])
+  // Resizing or switching reference layouts must not collapse a selected range.
+  useLayoutEffect(() => {
+    if (active >= 0) reveal(active)
+  }, [cols, rowHeight, bounds.height])
   useEffect(() => {
     const up = () => {
       dragging.current = false
@@ -95,6 +135,11 @@ export function HexInspector({ c, item, onSelect, onMap }: HexProps) {
   }, [])
   if (!session) return null
 
+  function openCell(m: MapItem, at: number) {
+    const p = cellAt(m, at, c.delta)
+    if (p) onSelect(m, ...p)
+    else onSelect(m)
+  }
   function go(e: Event) {
     e.preventDefault()
     const text = goto.trim().replace(/^0x/i, '')
@@ -127,7 +172,7 @@ export function HexInspector({ c, item, onSelect, onMap }: HexProps) {
       setSelection(null)
       return
     } else if (e.key === 'Enter' && selectedOwner) {
-      onSelect(selectedOwner.item)
+      openCell(selectedOwner.item, active)
       return
     } else return
     e.preventDefault()
@@ -138,10 +183,51 @@ export function HexInspector({ c, item, onSelect, onMap }: HexProps) {
   const cursor = selection?.[1]
   const mouseOffset = (target: EventTarget | null) =>
     target instanceof Element ? target.closest<HTMLElement>('[data-byte]')?.dataset.byte : undefined
+  const reference = comparison?.data ?? session.original
   const bytes = session.bytes
   const v = session.view
+  const owner = selectedOwner?.item,
+    pos = owner && cellAt(owner, active, c.delta)
+  const [r, k, z] = pos ?? [0, 0, 0]
+  const peers = comparison?.items?.filter((m) => m.name === owner?.name)
+  const peer = peers
+    ? peers.length === 1 && c.pack.items.filter((m) => m.name === owner?.name).length === 1
+      ? peers[0]
+      : undefined
+    : owner
+  const otherDelta = comparison?.delta ?? c.delta
+  let layer
+  if (peer)
+    try {
+      checkItem(peer, reference.length, otherDelta)
+      layer = { item: peer, view: dataView(reference), delta: otherDelta }
+    } catch {
+      /* Byte comparison remains available for incompatible layouts. */
+    }
+  const split = layout === 'split' || layout === 'full'
+  const below = layout === 'bottom' || layout === 'full'
+  const value = owner && pos ? readCell(v, owner, cellOffset(owner, r, k, z, c.delta)) : undefined
+  const old =
+    layer &&
+    peer &&
+    pos &&
+    peer.data.unit === owner?.data.unit &&
+    r < peer.y.count &&
+    k < peer.x.count &&
+    z < (peer.z?.count ?? 1)
+      ? readCell(layer.view, peer, cellOffset(peer, r, k, z, otherDelta))
+      : undefined
+  const detail =
+    value !== undefined
+      ? ' · ' +
+        Number(value.toFixed(4)) +
+        ' ' +
+        (owner?.data.unit ?? '') +
+        (old === undefined ? '' : ' · Δ ' + Number((value - old).toFixed(4)))
+      : ''
+
   return (
-    <section class="tb-inspector" aria-label="Hex inspector">
+    <section class="tb-inspector" data-layout={layout} aria-label="Hex inspector">
       <div class="tb-inspect-tools">
         <form onSubmit={go}>
           <label>
@@ -156,11 +242,21 @@ export function HexInspector({ c, item, onSelect, onMap }: HexProps) {
           </label>
           <button type="submit">Go</button>
         </form>
+        <select
+          aria-label="Inspector layout"
+          value={layout}
+          onChange={(e) => setLayout(e.currentTarget.value)}
+        >
+          <option value="standard">Hex</option>
+          <option value="split">Hex + 3D</option>
+          <option value="bottom">Hex + waveform</option>
+          <option value="full">Full layout</option>
+        </select>
         <button type="button" disabled={lo < 0} onClick={() => onMap(lo, hi - lo + 1)}>
           Map selection
         </button>
         {selectedOwner && (
-          <button type="button" onClick={() => onSelect(selectedOwner.item)}>
+          <button type="button" onClick={() => openCell(selectedOwner.item, active)}>
             Open map
           </button>
         )}
@@ -170,90 +266,173 @@ export function HexInspector({ c, item, onSelect, onMap }: HexProps) {
           {error}
         </div>
       )}
+      <HexExtras
+        wave={wave}
+        detail={detail}
+        below={below}
+        showWaveform={() => setLayout(split ? 'full' : 'bottom')}
+        c={c}
+        comparison={comparison}
+        at={cursor ?? 0}
+        lo={lo}
+        hi={hi}
+        owner={selectedOwner?.item}
+        marks={marks}
+        onMarks={onMarks}
+        paired={paired}
+        pair={() => pair(!paired)}
+        go={(n, end) => {
+          select(n)
+          if (end !== undefined) select(end, true)
+          reveal(n)
+        }}
+      />
       <div class="tb-hex-legend">
         <span data-role="header">Header</span>
         <span data-role="axis">Axis</span>
         <span data-role="data">Values</span>
         <span data-role="edit">Edited</span>
       </div>
-      <div
-        class="tb-hex-scroll"
-        ref={box}
-        role="grid"
-        tabIndex={0}
-        aria-label="Image bytes"
-        aria-rowcount={total}
-        aria-colcount={cols}
-        aria-multiselectable="true"
-        aria-activedescendant={
-          cursor !== undefined && cursor >= start && cursor < end ? id + '-' + cursor : undefined
-        }
-        onScroll={(e) => setScroll(e.currentTarget.scrollTop)}
-        onKeyDown={key}
-        onPointerDown={(e) => {
-          const at = mouseOffset(e.target)
-          if (e.button !== 0 || at === undefined) return
-          dragging.current = true
-          select(Number(at), e.shiftKey)
-          box.current?.focus({ preventScroll: true })
-          if (e.pointerType === 'mouse') e.preventDefault()
-        }}
-        onPointerMove={(e) => {
-          const at = mouseOffset(e.target)
-          if (dragging.current && at !== undefined && Number(at) !== selection?.[1])
-            select(Number(at), true)
-        }}
-        onDblClick={(e) => {
-          const at = mouseOffset(e.target)
-          const owner = at === undefined ? undefined : owners[Number(at) - start]
-          if (owner) onSelect(owner.item)
-        }}
-      >
-        <div class="tb-hex-spacer" style={{ height: spacerHeight }}>
-          <div
-            class="tb-hex-rows"
-            style={{ top: scroll + first * rowHeight - logicalScroll, '--hx-cols': cols }}
-          >
-            {Array.from({ length: Math.max(0, last - first) }, (_, i) => {
-              const address = (first + i) * cols
-              const row = bytes.subarray(address, Math.min(address + cols, length))
-              return (
-                <div role="row" aria-rowindex={first + i + 1} class="tb-hex-row" key={address}>
-                  <span aria-hidden="true" class="tb-hex-address">
-                    {address.toString(16).toUpperCase().padStart(6, '0')}
-                  </span>
-                  {Array.from(row, (value, k) => {
-                    const at = address + k,
-                      owner = owners[at - start]
-                    return (
-                      <span
-                        role="gridcell"
-                        aria-colindex={k + 1}
-                        aria-selected={at >= lo && at <= hi}
-                        id={id + '-' + at}
-                        key={at}
-                        data-byte={at}
-                        title={
-                          hex(at) + (owner ? ' · ' + owner.item.name + ' · ' + owner.role : '')
-                        }
-                        data-role={owner?.role}
-                        data-edited={bytes[at] !== session.original[at] || undefined}
-                        data-current={(!!item && owner?.item.id === item.id) || undefined}
-                      >
-                        {digits[value]}
+      <div class={split ? 'tb-split' : 'tb-single'}>
+        <div
+          class={paired ? 'tb-hex-scroll tb-paired' : 'tb-hex-scroll'}
+          data-stacked={stacked || undefined}
+          ref={box}
+          role="grid"
+          tabIndex={0}
+          aria-label="Image bytes"
+          aria-rowcount={total}
+          aria-colcount={cols}
+          aria-multiselectable="true"
+          aria-activedescendant={
+            cursor !== undefined && cursor >= start && cursor < end ? id + '-' + cursor : undefined
+          }
+          onScroll={(e) => setScroll(e.currentTarget.scrollTop)}
+          onKeyDown={key}
+          onPointerDown={(e) => {
+            const at = mouseOffset(e.target)
+            if (e.button !== 0 || at === undefined) return
+            dragging.current = true
+            select(Number(at), e.shiftKey)
+            box.current?.focus({ preventScroll: true })
+            if (e.pointerType === 'mouse') e.preventDefault()
+          }}
+          onPointerMove={(e) => {
+            const at = mouseOffset(e.target)
+            if (dragging.current && at !== undefined && Number(at) !== selection?.[1])
+              select(Number(at), true)
+          }}
+          onDblClick={(e) => {
+            const at = mouseOffset(e.target)
+            const owner = at === undefined ? undefined : owners[Number(at) - start]
+            if (owner) openCell(owner.item, Number(at))
+          }}
+        >
+          <div class="tb-hex-spacer" style={{ height: spacerHeight }}>
+            <div
+              class="tb-hex-rows"
+              style={{
+                top: scroll + first * rowHeight - logicalScroll,
+                '--hx-cols': cols,
+                '--hx-height': rowHeight + 'px',
+              }}
+            >
+              {Array.from({ length: Math.max(0, last - first) }, (_, i) => {
+                const address = (first + i) * cols
+                const row = bytes.subarray(address, Math.min(address + cols, length))
+                return (
+                  <div role="row" aria-rowindex={first + i + 1} class="tb-hex-row" key={address}>
+                    <span aria-hidden="true" class="tb-hex-address">
+                      {address.toString(16).toUpperCase().padStart(6, '0')}
+                    </span>
+                    {Array.from(row, (value, k) => {
+                      const at = address + k,
+                        owner = owners[at - start]
+                      return (
+                        <span
+                          role="gridcell"
+                          aria-colindex={k + 1}
+                          aria-selected={at >= lo && at <= hi}
+                          id={id + '-' + at}
+                          key={at}
+                          data-byte={at}
+                          title={
+                            hex(at) + (owner ? ' · ' + owner.item.name + ' · ' + owner.role : '')
+                          }
+                          data-diff={
+                            (paired && at < reference.length && reference[at] !== value) ||
+                            undefined
+                          }
+                          data-role={owner?.role}
+                          data-edited={bytes[at] !== session.original[at] || undefined}
+                          data-current={(!!item && owner?.item.id === item.id) || undefined}
+                        >
+                          {digits[value]}
+                        </span>
+                      )
+                    })}
+                    <span class="tb-hex-ascii" aria-hidden="true">
+                      {Array.from(row, (n) =>
+                        n >= 32 && n <= 126 ? String.fromCharCode(n) : '·',
+                      ).join('')}
+                    </span>
+                    {paired && (
+                      <span class="tb-peer" aria-label="Reference bytes">
+                        {Array.from(row, (v, k) => {
+                          const at = address + k
+                          return (
+                            <span
+                              data-byte={at}
+                              title={'Reference ' + hex(at)}
+                              data-diff={
+                                (at < reference.length && reference[at] !== v) || undefined
+                              }
+                              data-picked={(at >= lo && at <= hi) || undefined}
+                            >
+                              {digits[reference[at]] ?? '—'}
+                            </span>
+                          )
+                        })}
                       </span>
-                    )
-                  })}
-                  <span class="tb-hex-ascii" aria-hidden="true">
-                    {Array.from(row, (n) =>
-                      n >= 32 && n <= 126 ? String.fromCharCode(n) : '·',
-                    ).join('')}
-                  </span>
-                </div>
-              )
-            })}
+                    )}
+                  </div>
+                )
+              })}
+            </div>
           </div>
         </div>
+        {split && (
+          <aside class="tb-linked">
+            {owner && owner.kind !== 'ascii' ? (
+              <>
+                <strong>
+                  {owner.name}
+                  {detail}
+                </strong>
+                <Plot
+                  highlight={pos}
+                  docked
+                  c={c}
+                  reference={layer ?? null}
+                  corner="bottom-right"
+                  onCorner={() => {}}
+                  expanded={false}
+                  onExpand={() => {}}
+                  item={owner}
+                  plane={z}
+                  palette={2}
+                  onPick={(m, row, col) => {
+                    const n = cellOffset(m, row, col, z, c.delta)
+                    select(n)
+                    reveal(n)
+                  }}
+                />
+              </>
+            ) : (
+              <p>Select a defined map to see its plot.</p>
+            )}
+          </aside>
+        )}
       </div>
       <div class="tb-hex-status" aria-live="polite">
         {lo >= 0 ? (
@@ -677,6 +856,31 @@ function DefinitionFields({ c, item, offset, length, onSubmit, onCancel }: FormP
                 </label>
               )}
               <FormatInputs prefix="d" format={original.data} />
+              {kind === 'table' && (
+                <label>
+                  Display preset
+                  <select
+                    value=""
+                    onChange={(e) => {
+                      const [unit, scale, add, digits] = e.currentTarget.value.split('|')
+                      if (!unit) return
+                      for (const [key, val] of Object.entries({ unit, scale, add, digits })) {
+                        const field = e.currentTarget.form?.elements.namedItem('d' + key)
+                        if (field instanceof HTMLInputElement) field.value = val
+                      }
+                      e.currentTarget.value = ''
+                    }}
+                  >
+                    <option value="">Choose and verify…</option>
+                    <option value="Nm|0.1|0|1">Torque · 0.1 Nm</option>
+                    <option value="mg/st|0.01|0|2">Fuel · 0.01 mg/st</option>
+                    <option value="bar|0.001|0|3">Pressure · 0.001 bar</option>
+                    <option value="rpm|1|0|0">Speed · 1 rpm</option>
+                    <option value="%|0.01|0|2">Percent · 0.01%</option>
+                    <option value="°C|0.1|-273.15|2">Temperature · 0.1 K to °C</option>
+                  </select>
+                </label>
+              )}
               {kind === 'table' && (
                 <>
                   <label>

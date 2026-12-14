@@ -2,7 +2,7 @@
 
 TunerBro is a cross-platform alternative to TunerPro for editing ECU maps. Open a BIN with a matching XDF or A2L, tune its tables and compare the result with stock in your browser on Windows, macOS or Linux. You can also embed the editor in your flashing tool. Mount it in your Tune page, open a BIN with your definitions and send the edited bytes back to your write screen. The JavaScript bundle and its assets can ship with your app for offline use. [Integration guide](docs/integration.md) · [Plain JavaScript example](examples/plain-host/)
 
-To try the standalone editor, select **Open demo** on the landing page. It opens the 17 × 17 second-gear torque request map from YotaFlash’s 89663-04B04 Tacoma calibration where you can edit a table, compare family members, undo an edit and download the result.
+The standalone landing page runs the editor with a synthetic demo file. The 17 × 17 second-gear torque request map from YotaFlash’s 89663-04B04 Tacoma calibration starts with 12 example changes. Use **Open demo** to continue in the full workspace with the same edits and history, or **Start from stock** for a clean session.
 
 TunerBro saves the opened image with your byte edits applied. Your flashing tool is responsible for checksum correction and writing the ECU. XDF, A2L and JSON files describe the maps. Importing or exporting a definition leaves the image bytes untouched.
 
@@ -16,6 +16,10 @@ npm run dev
 ```
 
 Open the local URL printed in the terminal. `npm run build` creates the standalone site in `apps/site/dist` and the embeddable bundle in `packages/editor/dist`. `npm run preview` serves an existing build. The static site works at a domain root or a nested path. A first visit on localhost or HTTPS caches the app and demo for offline use.
+
+## Offline workspace
+
+Open `packages/editor/dist/TunerBro.html` after building to run the editor directly from disk. Use **Overview** for file comparison and table discovery, **Hex → Full layout** for synchronized bytes, plots and waveforms, and **Files → Save project** to keep edits and bookmarks together. See the [offline guide](docs/offline.md) for file formats, limits, and verification commands.
 
 ## Definitions
 
