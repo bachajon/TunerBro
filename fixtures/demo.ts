@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Axis, DefinitionPack, MapItem } from '../packages/core/src/model'
-import torque from './torque-maps.json'
-import throttle from './response-maps.json'
+import torque from './torque-maps.json' with { type: 'json' }
+import throttle from './response-maps.json' with { type: 'json' }
 export const DEMO_NAME = 'studio-demo.bin'
+export const scanStart = 0x30000
+export const scanEnd = scanStart + 0x1000
 /** The demo uses its own byte layout. Each map has independent editable storage. */
 export function demo() {
   const bytes = new Uint8Array(0x1f0000),
@@ -111,6 +113,17 @@ export function demo() {
       data: { offset, bits: 16, colStride: 2, rowStride: 2, unit: entry.unit },
     })
   }
+  // A separate unlabelled table gives Discover a deterministic, verifiable example.
+  let at = scanStart
+  function word(n: number) {
+    v.setUint16(at, n, true)
+    at += 2
+  }
+  word(17)
+  word(17)
+  for (let x = 0; x < 17; x++) word(x * 625)
+  for (let y = 0; y < 17; y++) word(600 + y * 400)
+  for (let y = 0; y < 17; y++) for (let x = 0; x < 17; x++) word(400 + x * (120 - (y - 9) ** 2))
   const pack: DefinitionPack = { version: 1, name: 'Studio demo', regionSize: bytes.length, items }
   return { bytes, pack, name: DEMO_NAME }
 }

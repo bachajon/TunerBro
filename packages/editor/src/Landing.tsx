@@ -4,7 +4,7 @@ import type { ComponentChildren } from 'preact'
 import { heat } from './heat'
 import { drawHeightAxis } from './height-axis'
 import { DEMO_NAME } from '../../../fixtures/demo'
-import torque from '../../../fixtures/torque-maps.json'
+import torque from '../../../fixtures/torque-maps.json' with { type: 'json' }
 
 export function SurfaceStudy() {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -167,7 +167,7 @@ export const tourViews = {
   ],
   hex: [
     'Hex + waveform',
-    'Select a sample on the waveform to jump to its bytes. Double-click a mapped byte to edit its cell.',
+    'Pick a point to inspect its bytes and the matching map cell. Double-click a mapped byte to edit it.',
   ],
   changes: [
     'Diffs',
@@ -193,11 +193,13 @@ export interface TourControls {
 function Walkthrough({
   onDemo,
   onOpen,
+  onOpenSet,
   controls: t,
   children,
 }: {
   onDemo: () => void
   onOpen: () => void
+  onOpenSet: () => void
   controls: TourControls
   children: ComponentChildren
 }) {
@@ -224,7 +226,9 @@ function Walkthrough({
               Open demo <span aria-hidden="true">↗</span>
             </button>
           </div>
-          <div class="drop-hint">Drop a BIN, HEX, S-record or .tbr project anywhere</div>
+          <div class="drop-hint">
+            <button onClick={onOpenSet}>Open BIN with definition</button> or drop files here
+          </div>
         </div>
       </div>
       <div class="live-editor">
@@ -297,6 +301,7 @@ export function Landing({
   embedded,
   licenseUrl,
   onOpen,
+  onOpenSet,
   onDemo,
 }: {
   controls?: TourControls
@@ -304,6 +309,7 @@ export function Landing({
   embedded?: boolean
   licenseUrl: string
   onOpen: () => void
+  onOpenSet: () => void
   onDemo: () => void
 }) {
   return (
@@ -354,7 +360,7 @@ export function Landing({
       ) : (
         <>
           {controls && (
-            <Walkthrough controls={controls} onOpen={onOpen} onDemo={onDemo}>
+            <Walkthrough controls={controls} onOpen={onOpen} onOpenSet={onOpenSet} onDemo={onDemo}>
               {children}
             </Walkthrough>
           )}

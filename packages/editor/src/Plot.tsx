@@ -366,8 +366,6 @@ export function Plot({
           w - 10,
           16,
         )
-        if (w >= 300)
-          ctx.fillText([item.y.name || 'Y', item.y.unit].filter(Boolean).join(' · '), w - 10, h - 9)
       } else {
         const left = 42,
           right = w - 18,
@@ -447,14 +445,21 @@ export function Plot({
       }
       ctx.fillStyle = ink
       ctx.textAlign = 'center'
-      if (w >= 300)
-        ctx.fillText(
-          [item.x.name || 'X', item.x.unsupportedEquation ? 'raw' : item.x.unit]
+      if (w >= 300) {
+        const axisLabel = (a: 'x' | 'y') =>
+          [item[a].name || a.toUpperCase(), item[a].unsupportedEquation ? 'raw' : item[a].unit]
             .filter(Boolean)
-            .join(' · '),
-          w / 2,
-          h - 9,
-        )
+            .join(' · ')
+        const x = axisLabel('x')
+        if (surface && nx > 1 && ny > 1) {
+          const y = axisLabel('y')
+          const room = (w - 32) / 2
+          ctx.textAlign = 'right'
+          ctx.fillText(y, w - 10, h - 9, room)
+          ctx.textAlign = 'left'
+          ctx.fillText(x, 10, h - 9, room)
+        } else ctx.fillText(x, w / 2, h - 9, w - 20)
+      }
     }
     const ro = new ResizeObserver(draw)
     ro.observe(canvas)

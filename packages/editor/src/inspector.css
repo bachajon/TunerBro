@@ -101,7 +101,7 @@
       max-content
     );
   align-items: center;
-  height: 28px;
+  height: var(--hx-height);
   border-bottom: 1px solid color-mix(in srgb, var(--line, #809299) 42%, transparent);
 }
 .tb-hex-address,

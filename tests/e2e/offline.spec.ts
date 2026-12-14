@@ -13,7 +13,7 @@ test('review a changed byte in full layout, save, reopen and undo offline', asyn
     await navigator.serviceWorker.ready
   })
   await context.setOffline(true)
-  await page.getByRole('tab', { name: 'Hex', exact: true }).click()
+  await page.getByRole('tab', { name: 'Hex + waveform', exact: true }).click()
   await page.getByLabel('Inspector layout').selectOption('full')
   await expect(page.locator('.tb-linked .plot canvas')).toBeVisible()
   await expect(page.getByLabel('Image waveform')).toBeVisible()
@@ -43,7 +43,7 @@ test('review a changed byte in full layout, save, reopen and undo offline', asyn
       buffer: await readFile((await project.path())!),
     })
   await expect(page.locator('.activity')).toContainText('Opened')
-  await page.getByRole('tab', { name: 'Hex', exact: true }).click()
+  await page.getByRole('tab', { name: 'Hex + waveform', exact: true }).click()
   await page.getByRole('button', { name: /Bookmarks/ }).click()
   await expect(page.locator('.tb-zones')).toContainText('Inspect here')
   await page.getByRole('button', { name: /Undo/ }).click()

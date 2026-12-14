@@ -173,9 +173,13 @@ export function Changes({ c, comparison, onSelect, jump }: ChangesProps) {
   const mapCount = report?.maps.length ?? 0
   const summary = report
     ? [
-        byteIndex ? number.format(byteIndex.differences.count) + ' changed bytes' : undefined,
-        number.format(report.count) + ' changed cells or breakpoints',
-        number.format(mapCount) + ' maps',
+        byteIndex
+          ? number.format(byteIndex.differences.count) +
+            (byteIndex.differences.count === 1 ? ' changed byte' : ' changed bytes')
+          : undefined,
+        number.format(report.count) +
+          (report.count === 1 ? ' changed cell or breakpoint' : ' changed cells or breakpoints'),
+        number.format(mapCount) + (mapCount === 1 ? ' map' : ' maps'),
       ]
         .filter(Boolean)
         .join(' · ')

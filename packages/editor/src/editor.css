@@ -989,10 +989,28 @@ dd,
   overflow: hidden;
   padding: 6px var(--work-inset) 12px;
 }
-.empty {
-  padding: 30px;
+.raw-image {
+  container-type: inline-size;
+  padding: 0 var(--work-inset) 1rem;
+  min-width: 0;
+  flex: 1;
 }
-.empty p,
+.raw-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 18px 0;
+}
+.raw-intro h2 {
+  font-size: 17px;
+}
+.raw-intro p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 13px;
+}
 .notice {
   color: var(--muted);
   margin: 10px 0;
@@ -1441,8 +1459,11 @@ dd,
     flex: 1 0 auto;
   }
   .workspace .tb-hex-scroll {
+    /* The virtual spacer can be millions of pixels tall. Keep it out of
+       the flex row's intrinsic size so only visible rows get mounted. */
+    contain: size;
     height: auto;
-    flex: 1 0 15rem;
+    min-height: 15rem;
   }
   .layout.with-grid {
     grid-template-rows: auto 1fr;

@@ -76,6 +76,16 @@ it('resets the sample and replaces the entire trial session when a user file ope
   expect(c.session!.bytes).toEqual(source)
   expect(c.unsaved).toBe(false)
 })
+it('starts from the same stock image, with the discovery table and a clean history', () => {
+  const c = new Controller({ standalone: true }, '')
+  startTour(c)
+  const original = c.session!.original
+  startTour(c, 'stock')
+  expect(c.preview).toBe(false)
+  expect(c.unsaved).toBe(false)
+  expect(c.session!.canUndo).toBe(false)
+  expect(Buffer.compare(c.session!.bytes, original)).toBe(0)
+})
 it('keeps trial edits in an offline project without changing the source sample', async () => {
   const { session, name, pack, offset } = liveDemo()
   session.edit('Test', pack.items[0], [[0, 0]], () => 42)

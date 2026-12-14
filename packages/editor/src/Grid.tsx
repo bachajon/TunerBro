@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useMemo, useRef, useState, useEffect } from 'preact/hooks'
+import { useMemo, useRef, useState, useEffect, useLayoutEffect } from 'preact/hooks'
 import type { Controller } from './controller'
 import type { MapItem, Position } from '../../core/src'
 import {
@@ -97,7 +97,7 @@ export function Grid({
       }
     setSel(next)
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     const r = Math.min(rows - 1, cursor.r),
       k = Math.min(cols - 1, cursor.c)
     anchor.current = [r, k]

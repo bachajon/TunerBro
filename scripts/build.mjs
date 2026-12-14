@@ -62,7 +62,8 @@ await build({
   ...opts,
   entryPoints: ['packages/editor/src/worker.ts'],
   outfile: editor + '/worker.js',
-  format: 'esm',
+  // The offline HTML also runs this bundle as a classic worker.
+  format: 'iife',
 })
 await build({
   entryPoints: ['packages/editor/src/flash-shell.css'],

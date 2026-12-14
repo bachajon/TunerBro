@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { analysisWorker } from './assets'
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
+import { useState } from 'preact/hooks'
 import type { MapItem } from '../../core/src'
 import type { Controller } from './controller'
 import {
@@ -13,11 +12,11 @@ import {
   type Mark,
   type Reference,
 } from './local-tools'
-import { extent } from './analysis'
 import { Thumbnail } from './Overview'
-import type { WaveRequest } from './waveform'
+import { Waveform, type WaveMemory } from './WavePanel'
 
 interface Props {
+  wave: WaveMemory
   c: Controller
   comparison?: Reference
   at: number
@@ -29,211 +28,9 @@ interface Props {
   onMarks: (m: Mark[]) => void
   detail: string
   below: boolean
+  showWaveform: () => void
   paired: boolean
   pair: () => void
-}
-function Wave({ c, comparison, at, go }: Props) {
-  const s = c.session!,
-    n = s.bytes.length
-  const [step, setStep] = useState(n < 2 ? 1 : 2),
-    [little, le] = useState(true),
-    [signed, sign] = useState(false)
-  const [span, resize] = useState(c.preview ? Math.min(640, n) : n),
-    [center, pan] = useState(c.preview ? at : Math.floor(n / 2)),
-    [overlay, toggle] = useState(true)
-  const [error, fail] = useState(''),
-    [plot, setPlot] = useState<Float64Array[]>()
-  const worker = useRef<Worker>(),
-    seq = useRef(0),
-    chart = useRef<HTMLCanvasElement>(null),
-    mini = useRef<HTMLCanvasElement>(null)
-  const miniValues = useRef<Float64Array[]>()
-  const base = comparison?.data ?? s.original
-  const start = step * Math.floor(Math.max(0, Math.min(n - span, center - span / 2)) / step),
-    end = Math.min(n, start + span)
-  useEffect(() => {
-    if (at < start || at >= end) pan(at)
-  }, [at])
-  useEffect(() => {
-    miniValues.current = undefined
-    setPlot(undefined)
-    fail('')
-    const w = (worker.current = analysisWorker(c.assets))
-    w.onerror = (e) => fail(e.message || 'Waveform unavailable')
-    w.onmessage = ({ data }) => {
-      if (data.error) {
-        fail(data.error)
-        return
-      }
-      const { seq: id, values } = data.result
-      if (!id) miniValues.current = values
-      if (id === seq.current) setPlot(values)
-    }
-    w.postMessage({
-      kind: 'wave',
-      seq: 0,
-      start: 0,
-      end: n,
-      step,
-      little,
-      signed,
-      images: [s.bytes, base],
-    } satisfies WaveRequest)
-    return () => w.terminate()
-  }, [s, c.revision, base, step, little, signed])
-  useEffect(() => {
-    const id = ++seq.current
-    const timer = setTimeout(() => {
-      if (start === 0 && end === n && miniValues.current) {
-        setPlot(miniValues.current)
-        return
-      }
-      worker.current?.postMessage({
-        kind: 'wave',
-        seq: id,
-        start,
-        end,
-        step,
-        little,
-        signed,
-      } satisfies WaveRequest)
-    }, 40)
-    return () => clearTimeout(timer)
-  }, [start, end, step, little, signed, s, c.revision, base])
-  const regions = useMemo(
-    () => c.pack.items.map((m) => [m.data.offset + c.delta, extent(m, c.delta)]),
-    [c.pack.items, c.delta],
-  )
-  useEffect(() => {
-    function draw(
-      canvas: HTMLCanvasElement,
-      values: Float64Array[],
-      a: number,
-      b: number,
-      small: boolean,
-    ) {
-      const w = (canvas.width = 1536),
-        h = (canvas.height = small ? 40 : 184),
-        ctx = canvas.getContext('2d')!
-      const x = (offset: number) => (w * (offset - a)) / (b - a)
-      const styles = getComputedStyle(canvas)
-      ctx.fillStyle = styles.getPropertyValue('--tint')
-      if (!small)
-        for (const [i, j] of regions)
-          if (i < b && j > a) ctx.fillRect(x(i), 0, Math.max(1, x(j) - x(i)), h)
-      const lines = overlay ? values : [values[0]]
-      let min = Infinity,
-        max = -Infinity
-      for (const line of lines)
-        for (const p of line)
-          if (Number.isFinite(p)) {
-            min = Math.min(min, p)
-            max = Math.max(max, p)
-          }
-      const y = (v: number) => h - 4 - ((v - min) * (h - 8)) / (max - min || 1)
-      lines.forEach((line, i) => {
-        ctx.strokeStyle = i ? '#db9134' : styles.getPropertyValue('--accent')
-        ctx.lineWidth = i ? 1.8 : 1.35
-        ctx.globalAlpha = i ? 0.8 : 0.9
-        ctx.beginPath()
-        for (let k = 0; k < line.length; k += 2) {
-          if (!Number.isFinite(line[k])) continue
-          const px = (w * k) / line.length
-          ctx.lineTo(px, y(line[k]))
-          ctx.lineTo(px, y(line[k + 1]) - 0.5)
-        }
-        ctx.stroke()
-      })
-      ctx.globalAlpha = 1
-      if (small) {
-        ctx.strokeStyle = styles.getPropertyValue('--text')
-        ctx.lineWidth = 3
-        ctx.strokeRect(x(start), 2, Math.max(3, x(end) - x(start)), h - 4)
-      }
-      ctx.fillStyle = '#db5267'
-      ctx.fillRect(x(at), 0, 2.5, h)
-    }
-    if (plot) draw(chart.current!, plot, start, end, false)
-    if (miniValues.current) draw(mini.current!, miniValues.current, 0, n, true)
-  }, [plot, overlay, at, c.theme, regions])
-  function zoom(f: number, origin = at >= start && at < end ? at : (start + end) / 2) {
-    const next = Math.min(n, Math.max(32 * step, Math.round(span * f)))
-    resize(next)
-    pan(origin + (0.5 - (origin - start) / (end - start)) * next)
-  }
-  const point = (e: MouseEvent, el: HTMLCanvasElement, a: number, b: number) =>
-    Math.min(
-      n - 1,
-      Math.max(0, Math.floor((a + (e.offsetX / el.clientWidth) * (b - a)) / step) * step),
-    )
-  return (
-    <div class="tb-wave">
-      <div class="tb-line">
-        <select
-          aria-label="Sample width"
-          value={step}
-          onChange={(e) => setStep(+e.currentTarget.value)}
-        >
-          {[1, 2, 4]
-            .filter((i) => i <= n)
-            .map((i) => (
-              <option value={i}>{i * 8} bit</option>
-            ))}
-        </select>
-        <select
-          aria-label="Byte order"
-          disabled={step === 1}
-          value={little ? 'le' : 'be'}
-          onChange={(e) => le(e.currentTarget.value === 'le')}
-        >
-          <option value="le">Little endian</option>
-          <option value="be">Big endian</option>
-        </select>
-        <label>
-          <input type="checkbox" checked={signed} onChange={() => sign(!signed)} /> Signed
-        </label>
-        <label>
-          <input type="checkbox" checked={overlay} onChange={() => toggle(!overlay)} /> Amber
-          reference
-        </label>
-        <button onClick={() => zoom(0.5)}>Zoom in</button>
-        <button onClick={() => zoom(2)}>Zoom out</button>
-        <button onClick={() => resize(n)}>Fit</button>
-        <code>
-          {hex(start)} – {hex(end - 1)}
-        </code>
-      </div>
-      {error && <span role="alert">{error}</span>}
-      <canvas
-        ref={chart}
-        aria-label="Image waveform"
-        onClick={(e) => go(point(e, e.currentTarget, start, end))}
-        onWheel={(e) => {
-          e.preventDefault()
-          zoom(e.deltaY < 0 ? 0.7 : 1.4, point(e, e.currentTarget, start, end))
-        }}
-      />
-      <canvas
-        ref={mini}
-        aria-label="Pan waveform"
-        onClick={(e) => pan(point(e, e.currentTarget, 0, n))}
-        onPointerMove={(e) => {
-          if (e.buttons === 1) pan(point(e, e.currentTarget, 0, n))
-        }}
-      />
-      <div class="tb-line">
-        <input
-          aria-label="Waveform position"
-          type="range"
-          min={Math.floor(span / 2)}
-          max={n - Math.ceil(span / 2)}
-          value={start + Math.floor(span / 2)}
-          onInput={(e) => pan(+e.currentTarget.value)}
-        />
-        <span>Shaded maps · Click a sample to inspect · Scroll to zoom</span>
-      </div>
-    </div>
-  )
 }
 export function HexExtras(props: Props) {
   const { c, comparison, at, lo, hi, go, owner, marks, onMarks, paired, pair } = props
@@ -278,7 +75,8 @@ export function HexExtras(props: Props) {
   return (
     <div class="tb-extras">
       <div class="tb-line tb-switch">
-        {[...(props.below ? [] : ['Waveform']), 'Values', 'Find / edit', 'Bookmarks'].map((t) => (
+        {!props.below && <button onClick={props.showWaveform}>Waveform</button>}
+        {['Values', 'Find / edit', 'Bookmarks'].map((t) => (
           <button
             aria-pressed={tab === t}
             onClick={() => {
@@ -304,13 +102,13 @@ export function HexExtras(props: Props) {
           </span>
         )}
       </div>
-      {(paired || props.below || tab === 'Waveform') && (
+      {paired && (
         <small>
           Current · Reference at same file offsets — {comparison?.name ?? 'opened image'}
           {base.length !== bytes.length ? ' · Different lengths, shared range only' : ''}
         </small>
       )}
-      {(props.below || tab === 'Waveform') && <Wave {...props} />}
+      {props.below && <Waveform {...props} />}
       {tab === 'Values' && (
         <div class="tb-line">
           <code>

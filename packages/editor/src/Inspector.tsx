@@ -8,13 +8,14 @@ import { hexRegions, visibleOwners } from './hex-regions'
 import type { Controller } from './controller'
 
 import { HexExtras } from './HexExtras'
+import type { WaveMemory } from './WavePanel'
 import { cellAt, type Mark, type Reference } from './local-tools'
 
 const hex = (n: number) => '0x' + n.toString(16).toUpperCase()
 const digits = Array.from({ length: 256 }, (_, n) => n.toString(16).toUpperCase().padStart(2, '0'))
-const rowHeight = 28
 
 interface HexProps {
+  wave: WaveMemory
   layout: string
   setLayout: (v: string) => void
   paired: boolean
@@ -31,6 +32,7 @@ interface HexProps {
 }
 
 export function HexInspector({
+  wave,
   c,
   item,
   onSelect,
@@ -51,12 +53,17 @@ export function HexInspector({
   const dragging = useRef(false)
   const [bounds, setBounds] = useState({ width: 800, height: 400 })
   const [scroll, setScroll] = useState(0)
-  const [selection, setSelection] = useState<[number, number] | null>(null)
+  const [selection, setSelection] = useState<[number, number] | null>(() => {
+    const address = initial ?? (item ? item.data.offset + c.delta : 0)
+    return [address, address]
+  })
   const [goto, setGoto] = useState('')
   const [error, setError] = useState('')
   const session = c.session
   const length = session?.bytes.length ?? 0
   const cols = paired || bounds.width < 590 ? 8 : 16
+  const stacked = paired && bounds.width < 600
+  const rowHeight = stacked ? 52 : 28
   const total = Math.ceil(length / cols)
   // Browsers cap the pixel height of a single element. Scale its scrollbar
   // while keeping every rendered byte row its natural height.
@@ -110,7 +117,11 @@ export function HexInspector({
     const address = initial ?? (item ? item.data.offset + c.delta : 0)
     select(address)
     reveal(address)
-  }, [session, item?.id, item?.data.offset, c.delta, cols])
+  }, [session, item?.id, item?.data.offset, c.delta])
+  // Resizing or switching reference layouts must not collapse a selected range.
+  useLayoutEffect(() => {
+    if (active >= 0) reveal(active)
+  }, [cols, rowHeight, bounds.height])
   useEffect(() => {
     const up = () => {
       dragging.current = false
@@ -238,7 +249,7 @@ export function HexInspector({
         >
           <option value="standard">Hex</option>
           <option value="split">Hex + 3D</option>
-          <option value="bottom">Hex + 2D</option>
+          <option value="bottom">Hex + waveform</option>
           <option value="full">Full layout</option>
         </select>
         <button type="button" disabled={lo < 0} onClick={() => onMap(lo, hi - lo + 1)}>
@@ -256,8 +267,10 @@ export function HexInspector({
         </div>
       )}
       <HexExtras
+        wave={wave}
         detail={detail}
         below={below}
+        showWaveform={() => setLayout(split ? 'full' : 'bottom')}
         c={c}
         comparison={comparison}
         at={cursor ?? 0}
@@ -283,6 +296,7 @@ export function HexInspector({
       <div class={split ? 'tb-split' : 'tb-single'}>
         <div
           class={paired ? 'tb-hex-scroll tb-paired' : 'tb-hex-scroll'}
+          data-stacked={stacked || undefined}
           ref={box}
           role="grid"
           tabIndex={0}
@@ -317,7 +331,11 @@ export function HexInspector({
           <div class="tb-hex-spacer" style={{ height: spacerHeight }}>
             <div
               class="tb-hex-rows"
-              style={{ top: scroll + first * rowHeight - logicalScroll, '--hx-cols': cols }}
+              style={{
+                top: scroll + first * rowHeight - logicalScroll,
+                '--hx-cols': cols,
+                '--hx-height': rowHeight + 'px',
+              }}
             >
               {Array.from({ length: Math.max(0, last - first) }, (_, i) => {
                 const address = (first + i) * cols

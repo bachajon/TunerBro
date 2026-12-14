@@ -118,7 +118,7 @@ function MemoryStrip({
 type Props = {
   c: Controller
   comparison?: Reference
-  jump: (n: number) => void
+  jump: (n: number, candidate?: MapItem) => void
   open: (m: MapItem) => void
   review: (m: MapItem) => void
   compare: () => void
@@ -218,20 +218,27 @@ export function Discover({
       {result && (
         <>
           <div class="tb-line">
-            <strong>{result.candidates.length} candidates</strong>
+            <strong>
+              {result.candidates.length}{' '}
+              {result.candidates.length === 1 ? 'candidate' : 'candidates'}
+            </strong>
             <span>
               {result.evaluated} windows checked
               {result.limited ? ' · Search limit reached. Narrow the range to inspect more.' : ''}
             </span>
-            <button disabled={!page} onClick={() => show(page - 1)}>
-              Previous
-            </button>
-            <button
-              disabled={(page + 1) * 12 >= result.candidates.length}
-              onClick={() => show(page + 1)}
-            >
-              Next
-            </button>
+            {result.candidates.length > 12 && (
+              <>
+                <button disabled={!page} onClick={() => show(page - 1)}>
+                  Previous
+                </button>
+                <button
+                  disabled={(page + 1) * 12 >= result.candidates.length}
+                  onClick={() => show(page + 1)}
+                >
+                  Next
+                </button>
+              </>
+            )}
           </div>
           <div class="tb-gallery">
             {result.candidates.slice(page * 12, page * 12 + 12).map((hit: Candidate) => {
@@ -258,9 +265,15 @@ export function Discover({
                         : 'Potential surface'}{' '}
                     · Score {hit.score}/100
                   </span>
-                  {stop <= ref.length && <span>{count} differing cells at these offsets</span>}
+                  {stop <= ref.length && (
+                    <span>
+                      {count} differing {count === 1 ? 'cell' : 'cells'} at these offsets
+                    </span>
+                  )}
                   <div class="tb-line">
-                    <button onClick={() => jump(hit.offset)}>{hex(hit.offset)}</button>
+                    <button onClick={() => jump(hit.offset, m)}>
+                      View waveform · {hex(hit.offset)}
+                    </button>
                     <button onClick={() => review(m)}>Review definition</button>
                   </div>
                 </article>

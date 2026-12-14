@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { analysisWorker } from './assets'
+import { analysisWorker, offline } from './assets'
+import type { WorkerRequest } from './worker'
 import { EditSession, checkItem, matchesA2lEpk, detectPlatform } from '../../core/src'
 import type { DefinitionIncludes } from './a2l-file'
 import type { DefinitionPack, Detection, MapItem, Platform, Span } from '../../core/src'
@@ -109,8 +110,18 @@ export class Controller {
     this.emit('error', this.message)
     this.draw()
   }
-  async work<T>(request: unknown, progress?: (n: number) => void): Promise<T> {
+  async work<T>(request: WorkerRequest, progress?: (n: number) => void): Promise<T> {
     if (this.disposed) throw Error('Editor closed')
+    // WebKit's file:// blob workers can fail to read a cloned File. Transfer the
+    // XDF/JSON buffer from the picker and keep parsing in the worker.
+    const transfer: Transferable[] = []
+    if (offline && request.kind === 'parse' && !/\.a2l$/i.test(request.file.name)) {
+      const token = this.epoch
+      const source = await request.file.arrayBuffer()
+      if (token !== this.epoch || this.disposed) throw Error('Operation cancelled')
+      request = { ...request, source }
+      transfer.push(source)
+    }
     const worker = analysisWorker(this.assets)
     const items: MapItem[] = []
     return new Promise((resolve, reject) => {
@@ -139,7 +150,7 @@ export class Controller {
         close()
         reject(new Error(e.message || 'Editor worker failed'))
       }
-      worker.postMessage(request)
+      worker.postMessage(request, transfer)
     })
   }
   cancel() {

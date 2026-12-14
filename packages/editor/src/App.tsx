@@ -41,6 +41,8 @@ import { Grid } from './Grid'
 import { TextRecord } from './TextRecord'
 import { Dialog } from './Dialog'
 import { HexInspector, DefinitionForm } from './Inspector'
+import { MapWaveform, Waveform, type WaveMemory } from './WavePanel'
+import { fitMap } from './wave-viewport'
 import {
   clearRecent,
   recentEnabled,
@@ -115,7 +117,8 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
   }>()
   const [comparison, setComparison] = useState<Reference>()
   const [marks, setMarks] = useState<Mark[]>([])
-  const [layout, setLayout] = useState('standard'),
+  const defaultLayout = c.options.standalone ? 'bottom' : 'standard'
+  const [layout, setLayout] = useState(defaultLayout),
     [paired, pair] = useState(false)
   const [hexAt, setHexAt] = useState<number>()
   const notesDirty = useRef(false)
@@ -142,6 +145,9 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
   const s = c.session,
     items = c.pack.items,
     fs = useMemo(() => families(items), [items])
+  // A replacement file or definition can change the sample format at the same offset.
+  const [loadId, setLoadId] = useState(0)
+  const wave = useMemo<WaveMemory>(() => ({}), [loadId, items, c.delta])
   const item = items.find((m) => m.id === selected) ?? items[0],
     family = fs.find((f) => f.members.some((member) => member.item === item)),
     member = family?.members.find((x) => x.item === item)
@@ -185,10 +191,11 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
     c.onDraw.add(draw)
     const off = c.on('change', (d) => {
       if ((d as { type: string }).type === 'open') {
+        setLoadId((id) => id + 1)
         setHexAt(undefined)
         setDiscovering(false)
         setDrawer(false)
-        setLayout('standard')
+        setLayout(defaultLayout)
         pair(false)
         setMarks([])
         notesDirty.current = false
@@ -221,7 +228,7 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
       window.removeEventListener('beforeunload', guard)
       media.removeEventListener('change', update)
     }
-  }, [c])
+  }, [c, defaultLayout])
   useEffect(() => {
     let active = true
     if (optIn)
@@ -265,13 +272,27 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
   function proceed() {
     return (!c.unsaved && !notesDirty.current) || window.confirm('Discard unsaved changes?')
   }
-  function jump(n: number) {
-    if (c.preview) {
+  function jump(n: number, candidate?: MapItem) {
+    if (candidate && s) {
+      // Preview the proposed storage without installing an unverified definition.
+      const step = n % 2 ? 1 : 2
+      wave.view = {
+        at: n,
+        format: { step, little: !candidate.data.big, signed: !!candidate.data.signed },
+        range: fitMap(s.bytes.length, step, candidate, c.delta),
+        overlay: true,
+      }
+      setLayout('bottom')
+    } else if (c.preview) {
       setLayout('full')
       pair(true)
     }
     setHexAt(n)
     setSection('hex')
+  }
+  function inspectWaveform(at: number) {
+    setLayout(layout === 'split' || layout === 'full' ? 'full' : 'bottom')
+    jump(at)
   }
   async function saveWorkspace() {
     if (!s) return
@@ -321,7 +342,7 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
       setMarks(p.marks)
       setComparison(p.comparison)
       setPlotCorner(p.view.corner as PlotCorner)
-      setLayout(p.view.layout ?? 'standard')
+      setLayout(p.view.layout ?? defaultLayout)
       pair(p.view.paired ?? false)
       if (m) {
         const cell = cellAt(m, p.view.offset, p.delta)
@@ -413,22 +434,29 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
     const primary = files.find((f) => /\.(a2l|xdf|json)$/i.test(f.name)) ?? files[0]
     if (!primary) return
     const include = selectedA2lFiles(primary, files)
+    const previous = c.pack
+    const session = c.session
     await c.loadDefinition(primary, include, delta)
+    if (session !== c.session || previous === c.pack) return
+    setLoadId((id) => id + 1)
     setHexAt(undefined)
     selectId('')
     setPlane(0)
+    setCursor((q) => ({ r: 0, c: 0, serial: q.serial + 1 }))
     close()
   }
   async function drop(e: DragEvent) {
     e.preventDefault()
     setDragging(false)
-    const files = Array.from(e.dataTransfer?.files ?? []),
-      images = files.filter((f) => imagePattern.test(f.name) || /\.tbr$/i.test(f.name))
+    await openFiles(Array.from(e.dataTransfer?.files ?? []))
+  }
+  async function openFiles(files: File[]) {
+    const images = files.filter((f) => imagePattern.test(f.name) || /\.tbr$/i.test(f.name))
     if (images.length > 2 || (images.length === 2 && images.some((f) => /\.tbr$/i.test(f.name))))
-      throw Error('Drop one project or up to two images.')
+      throw Error('Open one project or select up to two images and a definition.')
     if (images[0] && !(await openFile(images[0]))) return
-    if (!images.length && c.preview)
-      throw Error('Drop a calibration image with its definition to open it.')
+    if (!images.length && (c.preview || !c.session))
+      throw Error('Select a calibration image along with its definition.')
     const defs = files.filter((f) => !images.includes(f))
     if (defs.length) await loadDefs(defs)
     if (images[1]) await loadComparison(images[1])
@@ -635,7 +663,7 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
     setDrawer(false)
     setDiscovering(view === 'discover')
     setPlotExpanded(view === 'plot')
-    if (view === 'hex') {
+    if (view === 'hex' && section !== 'hex') {
       setLayout('full')
       pair(true)
     }
@@ -680,9 +708,35 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
           review={reviewCandidate}
         />
       )}
-      {section === 'maps' && (
+      {section === 'maps' && !item && (
+        <div class="raw-image">
+          <div class="raw-intro">
+            <div>
+              <h2>Map this image</h2>
+              <p>Load an XDF, A2L or JSON definition, or pick a sample to inspect its bytes.</p>
+            </div>
+            <div class="buttons">
+              <button onClick={() => inspectWaveform(hexAt ?? 0)}>Inspect in Hex</button>
+              <button class="primary" onClick={definitions}>
+                Load definition
+              </button>
+            </div>
+          </div>
+          <Waveform
+            key={loadId}
+            c={c}
+            wave={wave}
+            comparison={comparison}
+            at={hexAt ?? 0}
+            lo={hexAt ?? 0}
+            hi={hexAt ?? 0}
+            go={setHexAt}
+          />
+        </div>
+      )}
+      {section === 'maps' && item && (
         <div
-          class={item && item.kind !== 'ascii' ? 'layout with-grid' : 'layout'}
+          class={item.kind !== 'ascii' ? 'layout with-grid' : 'layout'}
           style={{ '--list-width': listWidth + 'px' }}
         >
           <button class="mobile-list" onClick={() => setDrawer(!drawer)}>
@@ -712,166 +766,162 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
           </aside>
           <div class="resize left" onPointerDown={resizeBrowser} />
           <div class="map-work">
-            {item ? (
-              <>
-                <div class="map-context">
-                  <div class="map-heading">
-                    <div>
-                      <div class="map-tags">
-                        <span>{item.origin === 'scan' ? 'Found' : item.origin}</span>
-                        <button
-                          title="Inspect map bytes"
-                          onClick={() => jump(hexAt ?? cellOffset(item, 0, 0, plane, c.delta))}
-                        >
-                          {hex(hexAt ?? item.data.offset + c.delta)}
-                        </button>
-                        {item.kind !== 'ascii' && (
-                          <button
-                            title="Export this plane as CSV"
-                            onClick={() =>
-                              handle(() =>
-                                download(
-                                  mapCsv(s.view, item, plane, c.delta),
-                                  item.name.replace(/[^a-z0-9_-]/gi, '_') +
-                                    '-' +
-                                    (plane + 1) +
-                                    '.csv',
-                                ),
-                              )
-                            }
-                          >
-                            CSV
-                          </button>
-                        )}
-                      </div>
-                      <h2>{family?.name ?? item.name}</h2>
-                    </div>
+            <div class="map-context">
+              <div class="map-heading">
+                <div>
+                  <div class="map-tags">
+                    <span>{item.origin === 'scan' ? 'Found' : item.origin}</span>
                     <button
-                      title="Edit map definition"
-                      onClick={() => {
-                        setDefEdit({
-                          item,
-                          offset: item.data.offset + c.delta,
-                          length: item.data.bits / 8,
-                        })
-                        setPop('form')
-                      }}
+                      title="Inspect map bytes"
+                      onClick={() => jump(hexAt ?? cellOffset(item, 0, 0, plane, c.delta))}
                     >
-                      Edit definition
+                      {hex(hexAt ?? item.data.offset + c.delta)}
                     </button>
+                    {item.kind !== 'ascii' && (
+                      <button
+                        title="Export this plane as CSV"
+                        onClick={() =>
+                          handle(() =>
+                            download(
+                              mapCsv(s.view, item, plane, c.delta),
+                              item.name.replace(/[^a-z0-9_-]/gi, '_') + '-' + (plane + 1) + '.csv',
+                            ),
+                          )
+                        }
+                      >
+                        CSV
+                      </button>
+                    )}
                   </div>
-                  {family && member && (
-                    <div class="family-controls">
-                      {family.dims.map((name, i) => (
-                        <label>
-                          {name}
-                          <select
-                            aria-label={name}
-                            value={member.coords[i]}
-                            onChange={(e) => {
-                              const val = e.currentTarget.value
-                              const target = family.members
-                                .filter((t) => t.coords[i] === val)
-                                .sort(
-                                  (a, b) =>
-                                    b.coords.filter((v, j) => v === member.coords[j]).length -
-                                    a.coords.filter((v, j) => v === member.coords[j]).length,
-                                )[0]
-                              if (target) select(target.item)
-                            }}
-                          >
-                            {family.options[i].map((v) => (
-                              <option>{v}</option>
-                            ))}
-                          </select>
-                        </label>
-                      ))}
-                      <button onClick={openCopy}>Copy across family</button>
-                    </div>
-                  )}
-                  {item.z && (
-                    <label>
-                      Plane{' '}
-                      {item.z.count > 128 ? (
-                        <input
-                          type="number"
-                          min={1}
-                          max={item.z.count}
-                          value={plane + 1}
-                          onChange={(e) =>
-                            setPlane(
-                              Math.min(
-                                item.z!.count - 1,
-                                Math.max(0, Math.trunc(Number(e.currentTarget.value) || 1) - 1),
-                              ),
-                            )
-                          }
-                        />
-                      ) : (
-                        <select
-                          value={plane}
-                          onChange={(e) => setPlane(Number(e.currentTarget.value))}
-                        >
-                          {Array.from({ length: item.z.count }, (_, i) => (
-                            <option value={i}>{axisValue(s.view, item.z!, i, c.delta)}</option>
-                          ))}
-                        </select>
-                      )}
-                    </label>
-                  )}
-                  {comparison && (
-                    <p class="notice">
-                      {compareItem
-                        ? 'Showing differences against ' + comparison.name
-                        : 'No matching item in ' + comparison.name}
-                    </p>
-                  )}
+                  <h2>{family?.name ?? item.name}</h2>
                 </div>
-                {item.kind === 'ascii' ? (
-                  <TextRecord c={c} item={item} />
-                ) : (
-                  <div class="map-stage" data-corner={plotCorner}>
-                    <Grid
-                      obscured={plotExpanded}
-                      c={c}
-                      m={item}
-                      plane={plane}
-                      palette={palette}
-                      cursor={cursor}
-                      compare={compareItem ? view : undefined}
-                      other={compareItem}
-                      otherDelta={comparison?.delta}
-                      onAxis={selectedAxis}
-                      onCursor={(r, k) => setCursor((q) => ({ ...q, r, c: k }))}
-                      onOffset={setHexAt}
-                    />
-                    <Plot
-                      reference={
-                        comparison
-                          ? compareItem && view
-                            ? { view, item: compareItem, delta: comparison.delta }
-                            : null
-                          : undefined
-                      }
-                      corner={plotCorner}
-                      onCorner={setPlotCorner}
-                      expanded={plotExpanded}
-                      onExpand={setPlotExpanded}
-                      c={c}
-                      item={item}
-                      family={family}
-                      plane={plane}
-                      palette={palette}
-                      onPick={(m, r, k) => select(m, r, k, Math.min(plane, (m.z?.count ?? 1) - 1))}
-                    />
-                  </div>
+                {!c.preview && item.kind !== 'ascii' && (
+                  <MapWaveform
+                    c={c}
+                    owner={item}
+                    at={hexAt ?? cellOffset(item, 0, 0, plane, c.delta)}
+                    comparison={comparison}
+                    open={(view) => {
+                      wave.view = view
+                      inspectWaveform(view.at)
+                    }}
+                  />
                 )}
-              </>
+                <button
+                  title="Edit map definition"
+                  onClick={() => {
+                    setDefEdit({
+                      item,
+                      offset: item.data.offset + c.delta,
+                      length: item.data.bits / 8,
+                    })
+                    setPop('form')
+                  }}
+                >
+                  Edit definition
+                </button>
+              </div>
+              {family && member && (
+                <div class="family-controls">
+                  {family.dims.map((name, i) => (
+                    <label>
+                      {name}
+                      <select
+                        aria-label={name}
+                        value={member.coords[i]}
+                        onChange={(e) => {
+                          const val = e.currentTarget.value
+                          const target = family.members
+                            .filter((t) => t.coords[i] === val)
+                            .sort(
+                              (a, b) =>
+                                b.coords.filter((v, j) => v === member.coords[j]).length -
+                                a.coords.filter((v, j) => v === member.coords[j]).length,
+                            )[0]
+                          if (target) select(target.item)
+                        }}
+                      >
+                        {family.options[i].map((v) => (
+                          <option>{v}</option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+                  <button onClick={openCopy}>Copy across family</button>
+                </div>
+              )}
+              {item.z && (
+                <label>
+                  Plane{' '}
+                  {item.z.count > 128 ? (
+                    <input
+                      type="number"
+                      min={1}
+                      max={item.z.count}
+                      value={plane + 1}
+                      onChange={(e) =>
+                        setPlane(
+                          Math.min(
+                            item.z!.count - 1,
+                            Math.max(0, Math.trunc(Number(e.currentTarget.value) || 1) - 1),
+                          ),
+                        )
+                      }
+                    />
+                  ) : (
+                    <select value={plane} onChange={(e) => setPlane(Number(e.currentTarget.value))}>
+                      {Array.from({ length: item.z.count }, (_, i) => (
+                        <option value={i}>{axisValue(s.view, item.z!, i, c.delta)}</option>
+                      ))}
+                    </select>
+                  )}
+                </label>
+              )}
+              {comparison && (
+                <p class="notice">
+                  {compareItem
+                    ? 'Showing differences against ' + comparison.name
+                    : 'No matching item in ' + comparison.name}
+                </p>
+              )}
+            </div>
+            {item.kind === 'ascii' ? (
+              <TextRecord c={c} item={item} />
             ) : (
-              <div class="empty">
-                <h2>Map this image</h2>
-                <p>Load a definition or select a byte range in Hex to define a map.</p>
-                <button onClick={definitions}>Load definition</button>
+              <div class="map-stage" data-corner={plotCorner}>
+                <Grid
+                  obscured={plotExpanded}
+                  c={c}
+                  m={item}
+                  plane={plane}
+                  palette={palette}
+                  cursor={cursor}
+                  compare={compareItem ? view : undefined}
+                  other={compareItem}
+                  otherDelta={comparison?.delta}
+                  onAxis={selectedAxis}
+                  onCursor={(r, k) => setCursor((q) => ({ ...q, r, c: k }))}
+                  onOffset={setHexAt}
+                />
+                <Plot
+                  reference={
+                    comparison
+                      ? compareItem && view
+                        ? { view, item: compareItem, delta: comparison.delta }
+                        : null
+                      : undefined
+                  }
+                  corner={plotCorner}
+                  onCorner={setPlotCorner}
+                  expanded={plotExpanded}
+                  onExpand={setPlotExpanded}
+                  c={c}
+                  item={item}
+                  family={family}
+                  plane={plane}
+                  palette={palette}
+                  onPick={(m, r, k) => select(m, r, k, Math.min(plane, (m.z?.count ?? 1) - 1))}
+                />
               </div>
             )}
           </div>
@@ -880,6 +930,8 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
       {section === 'constants' && <Constants c={c} />}
       {section === 'hex' && (
         <HexInspector
+          key={loadId}
+          wave={wave}
           layout={layout}
           setLayout={setLayout}
           paired={paired}
@@ -935,12 +987,13 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
         hidden
         type="file"
         ref={file}
+        multiple
         aria-label="Open calibration image"
-        accept=".bin,.rom,.ori,.mod,.hex,.ihex,.s19,.s28,.s37,.srec,.mot,.tbr"
+        accept=".bin,.rom,.ori,.mod,.hex,.ihex,.s19,.s28,.s37,.srec,.mot,.tbr,.xdf,.a2l,.json"
         onChange={(e) => {
-          const f = e.currentTarget.files?.[0]
+          const files = Array.from(e.currentTarget.files ?? [])
           e.currentTarget.value = ''
-          if (f) handle(() => openFile(f))
+          if (files.length) handle(() => openFiles(files))
         }}
       />
       <input
@@ -1086,6 +1139,7 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
             embedded={!c.options.standalone}
             licenseUrl={offline?.license ?? new URL('LICENSE.txt', c.assets).href}
             onOpen={() => handle(pick)}
+            onOpenSet={() => file.current?.click()}
             onDemo={c.preview ? expandDemo : openDemo}
             controls={
               c.preview && s
@@ -1097,7 +1151,11 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
                     redo: () => history(true),
                     canUndo: s.canUndo,
                     canRedo: s.canRedo,
-                    stock: openDemo,
+                    stock: () => {
+                      if (!proceed()) return
+                      startTour(c, 'stock')
+                      window.scrollTo({ top: 0, behavior: 'instant' })
+                    },
                     reset: () => {
                       if (proceed()) startTour(c)
                     },
@@ -1142,7 +1200,9 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
                         setSection(t)
                       }}
                     >
-                      {sections[t]}
+                      {t === 'hex' && (layout === 'bottom' || layout === 'full')
+                        ? 'Hex + waveform'
+                        : sections[t]}
                       {t === 'changes' && s.dirty ? ' · ' + s.changed.size + ' B' : ''}
                     </button>
                   ))}
@@ -1206,6 +1266,7 @@ export function App({ c, toolbarRoot }: { c: Controller; toolbarRoot?: HTMLEleme
           {pop === 'files' && (
             <>
               <button onClick={() => handle(pick)}>Open BIN file</button>
+              <button onClick={() => file.current?.click()}>Open BIN with definition</button>
               <button onClick={() => handle(pick)}>Open project or HEX / S-record</button>
               {s && <button onClick={() => handle(saveWorkspace)}>Save project (.tbr)</button>}
               <p>

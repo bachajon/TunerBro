@@ -7,6 +7,30 @@ export type WaveRequest = WaveFormat & {
   end: number
   images?: Uint8Array[]
 }
+export type Traces = { step: number; values: Float64Array[]; differences: Uint8Array }
+
+// Comparing only the extrema misses edits inside a bucket, especially at file scale.
+export function traces(images: Uint8Array[], req: WaveRequest, width = 1536): Traces {
+  const { start, end, step } = req
+  const values = images.map((b) => envelope(b, start, end, req, width))
+  const [current, reference] = images
+  const n = Math.floor((end - start) / step)
+  const columns = Math.min(width, n)
+  const differences = new Uint8Array(columns)
+  if (reference) {
+    const shared = Math.floor(Math.min(current.length, reference.length) / step) * step
+    for (let k = 0; k < columns; k++) {
+      const stop = Math.min(shared, start + step * Math.floor(((k + 1) * n) / columns))
+      for (let i = start + step * Math.floor((k * n) / columns); i < stop; i++) {
+        if (current[i] !== reference[i]) {
+          differences[k] = 1
+          break
+        }
+      }
+    }
+  }
+  return { step, values, differences }
+}
 export function envelope(
   bytes: Uint8Array,
   start: number,

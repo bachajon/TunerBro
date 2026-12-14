@@ -8,7 +8,7 @@ The first screen is an editable example. The grid, 3D plot, Overview, Discover, 
 
 1. Open **Diffs** to see six increases and six decreases on the sample torque map. Choose a cell location to jump to it.
 2. Select a cell, enter a value and press **Set**. Use **3D plot** and choose **Both** or **Blend** to compare with the original. Undo and Redo work across views.
-3. Choose **Hex + waveform** for the linked waveform, plot and paired bytes. **Discover** scans a separate synthetic 17 × 17 table. Its definition requires review.
+3. Choose **Hex + waveform** for the linked waveform, plot and paired bytes. **Discover** scans a separate synthetic 17 × 17 table. Use **View waveform** to inspect its samples before reviewing the proposed definition. This leaves the definition list unchanged.
 4. Use **Open demo** to continue with your edits in the full workspace, **Reset demo** to restore the 12 example changes, or **Start from stock** to open a clean sample. Opening a personal image replaces the demo session.
 
 ## Compare two images
@@ -21,7 +21,16 @@ The first screen is an editable example. The grid, 3D plot, Overview, Discover, 
 
 ## Inspect and edit
 
-**Hex → Full layout** links bytes, the 3D plot and the whole-image waveform. Use **Side by side** for synchronized reference bytes. Click the waveform to select a sample, scroll to zoom, and drag the minimap or position slider to pan. The waveform shows minima and maxima at the selected word width and byte order. Double-click a mapped data byte or press Enter to select its cell.
+Choose **Open BIN with definition** to select an image and its XDF, A2L or JSON together. You can also open a BIN first. If it has no maps, **Maps** shows the full file as a waveform. Pick a sample and choose **Inspect in Hex** to see its bytes. Choose **Load definition** to add maps.
+
+For a numeric map, the **Waveform** preview above the table tracks the selected cell. Click the preview to open **Hex + waveform** fitted to that map. Choose **Open map** to return to the selected cell. Use the layout menu to add the 3D plot with **Full layout** or hide the chart with **Hex**. Saved projects restore their chosen layout. Enable **Side by side** to compare bytes at the same file offsets. On narrow screens each reference row appears below its current row.
+
+### Read the waveform
+
+- Hover to preview a sample. Click or tap to select its first byte. On the chart, the arrow keys step by one sample, **Home** and **End** select the first and last visible samples, and **+** and **−** zoom. Double-click a mapped byte or press **Enter** in the byte grid to open its cell.
+- Scroll over the chart to zoom around the pointer. Drag the chart to pan or drag the **File** strip to move through the entire image. **Center selection** brings an offscreen selection back into view. **Fit map** frames the selected map. **Fit file** returns to the entire image.
+- The readout shows raw integers. The solid line tracks the current bytes. Use **Reference** to toggle the dashed comparison with the opened image or a separate reference. Amber ticks mark differences, including edits that leave the lowest and highest values in a group of samples unchanged. For example, the initial torque cell shows a raw difference of +64, which the map definition converts to +2 Nm.
+- Samples align to the start of the file. A 16-bit or 32-bit sample can begin before the byte selected in Hex. Choose **8 bit** to inspect individual bytes, including an incomplete word at the end of the file. The chart preserves the minimum and maximum in each group when zoomed out.
 
 **Find / edit** accepts complete hexadecimal bytes or printable ASCII. Find wraps. Replacement requires the selected bytes to match the search and the replacement to have identical length. Fill repeats a pattern that divides the selection exactly. Both operations ask for confirmation, support Undo, and are limited to 256 KiB per operation.
 

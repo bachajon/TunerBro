@@ -91,7 +91,17 @@
 }
 .tour-entry .drop-hint {
   font: 12px / 1.45 var(--sans);
-  margin-top: 10px;
+  margin-top: 5px;
+}
+.tour-entry .drop-hint button {
+  padding: 5px 0;
+  color: var(--accent);
+  font-size: inherit;
+  border: 0;
+  background: transparent;
+}
+.tour-entry .drop-hint button:hover {
+  text-decoration: underline;
 }
 .live-editor {
   border: 1px solid var(--line);
@@ -397,7 +407,7 @@
     margin-top: 14px;
   }
   .tour-entry .drop-hint {
-    display: none;
+    text-align: left;
   }
   .demo-title {
     gap: 8px 12px;

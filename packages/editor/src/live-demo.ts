@@ -4,23 +4,11 @@ import { demo } from '../../../fixtures/demo'
 import type { Controller } from './controller'
 
 export const focusCell = { r: 6, c: 7 }
-export const scanStart = 0x30000
-export const scanEnd = scanStart + 0x1000
-export function liveDemo() {
+export { scanStart, scanEnd } from '../../../fixtures/demo'
+export function liveDemo(stock = false) {
   const { name, bytes, pack } = demo()
-  // A separate unlabelled table gives Discover a deterministic, verifiable example.
-  const raw = new DataView(bytes.buffer)
-  let at = scanStart
-  function word(n: number) {
-    raw.setUint16(at, n, true)
-    at += 2
-  }
-  word(17)
-  word(17)
-  for (let x = 0; x < 17; x++) word(x * 625)
-  for (let y = 0; y < 17; y++) word(600 + y * 400)
-  for (let y = 0; y < 17; y++) for (let x = 0; x < 17; x++) word(400 + x * (120 - (y - 9) ** 2))
   const session = new EditSession(bytes)
+  if (stock) return { session, pack, name, offset: pack.items[0].data.offset }
   const positions: Position[] = []
   for (let r = 6; r < 9; r++) for (let col = 7; col < 11; col++) positions.push([r, col])
   const map = pack.items[0]
@@ -34,10 +22,10 @@ export function liveDemo() {
 }
 
 // Standalone only. Every restart allocates fresh demo bytes and an independent edit history.
-export function startTour(c: Controller) {
-  const sample = liveDemo()
+export function startTour(c: Controller, mode: 'preview' | 'stock' = 'preview') {
+  const sample = liveDemo(mode === 'stock')
   c.cancel()
-  c.preview = true
+  c.preview = mode === 'preview'
   c.isDemo = true
   c.session = sample.session
   c.pack = sample.pack
